@@ -616,3 +616,11 @@ Chefão: o caroço do abacate, uma bola marrom e lisa com olhos vermelhos furios
 ```
 Folha de efeitos de jogo vistos de cima. Fundo rosa chapado #FF00FF. Uma linha com 4 quadros de 64x64 pixels: 1) poça de meleca verde corrosiva borbulhando; 2) casca de banana caída no chão; 3) semente de maçã marrom voando; 4) gota de suco de limão amarelo-esverdeada.
 ```
+
+**16L — Conjunto da MAÇÃ** ✔ NO JOGO (com PROMPT BASE; anexe `interface/templo/rq_mascara.png`; fundo ROSA)
+```
+Copiando o estilo desse ícone, faça uma folha de 3 ícones de item épico de jogo, vistos de frente, cada um dentro de um quadrado escuro com borda e brilho roxo em volta. Uma linha com 3 quadros de 96x96 pixels, separados por fundo rosa chapado #FF00FF.
+1) ESPADA DE CASCA DE BANANA: uma espada curva feita de casca de banana amarela, com o cabo marrom do talo da banana e uma gota de meleca verde na ponta.
+2) CASCA DE ABACATE: uma armadura peitoral feita da casca verde-escura e rugosa de um abacate, com o miolo verde-claro por dentro e o caroço marrom como escudo no centro.
+3) SEMENTE DOURADA: uma semente de maçã dourada e brilhante pendurada num cordão vermelho, com uma folhinha verde.
+```
