@@ -1012,8 +1012,9 @@ function setBiome(st){RUN.st=st;RUN.lava=[];RUN.candles=[];RUN.obst=(RUN.rv!==un
   AMB=[];floorOf(st.k);if(st.flip)neonInit();else RUN.nf=null;
 }
 const waveIn=()=>RUN.inf?((RUN.wave-1)%6)+1:RUN.wave;
-function hpMul(){return (1+.7*RUN.tier+.12*(RUN.wi-1))*DIFS[save.dif].hp*(DIFS[save.dif].imp?1+RUN.tier*.25:1)}   /* impossível: cada ilha +25% de vida */
-function dmgMul(){return (1+.36*RUN.tier+.05*(RUN.wi-1))*DIFS[save.dif].dmg*(DIFS[save.dif].imp?1+RUN.tier*.15:1)}
+function w2x(){return typeof RUN.si==='number'&&RUN.si>=W1N&&!RUN.inf&&!RUN.dch?[1,1.4,1.65,1.85][save.dif]:1}   /* MAPA 2: mais duro do NORMAL para cima (no FÁCIL fica igual) */
+function hpMul(){return w2x()*(1+.7*RUN.tier+.12*(RUN.wi-1))*DIFS[save.dif].hp*(DIFS[save.dif].imp?1+RUN.tier*.25:1)}   /* impossível: cada ilha +25% de vida */
+function dmgMul(){return (w2x()>1?w2x()*.8+.2:1)*(1+.36*RUN.tier+.05*(RUN.wi-1))*DIFS[save.dif].dmg*(DIFS[save.dif].imp?1+RUN.tier*.15:1)}
 function startWave(){
   if(RUN.wave>0&&!RUN.hitW)RUN.clean=(RUN.clean||0)+1;RUN.hitW=0;
   RUN.wave++;RUN.waveDone=false;
@@ -1024,7 +1025,7 @@ function startWave(){
   if(RUN.dch&&RUN.wi>=4){startBoss();return}   // desafio do dia: 3 ondas e chefe
   if(!RUN.dch&&RUN.st.bosses){const bk=RUN.st.bosses[RUN.wi];if(bk){startBoss(bk);return}}   // templo: chefes em etapas certas
   else if(RUN.wi===6){startBoss();return}
-  const st=RUN.st,wi=RUN.wi,n=Math.round((10+wi*4+RUN.tier*2)*(RUN.inf?1+RUN.tier*.12:1)*(RUN.dch==='dobro'?2:1)*(st.horde?1.7:1)*(DIFS[save.dif].cnt||1));   // mais bolinhas na mesa = mais tabelas
+  const st=RUN.st,wi=RUN.wi,n=Math.round((10+wi*4+RUN.tier*2)*(RUN.inf?1+RUN.tier*.12:1)*(RUN.dch==='dobro'?2:1)*(st.horde?1.7:1)*(DIFS[save.dif].cnt||1)*(w2x()>1?1.3:1));   // mais bolinhas na mesa = mais tabelas
   const pool=st.pool.filter(q=>wi>=q[2]).map(q=>({t:q[0],w:q[1]}));
   RUN.queue=[];for(let i=0;i<n;i++)RUN.queue.push({t:wpick(pool).t,el:0});
   if(wi>=3||(RUN.tier>0&&wi>=2))RUN.queue[ri(Math.floor(n/2),n-1)].el=1;
@@ -1038,7 +1039,7 @@ function spawnPack(){
   const hd=RUN.st.horde&&!RUN.dch,k=Math.min(RUN.queue.length,hd?ri(8,10):ri(3,5)),sp=hd?30:18;let cx,cy,t=0;   // templo: hordas de 8 a 10
   do{cx=rnd(28,A-28);cy=rnd(28,A-28);t++}while((Math.hypot(cx-p.x,cy-p.y)<120||RUN.lava.some(l=>Math.hypot(l.x-cx,l.y-cy)<l.r+12)||RUN.obst.some(b=>Math.hypot(b.x-cx,b.y-cy)<b.r+26)||RUN.pk.some(q=>Math.hypot(q.x-cx,q.y-cy)<q.r+30))&&t<40);
   for(let i=0;i<k;i++){const q=RUN.queue.shift();spawnEnemy(q.t,clamp(cx+rnd(-sp,sp),14,A-14),clamp(cy+rnd(-sp,sp),14,A-14),q.el)}
-  RUN.spawnT=Math.max(.6,1.7-RUN.wi*.15-RUN.tier*.08)/DIFS[save.dif].sp;
+  RUN.spawnT=Math.max(.6,1.7-RUN.wi*.15-RUN.tier*.08)/DIFS[save.dif].sp/(w2x()>1?1.2:1);
 }
 function spawnEnemy(t,x,y,el,warm){
   const d=ET[t],hm=hpMul(),dm=dmgMul();
@@ -1054,7 +1055,7 @@ function spawnEnemy(t,x,y,el,warm){
   return e}
 function startBoss(forced){
   const bk=forced||RUN.st.boss,B=BOSS[bk],loop=RUN.inf?1+Math.floor(RUN.tier/5)*1.5:1;
-  const hp=B.hp*DIFS[save.dif].hp*loop*(DIFS[save.dif].imp&&!RUN.inf?1+RUN.tier*.25:1);
+  const hp=B.hp*w2x()*DIFS[save.dif].hp*loop*(DIFS[save.dif].imp&&!RUN.inf?1+RUN.tier*.25:1);
   const e={id:uid++,t:bk,d:{fly:B.fly},boss:B,x:A/2,y:70,kx:0,ky:0,vx:0,vy:0,r:B.r,hp,mhp:hp,sp:B.sp,dmg:B.dmg*dmgMul(),m:B.m,armor:B.armor||0,xp:0,gold:0,
     warm:1.8,wmax:1.8,fl:0,ph:0,st:'move',stT:1.2,pi:0,step:0,t2:0,cd:0,hc:{},burn:0,burnD:0,burnT:0,slow:0,slowF:1,stun:0,shield:0,smax:0,shT:0,fade:0,sd:1,sc:1,gh:1,z:0,dead:false,el:null};
   EN.push(e);RUN.boss=e;RUN.bossWave=true;RUN.intro=2.6;
