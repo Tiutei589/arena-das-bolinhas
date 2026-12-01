@@ -292,9 +292,9 @@ button.g{border-image-source:var(--u-btn_g)}button.b2{border-image-source:var(--
 #panelBox .bsort{display:flex;gap:4px;justify-content:center;align-items:center;margin:4px 0;flex-wrap:wrap}#panelBox .bsort span{font-size:10px;color:#f3d9a8;font-weight:800;margin-right:2px}
 #panelBox .bsort button{flex:0 1 auto;min-height:0!important;min-width:0!important;max-width:none;font-size:10px!important;padding:5px 8px;border-radius:8px;border:2px solid #ffd01a;background:#2a1206;color:#ffd01a;font-weight:800;box-shadow:none}#panelBox .bsort button.on{background:#ffd01a;color:#2a1004;text-shadow:none}
 .idif{position:fixed;left:0;right:0;top:calc(54px + env(safe-area-inset-top,0px));z-index:5;display:flex;justify-content:center;gap:4px;padding:0 6px;pointer-events:none}
-.idif button{pointer-events:auto;flex:0 1 auto;min-height:0;min-width:0;max-width:none;font-weight:800;font-size:10px;line-height:1;letter-spacing:.3px;padding:5px 8px;border-radius:8px;border:2px solid var(--dc);background:rgba(30,14,4,.85);color:var(--dc);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.idif button{pointer-events:auto;flex:0 1 auto;min-height:0;min-width:0;max-width:none;font-weight:800;font-size:12px;line-height:1;letter-spacing:.3px;padding:6px 10px;border-radius:8px;border:2px solid var(--dc);background:rgba(30,14,4,.85);color:var(--dc);box-shadow:0 2px 0 rgba(0,0,0,.4)}
 .idif button.on{background:var(--dc);color:#2a1004}
-.idif.iws{top:calc(84px + env(safe-area-inset-top,0px))}
+.idif.iws{top:calc(90px + env(safe-area-inset-top,0px))}
 .isoon{position:absolute;text-align:center;color:#ff9af0;font-size:15px;font-weight:800;text-shadow:0 0 8px #ff4adf,0 2px 0 #2a0a3a}
 .idif button.lk{opacity:.55;filter:grayscale(.7)}
 #isle.imp #isky{filter:sepia(.4) hue-rotate(-35deg) saturate(1.8) brightness(.72)}
@@ -2711,7 +2711,7 @@ $('cards').addEventListener('scroll',()=>{clearTimeout(stT);stT=setTimeout(()=>{
   [].forEach.call(box.children,c=>{const q=c.getBoundingClientRect(),d=Math.abs(q.left+q.width/2-cx);if(d<bd){bd=d;best=c}});if(best&&best.dataset.id!==sel)setSel(best.dataset.id)},90)});
 function stepSel(n){const i=clamp(ids.indexOf(sel)+n,0,ids.length-1),c=$('cards').children[i];if(c){try{c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}catch(e){}setSel(ids[i])}}
 $('pv').onclick=()=>stepSel(-1);$('nx').onclick=()=>stepSel(1);
-$('go').onclick=()=>{const h=HEROES[sel];if(save.un[sel]){save.sel=sel;persist();openMap()}
+$('go').onclick=()=>{if(Date.now()-bootAt<800)return;const h=HEROES[sel];if(save.un[sel]){save.sel=sel;persist();openMap()}
   else if(!h.nobuy&&!(h.buyOk&&!h.buyOk())&&save.gold>=heroPrice(sel)){save.gold-=heroPrice(sel);save.un[sel]=1;toastMenu(HEROES[sel].n+' LIBERADO!');save.sel=sel;persist();buildCards();setSel(sel);wallet();scrollToSel(true);jingle([72,76,79,84],.08)}};
 $('dif').onclick=()=>{do{save.dif=(save.dif+1)%DIFS.length}while(!difOk(save.dif));persist();$('dif').textContent=DIFS[save.dif].n};
 document.querySelectorAll('#modes .mode,#optB').forEach(b=>b.onclick=()=>{const k=b.dataset.p;if(k==='bag')openBag();else if(k==='altar')openAltar();else if(k==='mis')openMissions();else if(k==='shop')openShop();else openOpt()});
@@ -2962,8 +2962,9 @@ async function boot(){
   for(const[m,f]of jobs){step(m);await nap();try{f()}catch(e){console.warn(e)}done++;step(m);await nap()}
   clearInterval(tt);bootSet(1,'PRONTO!');
   const b=$('boot'),go=$('bootGo');go.style.visibility='visible';
-  const start=()=>{try{audio()}catch(e){}b.classList.add('out');setTimeout(()=>b.remove(),450);showMenu()};
-  b.addEventListener('pointerdown',start,{once:true})}
+  const start=()=>{bootAt=Date.now();try{audio()}catch(e){}b.classList.add('out');setTimeout(()=>b.remove(),450);showMenu()};
+  b.addEventListener('click',start,{once:true})}   /* click (e não pointerdown): o toque não atravessa para o botão JOGAR do menu */
+let bootAt=0;
 /* ============ ANTI-TRAVADA: orçamento de efeitos que sobe e desce sozinho ============
    FXQ (0,3 a 1) controla quantas partículas, brilhos, anéis e números aparecem.
    AUTOMÁTICO: cai rápido quando o quadro passa de ~20 ms ou há engasgos, e volta devagar quando o jogo fica liso.
