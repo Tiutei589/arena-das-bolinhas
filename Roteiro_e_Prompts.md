@@ -1,0 +1,313 @@
+# Arena das Bolinhas — Roteiro das próximas novidades
+
+Ordem pensada para **prender o jogador**: primeiro o motivo para voltar todo dia, depois mais diversão na mesa e, por último, metas de longo prazo.
+Cada item diz **o que é**, **por que ajuda** e **quais imagens gerar no Gemini**.
+
+## Como gerar as imagens
+
+1. Gere **uma folha por vez**, na ordem da lista.
+2. Sprites em pixel art (personagens, chefes, objetos da arena): cole antes o **PROMPT BASE** do arquivo `Arena_RPG_Prompts_de_Assets.md`.
+3. Ícones de botão e de carta (estilo cartoon, como as cartas de sinuca): use só o prompt do item, que já traz o estilo.
+4. Se a folha sair torta, devolva para o Gemini com: *"copiando esse modelo, refaça com os quadros do mesmo tamanho e alinhados"*.
+5. Me mande a imagem dizendo **qual item é** (por exemplo, "2A caçapas"). Eu recorto, ligo no jogo e testo.
+
+---
+
+## FASE 1 — Motivo para voltar todo dia
+
+### 1. Desafio do Dia
+**O que é:** uma partida curta (3 ondas e chefe) com uma **regra maluca sorteada no dia**, a mesma para todo mundo. Vencer dá prêmio grande e soma uma **sequência de dias**. A regra muda à meia-noite.
+**Por que ajuda:** dá um motivo novo para abrir o jogo todo dia. Junto com as missões diárias, vira hábito.
+**Regras sorteadas:** só a tacada causa dano · chão de gelo · inimigos gigantes · chuva de bombas · sem cura · tudo em dobro (inimigos e ouro).
+
+**1A — Ícones das 6 regras + emblema** (estilo cartão):
+```
+Folha de 7 ícones de jogo mobile em estilo cartoon de brinquedo, contorno marrom-escuro grosso (#3a1608), cores saturadas, brilho branco no canto de cima à esquerda, sombreamento suave em 3 tons. Uma linha com 7 quadros de 128x128 pixels, todos do mesmo tamanho, alinhados numa grade, cada ícone centralizado sem encostar na borda. Fundo verde chapado #00FF00 sem degradê e sem sombra, sem texto, sem números, sem marca d'água. Sem moldura em volta dos ícones.
+1) Emblema redondo de desafio: calendário com uma estrela dourada e fitas vermelhas.
+2) Taco de sinuca dourado com um "proibido" vermelho riscando uma espada.
+3) Floco de neve azul-gelo sobre um piso de gelo brilhante.
+4) Lupa grande aumentando uma bolinha verde com cara brava.
+5) Três bombas pretas com pavio aceso caindo do céu.
+6) Coração vermelho rachado ao meio com um X cinza.
+7) Pilha de moedas douradas com um "x2" em chamas laranja.
+```
+
+---
+
+## FASE 2 — Mesa de sinuca 2.0
+
+### 2. Caçapas
+**O que é:** 4 buracos nos cantos da arena. Inimigo arremessado que cair numa caçapa **some na hora e vale ouro em dobro**. Um chefe que cair perde 10% da vida e volta pulando.
+**Por que ajuda:** dá um objetivo para mirar a tacada. Encaçapar é o momento de "UAU" da sinuca.
+
+**2A — Caçapas de cada área** (pixel art, com PROMPT BASE):
+```
+Sprite sheet de 5 caçapas de sinuca vistas de cima (top-down 3/4), cada uma no tema de uma área de brinquedo. Uma linha com 5 quadros de 64x64 pixels, todos do mesmo tamanho, centralizados, sem encostar na borda.
+1) Sala de brinquedos: buraco redondo escuro com aro de madeira envernizada e redinha de sinuca marrom.
+2) Caixa de areia: balde de praia vermelho enterrado na areia, com a boca para cima e escuro por dentro.
+3) Rinque de gelo: buraco no gelo com água azul-escura e bordas rachadas e brancas.
+4) Mar de massinha: cratera funda de massinha colorida (laranja, rosa e verde) com bordas enroladas.
+5) Castelo sombrio / sótão: alçapão de madeira aberto com escuridão roxa e dobradiças de ferro.
+```
+
+### 3. Chefe da Sinuca: MESTRE BOLA 8
+**O que é:** um chefe novo que **não leva dano das suas armas**. Ele só se machuca quando você **arremessa inimigos nele** (tacada, para-choque ou Bola 8). Ele também dá tacadas e manda os inimigos contra você.
+**Por que ajuda:** obriga a usar a física, que é o diferencial do jogo. É uma luta que nenhum outro jogo do gênero tem.
+
+**3A — Folha do chefe** (pixel art, com PROMPT BASE; gere uma linha por vez se o Gemini errar):
+```
+Chefe MESTRE BOLA 8: uma bola de sinuca número 8 gigante, preta e brilhante, com cartola, bigode branco enrolado, monóculo e um taco de sinuca dourado nas mãozinhas. Quadros de 128x128 pixels.
+Linha 1: 4 quadros parado, rolando devagar de um lado para o outro.
+Linha 2: 4 quadros dando uma tacada (puxa o taco para trás e golpeia para a frente).
+Linha 3: 4 quadros de investida, rolando rápido com linhas de velocidade.
+Linha 4: 4 quadros de FÚRIA: rachaduras brancas brilhando no corpo e o número 8 vermelho.
+Linha 5: 6 quadros morrendo: racha e se quebra em várias bolas de sinuca coloridas.
+```
+
+---
+
+## FASE 3 — Metas de longo prazo
+
+### 4. Evolução dos heróis (nível 10 e nível 20)
+**O que é:** no **nível 10** o herói ganha uma **arma evoluída**, mais forte e com outro visual. No **nível 20** ele ganha a **forma evoluída**: sprite novo, golpe final mais forte e aura própria.
+**Por que ajuda:** é o que segura quem já liberou todos os heróis. Sempre existe uma próxima meta.
+
+**4A — Formas evoluídas** (pixel art, com PROMPT BASE). Anexe a imagem do card do herói e mande **um herói por vez**:
+```
+Copiando esse personagem, faça a versão EVOLUÍDA dele: [DESCRIÇÃO DA EVOLUÇÃO]. Mesmo formato de bolinha, mesmo tamanho e mesmo estilo. Uma linha com 5 quadros de 96x96 pixels, alinhados pelo pé:
+1) parado; 2) andando; 3) soltando o golpe especial; 4) pose do golpe final, épica, com energia; 5) levando dano.
+```
+Descrições para colocar no lugar de `[DESCRIÇÃO DA EVOLUÇÃO]`:
+- **KAZE TEMPESTADE:** cachecol azul elétrico esvoaçando com raios, faixa da testa prateada e olhos brilhando em ciano.
+- **TORA DE FOGO:** cabelo em chamas de verdade, faixa preta com bordado de tigre dourado e punhos envoltos em fogo.
+- **RAIKA ESTELAR:** coroa de estrelas douradas flutuando, armadura branca com detalhes dourados e capa azul.
+- **FAÍSCA SOBRECARGA:** cabelo arrepiado de eletricidade, óculos brilhando em azul e duas bobinas de cobre soltando faíscas nas costas.
+- **BOING CAMPEÃO:** mola dourada dupla, cinturão de campeão de boxe e luvas douradas.
+- **PIÃO METEORO:** listras de fogo no lugar das listras de tinta, ponta de diamante e rastro de chamas.
+- **ÍMÃ SUPERNOVA:** corpo cromado espelhado com dois anéis de energia roxa girando em volta.
+- **DADO DE OURO:** faces douradas com pontos de rubi vermelho e brilho de joia.
+- **BOLHA ARCO-ÍRIS:** bolha iridescente com coroa de espuma, mais transparente, com reflexos coloridos.
+
+**4B — Armas evoluídas** (pixel art, com PROMPT BASE):
+```
+Folha de 10 sprites de arma evoluída vistas de cima, brilhando mais que o normal. Uma linha com 10 quadros de 64x64 pixels, todos do mesmo tamanho, centralizados, sem encostar na borda.
+1) Kunai dupla de prata com rastro azul elétrico.
+2) Punho de fogo laranja em chamas.
+3) Esfera de energia branca e dourada com anel de estrelas.
+4) Bola de raio azul com faíscas saindo.
+5) Luva de boxe dourada.
+6) Piãozinho em chamas com ponta de diamante.
+7) Parafuso cromado com aura roxa.
+8) Dado dourado com pontos de rubi.
+9) Bolha de arco-íris.
+10) Brilho mágico neutro (estrela branca de 4 pontas) para efeitos.
+```
+
+### 5. Recordes no menu
+**O que é:** um quadro no menu com os **3 recordes pessoais**: maior TABELA, maior COMBO e onda mais alta no ABISMO. Quando você bate um recorde, aparece "NOVO RECORDE!" com confete.
+**Por que ajuda:** é a vontade de "só mais uma para bater meu recorde". Custa pouco para fazer e prende muito.
+
+**5A — Ícones dos recordes** (estilo cartão):
+```
+Folha de 3 ícones de jogo mobile em estilo cartoon de brinquedo, contorno marrom-escuro grosso (#3a1608), cores saturadas, brilho branco no canto de cima à esquerda. Uma linha com 3 quadros de 128x128 pixels, alinhados numa grade, cada ícone centralizado sem encostar na borda. Fundo verde chapado #00FF00 sem degradê e sem sombra, sem texto, sem números, sem marca d'água. Sem moldura em volta dos ícones.
+1) Dois tacos de sinuca cruzados com uma estrela dourada no meio (maior tabela).
+2) Chama laranja e amarela dentro de um troféu pequeno (maior combo).
+3) Escada de madeira descendo num buraco roxo com brilhinhos (onda mais alta no abismo).
+```
+
+---
+
+## ÁREA NOVA — TEMPLO MAIA (entra no mapa logo antes do Colosso semanal)
+
+**A ideia:** um templo maia de brinquedo escondido na selva, a área mais difícil antes do Colosso. É aqui que você testa se está forte de verdade.
+
+**O que muda em relação às outras áreas**
+- **Hordas:** os inimigos chegam em grupos de **8 a 10 de uma vez** (nas outras áreas são 3 a 5), e a tela aguenta até 60 inimigos.
+- **7 etapas:** ondas 1 e 2 · **onda 3 com o semi-chefe BRUXO** · ondas 4 e 5 · **chefe REI CH'O** · **chefe final ÍDOLO DE JADE**.
+- **Para entrar:** é preciso vencer o Castelo Sombrio.
+
+**Inimigos**
+| Inimigo | O que faz |
+|---|---|
+| **Guerreirinho Maia** | pequeno e rápido; vem sempre em bando grande. É a "bucha" para tabelas. |
+| **Zarabatana** | fica longe e sopra dardos envenenados (deixam você lento). |
+| **Guardião de Jade** | de pedra e lento, mas **regenera vida sozinho**. Precisa ser derrubado rápido ou jogado na parede. |
+
+**Semi-chefe — BRUXO JAGUAR (onda 3):** usa máscara de onça, some e reaparece, cria círculos de maldição no chão que deixam você lento e invoca guerreirinhos. Também cura os Guardiões de Jade por perto.
+
+**Chefe 1 — REI CH'O** ("ch'o" quer dizer **rato** em maia): um rato gigante com cocar de penas e enfeites de jade. Corre em linha reta pela arena (dá para fazê-lo bater num para-choque), roe o chão abrindo buracos e chama ratinhos.
+
+**Chefe 2 — ÍDOLO DE JADE:** uma cabeça de pedra gigante. A cada pedaço de vida que perde, **racha e se divide em 2 ídolos menores**, que se dividem de novo (1 → 2 → 4 → 8). Quanto menor, mais rápido. É o chefe da física: os pedaços pequenos voam longe com a tacada.
+
+**Prêmio de fim de área — RELÍQUIAS MAIAS (conjunto lendário novo)**
+Ao vencer o Templo, você ganha uma chance de cair 1 das 3 relíquias. A chance aumenta a cada vitória sem relíquia, então ninguém fica sem para sempre.
+- **Máscara de Jade** (amuleto lendário)
+- **Lança de Obsidiana** (arma lendária)
+- **Peitoral de Penas de Quetzal** (armadura lendária)
+
+Com as **3 peças equipadas** ativa a **BÊNÇÃO DE KUKULKAN**: cada TABELA cura 1 de vida, e o dash solta uma serpente de jade que atravessa os inimigos. Dá motivo para repetir o Templo várias vezes.
+
+### Imagens do Templo Maia
+Gere na ordem. Para os de pixel art, cole antes o **PROMPT BASE** do `Arena_RPG_Prompts_de_Assets.md`. Me mande cada imagem com o código (por exemplo, "6D").
+
+**6A — Chão do templo** (sem PROMPT BASE):
+```
+Textura quadrada de chão vista exatamente de cima (sem perspectiva), 1024x1024 pixels, para o piso de uma arena de jogo mobile no estilo brinquedo colorido e cartoon. Piso de pedra de templo maia em blocos grandes cor de areia e cinza-esverdeado, com glifos maias entalhados em alguns blocos, pequenos detalhes em jade verde brilhante, algumas raízes e folhas da selva entrando pelas frestas, um grande círculo do calendário maia bem gasto no centro. Iluminação suave e uniforme, sem sombras fortes, sem personagens, sem texto, sem moldura.
+```
+
+**6B — Fundo da tela** (sem PROMPT BASE; aparece atrás da arena e dos botões):
+```
+Ilustração vertical 1080x1920 no estilo cartoon de brinquedo, cores saturadas: o alto de uma pirâmide maia escalonada no meio da selva, com cipós, folhas grandes, tochas acesas, estátuas de serpente emplumada nos degraus e neblina verde-clara entre as árvores. A metade de baixo da imagem é mais escura e simples (vão ficar botões por cima). Sem personagens, sem texto.
+```
+
+**6C — Ilha do mapa** (com PROMPT BASE; anexe a imagem de uma ilha atual, como `imagens/mapa/ilha_colosso.png`, e comece com "Copiando o estilo dessa ilha,"):
+```
+Copiando o estilo dessa ilha, faça uma ilha flutuante com uma pequena pirâmide maia escalonada de pedra cor de areia, com escadaria na frente, um templo no topo com detalhes em jade verde, árvores da selva e cipós pendurados na rocha embaixo. Mesmo tamanho e mesma vista da ilha de exemplo, um quadro só, fundo verde chapado #00FF00.
+```
+
+**6D — Guerreirinho Maia** (com PROMPT BASE):
+```
+Inimigo pequeno: guerreiro maia estilizado como bonequinho de brinquedo de madeira pintada, corpo redondo, cocar de penas verdes de quetzal, pintura de guerra azul, escudinho redondo de couro e um porrete de madeira, olhos grandes e bravos, virado para a direita. Uma linha com 4 quadros de 64x64 pixels mostrando ele correndo (pernas alternando, penas balançando).
+```
+
+**6E — Zarabatana** (com PROMPT BASE):
+```
+Inimigo: caçador maia estilizado como bonequinho de brinquedo de madeira pintada, corpo redondo, faixa de penas vermelhas na cabeça, máscara de jade cobrindo a boca, segurando uma zarabatana comprida de bambu, virado para a direita. Uma linha com 4 quadros de 64x64 pixels: 1 e 2 andando; 3 levando a zarabatana à boca; 4 soprando, com um dardo saindo.
+```
+
+**6F — Guardião de Jade** (com PROMPT BASE):
+```
+Inimigo: guardião de pedra maia redondo e pesado, feito de blocos de pedra cinza-esverdeada com rachaduras de jade verde brilhante, rosto de máscara maia entalhada com olhos verdes acesos, dois punhos de pedra, virado para a direita. Uma linha com 4 quadros de 80x80 pixels andando devagar; nos quadros 3 e 4 as rachaduras brilham mais forte (ele está se regenerando).
+```
+
+**6G — Bruxo Jaguar, semi-chefe** (com PROMPT BASE):
+```
+Semi-chefe: bruxo maia de corpo redondo com máscara de onça-pintada (jaguar) amarela com manchas pretas, manto de penas roxas e verdes, colar de dentes, cajado com uma pedra de jade brilhante na ponta, flutuando um pouco acima do chão, virado para a direita. Uma linha com 4 quadros de 112x112 pixels: 1 e 2 flutuando (o manto ondula); 3 erguendo o cajado com um círculo mágico verde; 4 sumindo numa fumaça roxa.
+```
+
+**6H — Rei Ch'o, chefe rato** (com PROMPT BASE):
+```
+Chefe gigante: rei rato maia, rato gordo e enorme de pelo cinza-marrom, dentes da frente grandes, cocar alto de penas de quetzal verdes e azuis, brincos e colar de jade, capa curta de pele de onça, cauda comprida com anéis dourados, virado para a direita. Uma linha com 4 quadros de 160x160 pixels: 1 e 2 andando nas quatro patas; 3 de pé guinchando com a boca aberta; 4 correndo em disparada com poeira atrás.
+```
+
+**6I — Ídolo de Jade, chefe que se divide** (com PROMPT BASE):
+```
+Chefe: cabeça de pedra gigante redonda no estilo maia/olmeca, pedra verde-jade com entalhes dourados, olhos que brilham em verde, boca entalhada brava, pequenas penas de pedra no topo, flutuando um pouco acima do chão. Uma linha com 4 quadros de 160x160 pixels: 1 e 2 parado (os olhos pulsam); 3 rachando com luz verde saindo das rachaduras; 4 quebrando ao meio com pedrinhas voando.
+```
+
+**6J — Relíquias maias** (com PROMPT BASE):
+```
+Folha de 3 ícones de item lendário de jogo, vistos de frente, com brilho laranja em volta. Uma linha com 3 quadros de 96x96 pixels.
+1) Máscara de jade maia verde com olhos de concha branca e detalhes dourados.
+2) Lança de obsidiana preta e brilhante, cabo de madeira com penas verdes amarradas.
+3) Peitoral maia de penas de quetzal verdes e azuis com uma placa de jade no meio.
+```
+
+---
+
+### 7A — Ilha do Colosso no mapa ✔ NO JOGO (fonte em `interface/mapa_novo/`)
+Com PROMPT BASE. Anexe `interface/templo/is_templo.png` (a ilha mais bonita do mapa) como modelo de estilo. **Fundo ROSA #FF00FF**, não verde: a grama é verde e sumiria junto com o fundo.
+```
+Copiando o estilo e o nível de detalhe dessa ilha, faça uma ilha flutuante com o COLOSSO DE BLOCOS: uma torre grossa e imponente feita de blocos de montar de brinquedo empilhados (vermelho, azul e amarelo, com os pinos redondos em cima de cada bloco), em forma de gigante agachado, com dois blocos azuis de olhos brilhando em laranja perto do topo. Em volta da torre, blocos soltos espalhados na grama e um martelo de blocos gigante encostado nela. Grama verde viva com bordinha clara em cima da ilha, rocha cinza embaixo com raízes penduradas. A torre inteira, do topo até a ponta da rocha, cabe dentro do quadro com folga, sem encostar na borda. Mesma vista de cima em 3/4 da ilha de exemplo, um quadro só, fundo rosa chapado #FF00FF, sem sombra no fundo, sem texto.
+```
+
+## CONJUNTOS DOS CHEFES (8A a 8E) ✔ NO JOGO (ícones em `interface/conjuntos/`)
+Cada chefe das áreas 1 a 5 solta peças do seu conjunto (arma, armadura, amuleto). As 3 juntas dão um bônus especial.
+Para todos: cole o **PROMPT BASE**, anexe `interface/templo/rq_mascara.png` como modelo de estilo e mande **um conjunto por vez**. Me mande com o código (ex.: "8A").
+
+**8A — Conjunto do REI MASSINHA** (Sala de Brinquedos)
+```
+Copiando o estilo desse ícone, faça uma folha de 3 ícones de item épico de jogo, vistos de frente, cada um dentro de um quadrado escuro com borda e brilho roxo em volta. Uma linha com 3 quadros de 96x96 pixels, separados por fundo rosa chapado #FF00FF.
+1) Cetro de massinha de modelar verde e amarela, torcida em espiral, com uma bolinha de massinha vermelha na ponta.
+2) Manto de rei feito de massinha verde gosmenta escorrendo, com gola de massinha amarela.
+3) Coroa de massinha amarela meio amassada, com bolinhas coloridas de massinha no lugar das joias.
+```
+
+**8B — Conjunto do ESCORPIÃO RC** (Caixa de Areia)
+```
+Copiando o estilo desse ícone, faça uma folha de 3 ícones de item épico de jogo, vistos de frente, cada um dentro de um quadrado escuro com borda e brilho roxo em volta. Uma linha com 3 quadros de 96x96 pixels, separados por fundo rosa chapado #FF00FF.
+1) Ferrão de escorpião de brinquedo de plástico laranja virado espada, com parafusos e uma luzinha vermelha na ponta.
+2) Carapaça de escorpião de plástico laranja e preta virada armadura, com adesivos de corrida e uma antena.
+3) Controle remoto de carrinho de brinquedo com antena comprida e dois joysticks, brilhando.
+```
+
+**8C — Conjunto do BONECO DE NEVE** (Rinque de Gelo)
+```
+Copiando o estilo desse ícone, faça uma folha de 3 ícones de item épico de jogo, vistos de frente, cada um dentro de um quadrado escuro com borda e brilho roxo em volta. Uma linha com 3 quadros de 96x96 pixels, separados por fundo rosa chapado #FF00FF.
+1) Espada feita de um pingente de gelo azul-claro, com cabo de galho de árvore e uma cenoura laranja na ponta do cabo.
+2) Cachecol listrado vermelho e branco de boneco de neve, coberto de neve e flocos.
+3) Globo de neve de vidro com um mini boneco de neve dentro, neve caindo.
+```
+
+**8D — Conjunto da LÂMPADA DE LAVA** (Mar de Massinha)
+```
+Copiando o estilo desse ícone, faça uma folha de 3 ícones de item épico de jogo, vistos de frente, cada um dentro de um quadrado escuro com borda e brilho roxo em volta. Uma linha com 3 quadros de 96x96 pixels, separados por fundo rosa chapado #FF00FF.
+1) Martelo com cabeça de vidro de lâmpada de lava, com bolhas de lava laranja flutuando dentro, cabo de metal prateado.
+2) Armadura de peito de vidro com lava laranja e vermelha borbulhando por dentro, bordas de metal prateado.
+3) Amuleto em forma de gota de lava laranja brilhante presa num cordão de metal.
+```
+
+**8E — Conjunto do URSÃO SOMBRIO** (Castelo Sombrio)
+```
+Copiando o estilo desse ícone, faça uma folha de 3 ícones de item épico de jogo, vistos de frente, cada um dentro de um quadrado escuro com borda e brilho roxo em volta. Uma linha com 3 quadros de 96x96 pixels, separados por fundo rosa chapado #FF00FF.
+1) Garra de urso de pelúcia roxa-escura com unhas afiadas de metal, costuras aparecendo.
+2) Armadura feita de pelúcia de urso preta e roxa, cheia de remendos e costuras brilhando em roxo.
+3) Olho de botão preto grande de urso de pelúcia, preso numa linha roxa, com brilho roxo sinistro.
+```
+
+**Bônus de conjunto (3 peças):**
+- Rei Massinha — GOSMA REAL: quem encosta em você fica lento.
+- Escorpião RC — TURBO: +20% de velocidade e dash recarrega mais rápido.
+- Boneco de Neve — FRIO ETERNO: seus golpes deixam os inimigos lentos e às vezes congelam.
+- Lâmpada de Lava — CORAÇÃO DE MAGMA: o dash deixa um rastro de fogo.
+- Ursão Sombrio — PESADELO: inimigos derrotados soltam uma sombra que explode.
+
+## FORJA (9A a 9C) ✔ NO JOGO (arte em `interface/forja/`)
+Sobe arma, armadura e amuleto de +1 a +10 gastando ouro e almas. Até +3 nunca falha; a partir do +7, se falhar, o item volta 1 nível.
+Me mande cada imagem com o código.
+
+**9A — Ícone da forja** (sem PROMPT BASE; vai no botão da mochila):
+```
+Ícone de jogo mobile no estilo cartoon de brinquedo, cores saturadas, contorno escuro grosso: uma bigorna de ferro com um martelo dourado batendo nela e faíscas laranjas voando. Visto de frente, centralizado, quadrado 256x256, fundo rosa chapado #FF00FF, sem texto, sem sombra no fundo.
+```
+
+**9B — Cena da forja** (sem PROMPT BASE; aparece no topo da tela da forja):
+```
+Ilustração horizontal 1024x400 no estilo cartoon de brinquedo, cores saturadas: uma oficina de ferreiro de brinquedo dentro de um quarto de criança. No centro uma bigorna de ferro grande sobre um toco de madeira, um martelo dourado apoiado nela, atrás uma fornalha de tijolos com fogo laranja forte e brasas, ferramentas de brinquedo penduradas na parede de madeira, faíscas no ar. Iluminação quente da fornalha. Sem personagens, sem texto, sem moldura.
+```
+
+**9C — Martelada (efeito)** (com PROMPT BASE):
+```
+Sprite sheet de efeito de martelada numa bigorna, vista de frente: uma linha com 4 quadros de 128x128 pixels, todos do mesmo tamanho, centralizados. Quadro 1: martelo dourado erguido sobre a bigorna. Quadro 2: martelo descendo com rastro de movimento. Quadro 3: martelo batendo na bigorna com uma explosão de faíscas laranjas e amarelas. Quadro 4: faíscas se espalhando e brilho branco no ponto da batida. Fundo rosa chapado #FF00FF.
+```
+
+## APP E GITHUB (10A e 10B)
+
+**10A — Ícone do aplicativo** (sem PROMPT BASE; aparece na tela do celular):
+```
+Ícone de aplicativo de jogo mobile, quadrado 1024x1024, estilo cartoon de brinquedo com cores muito saturadas e contorno escuro grosso, iluminação brilhante. No centro, bem grande, uma bolinha ninja azul-escura redonda e brilhante com faixa prateada na testa e fitas azuis esvoaçando, olhos determinados, dando uma investida para a frente com rastro de velocidade. Atrás dela, bolinhas de brinquedo coloridas (vermelha, amarela, verde) voando como bolas de sinuca rebatidas, faíscas e estrelinhas. Fundo de madeira laranja quente de baú de brinquedos com um brilho radial dourado atrás do personagem. Composição centralizada que funcione bem pequena, sem texto, sem letras, sem moldura, preenchendo o quadrado inteiro até as bordas.
+```
+
+**10B — Capa do jogo** (sem PROMPT BASE; vai no topo da página do GitHub):
+```
+Ilustração horizontal 1280x640, capa de jogo mobile no estilo cartoon de brinquedo, cores muito saturadas. Uma arena de mesa de sinuca de madeira com borda de borracha vermelha, vista de cima em 3/4, dentro de um quarto de criança com brinquedos. No centro, um time de heróis bolinhas redondas com rosto: uma bolinha ninja azul, uma bolinha lutadora laranja com faixa vermelha, uma bolinha de futebol, um ímã vermelho com olhos, um dado sorridente. Eles enfrentam inimigos de brinquedo (gelecas, soldados de blocos coloridos) e um gigante feito de blocos de montar ao fundo. Faíscas, bolinhas voando e rastros de movimento. Deixe o terço superior mais limpo para o título. Sem texto, sem letras.
+```
+
+## Ordem sugerida
+0. **Templo Maia** ✔ NO JOGO. Falta REFAZER, **com fundo verde chapado #00FF00 e sem cenário atrás**: **6F** Guardião, **6G** Bruxo, **6H** Rei Ch'o e **6I** Ídolo (por enquanto usam desenhos provisórios). Também refazer o **3A** Mestre Bola 8 com fundo verde (o branco não recorta bem).
+1. ~~**1A** Desafio do Dia~~ ✔ FEITO
+2. **5A** Recordes (rápido e prende)
+3. **2A** Caçapas
+4. **3A** Mestre Bola 8
+5. **4B** Armas evoluídas
+6. **4A** Formas evoluídas (um herói por vez)
+
+## Já feito
+- Pião refeito, física de sinuca, mesa com para-choques e pinos, 6 cartas de sinuca.
+- Tora com PUNHOS, Faísca com CHOQUE e chapéus encaixados na cabeça.
+- Arma própria para Raika, Boing, Pião, Ímã, Dado e Bolha, mais a aura dos épicos e da lendária.
+- Cores de raridade em todo o jogo (comum, incomum, raro, épico, lendário, mítico, deus e demônio).
+- **Desafio do Dia** (1A): botão no menu, 6 regras, prêmio diário e sequência de dias.
+- **Templo Maia** (6A–6E, 6J) e **Recordes no menu** (5A).
+- **Caçapas** (item 2): 6 buracos na mesa, ouro em dobro ao encaçapar e missão nova. Por enquanto o desenho é feito em código; quando você gerar o **2A**, eu troco pela arte.
+- **Evolução dos heróis:** arma evoluída no NV 10 para os 9 heróis (4B) e forma evoluída no NV 20 para **Tora de Fogo** e **Kaze Tempestade** (4A). Para os outros ganharem a forma do NV 20, falta gerar o 4A de cada um.

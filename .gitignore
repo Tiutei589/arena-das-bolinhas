@@ -1,0 +1,13 @@
+# cópias de segurança locais (ficam só no computador)
+backup/
+.trashed-*
+prints/
+.claude/
+
+# arquivos gerados na montagem do APK
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/local.properties
+*.apk
