@@ -433,3 +433,102 @@ Folha de 3 ícones de item épico de jogo, vistos de frente, com brilho roxo em 
 - **Templo Maia** (6A–6E, 6J) e **Recordes no menu** (5A).
 - **Caçapas** (item 2): 6 buracos na mesa, ouro em dobro ao encaçapar e missão nova. Por enquanto o desenho é feito em código; quando você gerar o **2A**, eu troco pela arte.
 - **Evolução dos heróis:** arma evoluída no NV 10 para os 9 heróis (4B) e forma evoluída no NV 20 para **Tora de Fogo** e **Kaze Tempestade** (4A). Para os outros ganharem a forma do NV 20, falta gerar o 4A de cada um.
+
+---
+
+## ABISMO GELADO (13A a 13N) ✔ NO JOGO (fontes em `interface/abismo/`, 13K dispensada) — modo de fim de jogo
+O Abismo vira um lugar próprio: **o porão congelado dos brinquedos esquecidos**. A dificuldade fica entre o Difícil e o Impossível, não aparece escrita, mas se sente logo na primeira onda e piora a cada onda.
+- **Chefes exclusivos:** o DRAGÃO DE GELO e o DRAGÃO-ESQUELETO DE BRINQUEDO (um a cada 6 ondas, alternando).
+- **ANEL (espaço novo, o 4º):** só existe no Abismo. É fabricado com materiais raros: Pedras do Abismo (ondas fundas), Escamas de Gelo (Dragão de Gelo) e Ossos de Plástico (Dragão-Esqueleto). Não substitui nada: com ele você vai além do que já tem.
+- **Cartas do Abismo:** raríssimas, aparecem só dentro da partida no Abismo, na escolha de melhoria. Cada uma muda o jeito de jogar.
+
+Me mande cada imagem com o código (ex.: "13A"). Para os de pixel art, cole antes o **PROMPT BASE**.
+
+**13A — Dragão de Gelo, movimento** (com PROMPT BASE):
+```
+Chefe gigante: dragão de gelo de brinquedo, corpo de cristal de gelo azul-claro e branco translúcido, chifres e espinhos de pingente de gelo, asas grandes de gelo fino como vitral, olhos azul-ciano brilhantes, flocos de neve caindo do corpo, cara brava mas no estilo fofo de brinquedo. Virado para a direita. Uma linha com 4 quadros de 192x192 pixels: 1 e 2 parado batendo as asas (asas em cima, asas embaixo); 3 e 4 andando (pata da frente esquerda, pata da frente direita).
+```
+
+**13B — Dragão de Gelo, ataques** (com PROMPT BASE; anexe a 13A e comece com "Copiando esse dragão,"):
+```
+Copiando esse dragão, mesmo tamanho e mesma posição. Uma linha com 4 quadros de 192x192 pixels: 1) enchendo o peito, boca fechada, brilho azul na garganta; 2) boca bem aberta soltando um sopro de gelo azul e branco para a direita; 3) asas abertas para cima prestes a bater no chão; 4) asas batendo no chão com cristais de gelo saindo em volta.
+```
+
+**13C — Dragão-Esqueleto de Brinquedo, movimento** (com PROMPT BASE):
+```
+Chefe gigante: dragão-esqueleto de brinquedo feito de ossos de plástico branco-amarelado com parafusos e juntas de encaixe aparentes, como um kit de montar, crânio grande com dentes de plástico, olhos de fogo roxo brilhante, asas de osso com retalhos de pano roxo rasgado, cauda de vértebras. Nada de cor verde no personagem. Virado para a direita. Uma linha com 4 quadros de 192x192 pixels: 1 e 2 parado batendo as asas (asas em cima, asas embaixo); 3 e 4 andando (pata da frente esquerda, pata da frente direita).
+```
+
+**13D — Dragão-Esqueleto de Brinquedo, ataques** (com PROMPT BASE; anexe a 13C e comece com "Copiando esse dragão,"):
+```
+Copiando esse dragão, mesmo tamanho e mesma posição. Uma linha com 4 quadros de 192x192 pixels: 1) crânio abrindo a boca com fogo roxo acumulando dentro; 2) soltando uma rajada de fogo roxo para a direita; 3) desmontando: ossos se soltando e voando para os lados; 4) se remontando com os ossos voltando ao lugar e brilho roxo nas juntas.
+```
+
+**13E — Efeitos dos dragões** (com PROMPT BASE):
+```
+Folha de efeitos de jogo. Uma linha com 4 quadros de 64x64 pixels: 1) estilhaço de gelo azul pontudo voando para a direita; 2) bola de sopro de gelo branca e azul com flocos de neve; 3) osso de plástico branco girando; 4) bola de fogo roxo com rastro.
+```
+
+**13F — Soldadinho-Esqueleto, inimigo** (com PROMPT BASE):
+```
+Inimigo: soldadinho de brinquedo esqueleto de plástico branco, com capacete de lata enferrujado, escudo redondo de tampa de pote e espadinha de plástico, olhos roxos brilhantes, virado para a direita. Uma linha com 4 quadros de 64x64 pixels andando.
+```
+
+**13G — Morcego de Gelo, inimigo** (com PROMPT BASE):
+```
+Inimigo: morcego de brinquedo feito de cristal de gelo azul-claro, asas finas de gelo, olhinhos brancos brilhantes e presinhas, flocos de neve em volta, virado para a direita. Uma linha com 4 quadros de 64x64 pixels voando (asas em cima, no meio, embaixo, no meio).
+```
+
+**13H — Golem de Brinquedos Congelados, inimigo grande** (com PROMPT BASE):
+```
+Inimigo grande: monstro feito de brinquedos velhos congelados num bloco de gelo (ursinho, carrinho, blocos de montar e um pião presos dentro do gelo), braços grossos de gelo, olhos azuis brilhantes, virado para a direita. Uma linha com 4 quadros de 112x112 pixels: 1 e 2 andando pesado; 3 braço levantado; 4 socando o chão com gelo espirrando.
+```
+
+**13I — Chão do Abismo** (sem PROMPT BASE):
+```
+Textura quadrada de chão vista exatamente de cima (sem perspectiva), 1024x1024 pixels, para o piso de uma arena de jogo mobile no estilo brinquedo cartoon com pixel art. O chão de um porão escuro e congelado: tábuas de madeira velha cobertas por gelo azulado e geada, rachaduras com brilho roxo fraco, pecinhas de brinquedo quebradas e ossinhos de plástico presos no gelo, neve acumulada nos cantos. Escuro, azul e roxo, iluminação uniforme, sem personagens, sem texto, sem moldura.
+```
+
+**13J — Fundo da tela do Abismo** (sem PROMPT BASE):
+```
+Ilustração vertical 1080x1920 no estilo cartoon de brinquedo, cores escuras e frias: um porão gigante e congelado cheio de brinquedos esquecidos, uma escada de madeira descendo para a escuridão, estalactites de gelo no teto, olhos roxos brilhando lá no fundo e a silhueta de um grande dragão de gelo dormindo ao longe. A metade de baixo da imagem é mais escura e simples (vão ficar botões por cima). Sem personagens em primeiro plano, sem texto.
+```
+
+**13K — Ilha do Abismo no mapa** (com PROMPT BASE; anexe `interface/templo/is_templo.png` e comece com "Copiando o estilo dessa ilha,"):
+```
+Copiando o estilo dessa ilha, faça uma ilha flutuante escura e congelada com um buraco fundo no meio que brilha roxo lá dentro, estalactites de gelo penduradas embaixo da rocha, ossos de brinquedo espalhados e a cauda de um dragão de gelo saindo do buraco. Mesmo tamanho e mesma vista da ilha de exemplo, um quadro só, fundo rosa chapado #FF00FF.
+```
+
+**13L — Os 4 Anéis do Abismo** (com PROMPT BASE; anexe `interface/templo/rq_mascara.png`; fundo ROSA):
+```
+Copiando o estilo desse ícone, faça uma folha de 4 ícones de anel lendário de jogo, vistos de frente, cada um dentro de um quadrado escuro com borda dourada e brilho laranja em volta. Uma linha com 4 quadros de 96x96 pixels, separados por fundo rosa chapado #FF00FF.
+1) ANEL DE GELO ETERNO: anel de prata com um cristal de gelo azul em forma de floco de neve, soltando névoa fria.
+2) ANEL DE OSSO: anel feito de uma vértebra de plástico branco com uma pedra roxa brilhante no meio.
+3) ANEL DO VAZIO: anel preto de metal com um buraco negro roxo girando no lugar da pedra.
+4) ANEL DO DRAGÃO: anel dourado em forma de dragão mordendo a própria cauda, metade de gelo azul e metade de osso, olhos de rubi.
+```
+
+**13M — Materiais do Abismo** (com PROMPT BASE; anexe `interface/templo/rq_mascara.png`; fundo ROSA):
+```
+Copiando o estilo desse ícone, faça uma folha de 3 ícones de material de jogo, vistos de frente, sem quadrado em volta, só o objeto com brilho suave. Uma linha com 3 quadros de 96x96 pixels, separados por fundo rosa chapado #FF00FF.
+1) PEDRA DO ABISMO: pedra preta lapidada com veios de cristal roxo brilhante e geada nas pontas.
+2) ESCAMA DE GELO: escama grande de dragão feita de cristal de gelo azul-claro, brilhando.
+3) OSSO DE PLÁSTICO: osso de brinquedo branco-amarelado com um parafuso e brilho roxo nas pontas.
+```
+
+**13N — Cartas do Abismo** (sem PROMPT BASE; anexe `interface/cartas/cd_taco.png` e comece com "Copiando o estilo dessa carta,"):
+```
+Copiando o estilo dessa carta, faça uma folha com 4 cartas do mesmo tamanho e mesmo formato, lado a lado numa linha, com moldura roxa escura e cristais de gelo nos cantos (cartas raríssimas), sem texto, fundo rosa chapado #FF00FF entre elas.
+1) NEVASCA ETERNA: um floco de neve gigante azul congelando bolinhas inimigas.
+2) EXÉRCITO DE OSSOS: esqueletos de brinquedo levantando do chão com olhos roxos.
+3) BURACO NEGRO: um redemoinho roxo e preto puxando bolinhas para dentro.
+4) CORAÇÃO DE DRAGÃO: um coração de cristal metade gelo azul, metade fogo roxo, pulsando.
+```
+
+---
+
+## 14A — Céu do mapa no modo IMPOSSÍVEL (noite pesada) ✔ NO JOGO (`interface/mapa_novo/isky_imp.png`)
+Com PROMPT BASE não; anexe `interface/mapa_novo/isky_dia.png` (o céu de dia atual) e comece com "Copiando o estilo e o enquadramento desse céu,".
+```
+Copiando o estilo e o enquadramento desse céu, faça a versão de NOITE PESADA, mesma pixel art, mesmo tamanho vertical (384x688, ou o dobro 768x1376 mantendo a mesma proporção). No lugar do sol, uma lua cheia vermelho-sangue no alto, com brilho vermelho fraco em volta. Céu quase preto no topo indo para roxo-escuro e vinho no meio e azul-petróleo bem escuro embaixo. Nuvens pesadas cinza-chumbo e roxas, com a borda iluminada de vermelho pela lua. Poucas estrelas apagadas. As ilhotas pequenas flutuando ao longe viram silhuetas pretas com brilho roxo fraco. Clima sombrio e ameaçador, mas ainda no estilo brinquedo do jogo. Sem personagens, sem texto, sem moldura.
+```
