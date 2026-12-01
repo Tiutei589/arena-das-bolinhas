@@ -251,6 +251,7 @@ button.g{border-image-source:var(--u-btn_g)}button.b2{border-image-source:var(--
 #bootGo{position:relative;visibility:hidden;margin-top:14px;color:#fff;font-weight:900;font-size:20px;text-shadow:0 3px 0 #3a1608,0 0 12px #ff9a1f;animation:bgo .9s ease-in-out infinite}
 @keyframes bgo{50%{opacity:.45;transform:scale(.96)}}
 #isle{position:fixed;inset:0;z-index:15;display:none;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;background:#5cc0f4}
+#isle::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(158px + env(safe-area-inset-top,0px));z-index:4;pointer-events:none;background:linear-gradient(rgba(22,58,104,.92) 0,rgba(22,58,104,.8) 68%,rgba(22,58,104,0))}
 #isky{position:fixed;left:0;right:0;top:0;height:115%;background-size:cover;background-position:center top;image-rendering:pixelated;z-index:0;pointer-events:none}
 .iworld{position:relative;margin:0 auto;z-index:1}
 .ipath{position:absolute;left:0;top:0;pointer-events:none}.ipath path{fill:none;stroke:#fff8d8;stroke-width:5;stroke-dasharray:2 12;stroke-linecap:round;opacity:.85}
@@ -292,8 +293,9 @@ button.g{border-image-source:var(--u-btn_g)}button.b2{border-image-source:var(--
 #panelBox .bsort{display:flex;gap:4px;justify-content:center;align-items:center;margin:4px 0;flex-wrap:wrap}#panelBox .bsort span{font-size:10px;color:#f3d9a8;font-weight:800;margin-right:2px}
 #panelBox .bsort button{flex:0 1 auto;min-height:0!important;min-width:0!important;max-width:none;font-size:10px!important;padding:5px 8px;border-radius:8px;border:2px solid #ffd01a;background:#2a1206;color:#ffd01a;font-weight:800;box-shadow:none}#panelBox .bsort button.on{background:#ffd01a;color:#2a1004;text-shadow:none}
 .idif{position:fixed;left:0;right:0;top:calc(54px + env(safe-area-inset-top,0px));z-index:5;display:flex;justify-content:center;gap:4px;padding:0 6px;pointer-events:none}
+.dropt{position:fixed;left:0;right:0;top:calc(122px + env(safe-area-inset-top,0px));z-index:5;text-align:center;font-size:12.5px;font-weight:800;line-height:1.35;color:#fff3d6;padding:0 8px;pointer-events:none;text-shadow:0 1px 0 #000,0 0 3px #000}
 .idif button{pointer-events:auto;flex:0 1 auto;min-height:0;min-width:0;max-width:none;font-weight:800;font-size:12px;line-height:1;letter-spacing:.3px;padding:6px 10px;border-radius:8px;border:2px solid var(--dc);background:rgba(30,14,4,.85);color:var(--dc);box-shadow:0 2px 0 rgba(0,0,0,.4)}
-.idif button.on{background:var(--dc);color:#2a1004}
+.idif button.on{background:var(--dc);color:#2a1004;text-shadow:none}
 .idif.iws{top:calc(90px + env(safe-area-inset-top,0px))}
 .isoon{position:absolute;text-align:center;color:#ff9af0;font-size:15px;font-weight:800;text-shadow:0 0 8px #ff4adf,0 2px 0 #2a0a3a}
 .idif button.lk{opacity:.55;filter:grayscale(.7)}
@@ -362,7 +364,21 @@ try{let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}if
 {const M={naruto:'kaze',goku:'tora',vegeta:'raika',megaman:'faisca'};for(const k in M){if(save.un[k]){save.un[M[k]]=1;delete save.un[k]}if(save.hero[k]){save.hero[M[k]]=save.hero[k];delete save.hero[k]}}if(M[save.sel])save.sel=M[save.sel];save.un.kaze=1}
 if(!Array.isArray(save.inv))save.inv=[];save.inv=save.inv.filter(i=>i&&i.st&&i.slot);if(!save.eq||typeof save.eq!=='object')save.eq={arma:0,armadura:0,amuleto:0};for(const k of['hero','tal','un','life','ach'])if(!save[k]||typeof save[k]!=='object')save[k]=k==='un'?{kaze:1}:{};for(const k of['gold','souls','prog','nid'])if(!isFinite(save[k])||save[k]<0)save[k]=k==='nid'?1:0;   /* conserta save com campos faltando */
 save.gfx=save.gfx||0;setRes(wantSC());LQ=save.gfx===2?1:0;
-function persist(){try{const j=JSON.stringify(save);localStorage.setItem(SKEY,j);const n=Date.now();if(!persist.bk||n-persist.bk>20000){persist.bk=n;localStorage.setItem(SKEY+'_bak',j)}}catch(e){try{localStorage.removeItem('arena_bolinhas2');localStorage.removeItem('arena_err');localStorage.setItem(SKEY,JSON.stringify(save))}catch(_){}}}   /* cópia de segurança a cada 20 s */
+function persist(){if(persist.off)return;try{const j=JSON.stringify(save);localStorage.setItem(SKEY,j);fileBak(j);const n=Date.now();if(!persist.bk||n-persist.bk>20000){persist.bk=n;localStorage.setItem(SKEY+'_bak',j)}}catch(e){try{localStorage.removeItem('arena_bolinhas2');localStorage.removeItem('arena_err');localStorage.setItem(SKEY,JSON.stringify(save))}catch(_){}}}   /* cópia de segurança a cada 20 s */
+/* ---------- save em ARQUIVO: cópia automática na pasta Download/ArenaDasBolinhas do celular (sobrevive a desinstalar o app), exportar e importar ---------- */
+const NAT=window.ArenaNative||null;let freshSave=0;try{freshSave=!localStorage.getItem(SKEY)}catch(e){}
+function fileBak(j,force){if(!NAT||persist.off)return;const n=Date.now();if(!force&&fileBak.t&&n-fileBak.t<30000)return;fileBak.t=n;try{NAT.backup(j||JSON.stringify(save))}catch(e){}}
+function saveExport(){const j=JSON.stringify(save);if(NAT){try{NAT.exportSave(j);return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download='arena_save_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function saveImport(){if(NAT){try{NAT.importSave();return}catch(e){}}const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>saveImported(String(r.result));r.readAsText(f)};i.click()}
+let impPend=null;
+function saveImported(t){let s=null;try{s=JSON.parse(t)}catch(e){}if(!s||typeof s!=='object'||!Array.isArray(s.inv)||!isFinite(s.gold)||!s.un){toastMenu('ESSE ARQUIVO NÃO É UM SAVE DO ARENA');return}
+  impPend=s;const P=s.progD||[s.prog||0,0,0],nh=Object.keys(s.un).length;
+  openPanel('<h2>CARREGAR SAVE</h2><div class="sub" style="color:#f3d9a8">ESTE ARQUIVO TEM:</div><div class="sub">OURO $'+Math.floor(s.gold)+' · ALMAS '+(s.souls||0)+'<br>'+nh+' HERÓIS · '+s.inv.length+' ITENS<br>ÁREAS: FÁCIL '+(P[0]||0)+' · NORMAL '+(P[1]||0)+' · DIFÍCIL '+(P[2]||0)+'</div><div class="sub" style="color:#ff8a6a;font-size:12px">O PROGRESSO ATUAL DESTE APARELHO SERÁ TROCADO POR ESTE.</div><button class="g" data-a="svok" style="width:100%;margin-top:8px">CARREGAR ESTE SAVE</button>')}
+window.saveImported=saveImported;
+function saveImpOk(){if(!impPend)return;const j=JSON.stringify(impPend);try{localStorage.setItem(SKEY,j);localStorage.setItem(SKEY+'_bak',j)}catch(e){toastMenu('NÃO DEU PARA CARREGAR');return}persist.off=1;if(NAT)try{NAT.backup(j)}catch(e){}location.reload()}
+/* primeira vez abrindo (ou reinstalou): oferece carregar o save antigo */
+function restOffer(){if(!NAT||!freshSave||save.askRest)return;save.askRest=1;persist();
+  openPanel('<h2>BEM-VINDO!</h2><div class="sub">JÁ JOGOU ANTES E REINSTALOU O JOGO?</div><div class="sub" style="font-size:12px;color:#f3d9a8">O JOGO GUARDA UMA CÓPIA DO SEU PROGRESSO NO CELULAR, NA PASTA <b>DOWNLOAD/ARENADASBOLINHAS</b> (ARQUIVO ARENA_SAVE.JSON). ESCOLHA ESSE ARQUIVO PARA CONTINUAR DE ONDE PAROU. SE FOR SUA PRIMEIRA VEZ, É SÓ FECHAR.</div><button class="g" data-a="imp" style="width:100%;margin-top:8px">CARREGAR SAVE ANTIGO</button>')}
 function heroSave(id){return save.hero[id]||(save.hero[id]={lv:1,xp:0})}
 const heroNeed=l=>Math.round(60+l*40+l*l*4);
 /* ---------- sprites dos heróis (atlas do World Fight) ---------- */
@@ -889,9 +905,12 @@ function fxThorns(){const v=p.efx.espinho*(1+RUN.tier*.6);for(const e of EN)if(!
 function fxTick(dt){const F=p.efx;
   if(F.escudo){if(!p.efS){p.efST-=dt;if(p.efST<=0){p.efS=1;RINGS.push({x:p.x,y:p.y,r0:12,r1:30,t:0,d:.3,col:'#5fd0ff'})}}else if(Math.random()<dt*6)part(p.x+rnd(-13,13),p.y+rnd(-16,6),0,-14,.4,'#9fe8ff',2,{add:1})}
   if(F.folego&&p.hp>0&&p.hp<p.maxhp*.35){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*F.folego/100*dt);if(Math.random()<dt*4)part(p.x+rnd(-8,8),p.y,0,-30,.5,'#6aff9a',2)}}
-function genItem(tier,minR){
-  tier=clamp(tier,0,4);const lu=(p?p.luck:0)+DIFS[save.dif].luck;
-  const wts=[50,28,14,6,2].map((w,i)=>i<minR?0:w*(i>=2?1+lu*.15+tier*.12:1));
+/* chance de cada raridade por DIFICULDADE (comum, incomum, raro, épico, lendário), em %. A sorte do herói melhora um pouco do raro para cima */
+const DROPT=[[72,24,4,0,0],[52,31,13,4,0],[36,32,21,9,2],[14,26,30,20,10]];
+function rarCap(d){const t=DROPT[d===undefined?save.dif:d]||DROPT[1];let c=0;t.forEach((w,i)=>{if(w)c=i});return c}
+function genItem(tier,minR,free){
+  tier=clamp(tier,0,4);const lu=p?p.luck:0,T=free?DROPT[3]:DROPT[save.dif]||DROPT[1],cap=free?4:rarCap();minR=Math.min(minR||0,cap-1);
+  const wts=T.map((w,i)=>i<minR?0:w*(i>=2?1+lu*.08:1));
   let s=wts.reduce((a,b)=>a+b,0),r=Math.random()*s,rar=0;for(let i=0;i<5;i++){r-=wts[i];if(r<=0){rar=i;break}}
   const slot=rpick(['arma','armadura','amuleto']),st={},k=1+tier*.45,rk=1+rar*.3;
   if(slot==='arma')st.dmg=Math.round((6+tier*4)*rk);
@@ -1070,7 +1089,7 @@ function waveClear(){
   if(RUN.wi===2||RUN.wi===4)spawnChest(A/2,A/2,0);
   showBanner('ONDA CONCLUÍDA!','+8% DE VIDA','#6be36b',1.6);jingle([72,76,79,84],.08);
 }
-function spawnChest(x,y,minR){CHESTS.push({x,y,minR,t:0,open:false,mag:0});LIGHTS.push({x,y,r:60,t:1.2,d:1.2,col:'#ffd24a'})}
+function spawnChest(x,y,minR){minR=Math.min(minR,rarCap()-1);CHESTS.push({x,y,minR,t:0,open:false,mag:0});LIGHTS.push({x,y,r:60,t:1.2,d:1.2,col:'#ffd24a'})}
 /* ---------- utilidades de movimento ---------- */
 function toward(e,s){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;e.vx=dx/d*s;e.vy=dy/d*s}
 function strafe(e,s){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;e.vx=-dy/d*s*e.sd;e.vy=dx/d*s*e.sd}
@@ -1671,7 +1690,7 @@ function mkSetItem(si,sl,imp){const S=BSETS[si],t=si,m=imp?1.6:1,st={};
   if(sl==='amuleto')st.crit=Math.round((5+t*2)*m);
   const xv={regen:.4+t*.2,spd:4+t*1.5,cdr:4+t*1.5,ult:8+t*3,bossd:6+t*3}[S.x];st[S.x]=(st[S.x]||0)+(S.x==='regen'?Math.round(xv*m*10)/10:Math.round(xv*m));
   return {id:save.nid++,slot:sl,rar:3,tier:Math.min(4,t+(imp?1:0)),name:S.it[sl]+(imp?' +':''),ic:'st_'+S.k+'_'+BSLOT.indexOf(sl),st,val:Math.round((150+t*120)*(imp?2:1)),bs:S.k,imp:imp?1:0}}
-function setDrop(si){const S=BSETS[si];if(!S)return '';const imp=save.dif===3?1:0,P=save.setPity||(save.setPity={}),pk=S.k+imp,b0=imp?.45:.3;P[pk]=P[pk]||0;
+function setDrop(si){const S=BSETS[si];if(!S)return '';if(rarCap()<3)return '<br><span style="color:#f3d9a8">PEÇAS DE CONJUNTO (ÉPICAS) SÓ CAEM DO NORMAL PARA CIMA</span>';const imp=save.dif===3?1:0,P=save.setPity||(save.setPity={}),pk=S.k+imp,b0=imp?.45:.3;P[pk]=P[pk]||0;
   if(Math.random()>=b0+P[pk]*.15){P[pk]++;return '<br><span style="color:#f3d9a8">NENHUMA PEÇA DO CONJUNTO '+S.n+' (CHANCE AUMENTOU: '+Math.round(Math.min(1,b0+P[pk]*.15)*100)+'%)</span>'}
   P[pk]=0;const own=new Set(save.inv.filter(i=>i.bs===S.k&&(i.imp||0)===imp).map(i=>i.slot)),miss=BSLOT.filter(s=>!own.has(s));
   const it=mkSetItem(si,miss.length?rpick(miss):rpick(BSLOT),imp),x=wbAdd(it);mAdd('setp',1);
@@ -2283,7 +2302,7 @@ function wbEnd(v){
   let o='<br><b style="color:#ff8a1f">COLOSSO: '+Math.ceil(W.hp*100)+'% DE VIDA · SEU DANO: '+Math.round(dd*100)+'%</b>';
   for(const[th,r]of WBMS)if(W.hp<=th+1e-6&&!W.ms[th]){W.ms[th]=1;save.gold+=r.g;save.souls+=r.s;o+='<br><b style="color:#ffd01a">MARCO '+Math.round((1-th)*100)+'%: +$'+r.g+(r.s?' · +'+r.s+' ALMAS':'')+'</b>'}
   if(v&&!W.done){W.done=1;W.win++;save.wb.win++;save.gold+=2000;save.souls+=30;o+='<br><b style="color:#8aff6a">COLOSSO DERROTADO! +$2000 · +30 ALMAS</b>';if(save.dif>=2&&!save.w2){save.w2=1;o+='<br><b style="color:#ff4adf">★ MAPA 2 LIBERADO: FLIPERAMA NEON! TOQUE EM "MAPA 2" NO MAPA DO MUNDO</b>'}if(save.wb.win===1)o+='<br><b style="color:#ff3a3a">★ NOVO MODO LIBERADO: IMPOSSÍVEL! ESCOLHA NO MAPA DO MUNDO</b>';
-    for(let i=0;i<2;i++){const it=genItem(4,3);o+='<br><span style="color:'+RAR[it.rar].c+'">· '+it.name+'</span>'+wbAdd(it)}
+    for(let i=0;i<2;i++){const it=genItem(4,3,1);o+='<br><span style="color:'+RAR[it.rar].c+'">· '+it.name+'</span>'+wbAdd(it)}
     if(!save.hats.wbcrown){save.hats.wbcrown=1;o+='<br><b style="color:#ffd01a">NOVO CHAPÉU: COROA DE BLOCOS!</b>'}
     if(Math.random()<wbChance()){const h=mkHammer();save.wb.pity=0;save.wb.ham=(save.wb.ham||0)+1;o+='<br><b style="color:#ff8a1f">★ MARTELO DE BLOCOS! (LENDÁRIO)</b>'+wbAdd(h)}
     else{save.wb.pity++;o+='<br><span style="color:#d0a874">MARTELO DE BLOCOS NÃO CAIU. CHANCE SOBE PARA '+Math.round(wbChance()*100)+'%</span>'}
@@ -2329,7 +2348,7 @@ function isleState(o){const W=wbRoll();
   if(typeof o.id==='number'){const P=curProg(),op=stageOpen(o.id);return {lock:!op,done:o.id<P,cur:op&&o.id===P}}
   const lock=save.prog<1;if(o.id==='wb')return {lock,done:!!W.done,cur:!lock&&!W.done,boss:!lock&&!W.done};return {lock,done:false,cur:false}}
 function isleName(o){return typeof o.id==='number'?(o.id+1)+'. '+STAGES[o.id].n:o.id==='wb'?'COLOSSO DE BLOCOS':o.id==='inf'?'ABISMO':'ARENA DOS RIVAIS'}
-function difBar(){let h='<div class="idif">'+DIFS.map((d,i)=>{const lk=!difOk(i);return '<button data-ia="dif" data-d="'+i+'" class="'+(save.dif===i?'on':'')+(lk?' lk':'')+'" style="--dc:'+d.c+'">'+(lk?'🔒 ':'')+d.n+'</button>'}).join('')+'</div>';
+function difBar(){let h='<div class="idif">'+DIFS.map((d,i)=>{const lk=!difOk(i);return '<button data-ia="dif" data-d="'+i+'" class="'+(save.dif===i?'on':'')+(lk?' lk':'')+'" style="--dc:'+d.c+'">'+(lk?'🔒 ':'')+d.n+'</button>'}).join('')+'</div>';{const T=DROPT[save.dif]||DROPT[1];h+='<div class="dropt">ITENS: '+T.map((w,i)=>w?'<b style="color:'+RAR[i].c+'">'+RAR[i].n+' '+w+'%</b>':'').filter(x=>x).join(' · ')+'</div>'}
   if(impOk()&&!save.impSeen)h+='<div class="imptut"><b>★ NOVO MODO: IMPOSSÍVEL!</b><small>VOCÊ VENCEU O COLOSSO! AGORA DÁ PARA SUBIR AS ILHAS DE NOVO NO MODO IMPOSSÍVEL.</small><small>INIMIGOS COM 6X MAIS VIDA E 4X MAIS DANO, BEM MAIS NUMEROSOS E CHEIOS DE ELITES. CADA ILHA É MAIS CRUEL QUE A ANTERIOR. SEM EQUIPAMENTO BOM VOCÊ NÃO PASSA.</small><small>PRÊMIOS 4X MAIORES · PEÇAS DE CONJUNTO + · MUITO MAIS SORTE NOS ITENS</small><small>O PROGRESSO É SEPARADO: VOCÊ COMEÇA DA ILHA 1. TROQUE A DIFICULDADE NOS BOTÕES AQUI EM CIMA.</small><button class="g" data-ia="impok">VAMOS!</button></div>';
   return h}
 /* MAPA 2: por enquanto só o Fliperama Neon; as próximas áreas entram aqui */
@@ -2805,7 +2824,7 @@ function openOpt(){const on=v=>v?'LIGADO':'DESLIGADO';
   openPanel('<h2>OPÇÕES</h2><div class="optrow">EFEITOS SONOROS<button class="b2" data-a="opt" data-k="snd">'+on(save.snd)+'</button></div><div class="optrow">MÚSICA<button class="b2" data-a="opt" data-k="mus">'+on(save.mus)+'</button></div><div class="optrow">TREMOR DE TELA<button class="b2" data-a="opt" data-k="shk">'+on(save.shk)+'</button></div>'+
    '<div class="optrow">FPS<button class="'+(save.fps?'y':'g')+'" data-a="fps">'+(save.fps?save.fps+' FPS':'AUTOMÁTICO')+'</button></div>'+
    '<div class="optrow">GRÁFICOS<button class="'+['g','b2','y'][save.gfx]+'" data-a="gfx">'+['AUTOMÁTICO','BONITO','LEVE'][save.gfx]+'</button></div>'+
-   '<div class="optrow">TUTORIAL<button class="g" data-a="tut">REFAZER</button></div><div class="optrow">APAGAR PROGRESSO<button class="r" data-a="reset">APAGAR</button></div>')}
+   '<div class="optrow">TUTORIAL<button class="g" data-a="tut">REFAZER</button></div><div class="optrow">SALVAR PROGRESSO EM ARQUIVO<button class="g" data-a="exp">EXPORTAR</button></div><div class="optrow">CARREGAR SAVE DE ARQUIVO<button class="b2" data-a="imp">IMPORTAR</button></div>'+(NAT?'<div class="sub" style="font-size:11px;color:#f3d9a8">CÓPIA AUTOMÁTICA EM DOWNLOAD/ARENADASBOLINHAS/ARENA_SAVE.JSON: SE DESINSTALAR, É SÓ IMPORTAR ESSE ARQUIVO.</div>':'')+'<div class="optrow">APAGAR PROGRESSO<button class="r" data-a="reset">APAGAR</button></div>')}
 let resetArm=0;
 $('panelBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
   if(a==='close')return closePanel();
@@ -2829,6 +2848,7 @@ $('panelBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]'
   if(a==='fps'){const L=[0,60,40,30];save.fps=L[(L.indexOf(save.fps||0)+1)%L.length];autoCap=0;persist();openOpt();return}
   if(a==='gfx'){save.gfx=(save.gfx+1)%3;LQ=save.gfx===2?1:0;setRes(wantSC());persist();openOpt();return}
   if(a==='tut'){save.tut=0;persist();closePanel();toastMenu('TUTORIAL NA PRÓXIMA PARTIDA DA ÁREA 1');return}
+  if(a==='exp'){saveExport();return}if(a==='imp'){saveImport();return}if(a==='svok'){saveImpOk();return}
   if(a==='reset'){if(!resetArm){resetArm=1;b.textContent='CERTEZA?';setTimeout(()=>resetArm=0,3000);return}try{localStorage.removeItem(SKEY)}catch(e){}location.reload()}
 });
 /* ---------- cartas de nível ---------- */
@@ -2937,7 +2957,7 @@ addEventListener('unhandledrejection',ev=>logErr('promise: '+((ev.reason&&ev.rea
 /* vigia: se o laço parar por qualquer motivo com a tela visível, ele é religado */
 setInterval(()=>{if(!document.hidden&&performance.now()-loopT>2500){loopT=performance.now();requestAnimationFrame(loop)}},1500);
 /* guarda o jogo ao sair ou minimizar (celular fecha o navegador sem avisar) */
-addEventListener('pagehide',()=>persist());document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+addEventListener('pagehide',()=>{persist();fileBak(0,1)});document.addEventListener('visibilitychange',()=>{if(document.hidden){persist();fileBak(0,1)}});
 /* modo automático: se o jogo ficar lento por alguns segundos, liga o modo leve e depois baixa a resolução */
 /* ============ CARREGAMENTO: decodifica todas as imagens e monta os caches antes do menu ============
    Assim nenhuma imagem é "aberta" pela primeira vez no meio da partida (era isso que dava os engasgos). */
@@ -2962,7 +2982,7 @@ async function boot(){
   for(const[m,f]of jobs){step(m);await nap();try{f()}catch(e){console.warn(e)}done++;step(m);await nap()}
   clearInterval(tt);bootSet(1,'PRONTO!');
   const b=$('boot'),go=$('bootGo');go.style.visibility='visible';
-  const start=()=>{bootAt=Date.now();try{audio()}catch(e){}b.classList.add('out');setTimeout(()=>b.remove(),450);showMenu()};
+  const start=()=>{bootAt=Date.now();try{audio()}catch(e){}b.classList.add('out');setTimeout(()=>b.remove(),450);showMenu();setTimeout(restOffer,700)};
   b.addEventListener('click',start,{once:true})}   /* click (e não pointerdown): o toque não atravessa para o botão JOGAR do menu */
 let bootAt=0;
 /* ============ ANTI-TRAVADA: orçamento de efeitos que sobe e desce sozinho ============

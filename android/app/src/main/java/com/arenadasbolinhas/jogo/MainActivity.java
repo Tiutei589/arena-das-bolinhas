@@ -1,6 +1,7 @@
 package com.arenadasbolinhas.jogo;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -17,6 +18,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private Updater updater;
+    private SaveFile saveFile;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -40,6 +42,9 @@ public class MainActivity extends Activity {
 
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient());
+        // save em arquivo (sobrevive a desinstalar o app): o jogo chama window.ArenaNative
+        saveFile = new SaveFile(this, web);
+        web.addJavascriptInterface(saveFile, "ArenaNative");
 
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
@@ -84,6 +89,11 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         web.saveState(out);
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (saveFile == null || !saveFile.onResult(req, res, data)) super.onActivityResult(req, res, data);
     }
 
     /** botão voltar: na partida, pausa; fora dela, fecha o app */
