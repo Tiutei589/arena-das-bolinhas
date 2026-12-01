@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- procurar versão nova no GitHub e carregar a fonte do jogo -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- instalar a versão nova baixada -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application
         android:label="Arena das Bolinhas"
         android:icon="@mipmap/ic_launcher"

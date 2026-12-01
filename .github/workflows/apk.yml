@@ -29,10 +29,20 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp Arena_das_Bolinhas_RPG.html android/app/src/main/assets/index.html
 
+      # chave fixa de assinatura (segredos KS_B64 e KS_PASS do repositório): o celular aceita atualizar por cima
+      - name: Chave de assinatura
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "::error::Falta o segredo KS_B64 (chave de assinatura)"; exit 1; fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/arena.p12"
+
       - name: Montar o APK
         working-directory: android
         env:
           BUILD_NUMBER: ${{ github.run_number }}
+          KS_FILE: ${{ runner.temp }}/arena.p12
+          KS_PASS: ${{ secrets.KS_PASS }}
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Renomear
@@ -48,5 +58,6 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Arena das Bolinhas 1.0.${{ github.run_number }}
-          body: Baixe o arquivo ArenaDasBolinhas.apk abaixo e abra no celular Android.
+          # o texto do commit vira as "Novidades" que o jogo mostra ao avisar da atualização
+          body: ${{ github.event.head_commit.message || 'Versão nova do Arena das Bolinhas.' }}
           files: ArenaDasBolinhas.apk

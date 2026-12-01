@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
+// Chave fixa de assinatura (vem dos "segredos" do GitHub). Sempre a mesma chave = o celular aceita
+// instalar a versão nova por cima da antiga, sem perder o save.
+def ksFile = System.getenv('KS_FILE')
+def ksPass = System.getenv('KS_PASS')
+
 android {
     namespace 'com.arenadasbolinhas.jogo'
     compileSdk 34
@@ -15,6 +20,22 @@ android {
         versionName "1.0.${System.getenv('BUILD_NUMBER') ?: '0'}"
     }
 
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        if (ksFile && ksPass) {
+            fixa {
+                storeFile file(ksFile)
+                storePassword ksPass
+                storeType 'pkcs12'
+                keyAlias 'arena'
+                keyPassword ksPass
+            }
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -23,6 +44,7 @@ android {
     buildTypes {
         debug {
             debuggable false
+            if (ksFile && ksPass) signingConfig signingConfigs.fixa
         }
     }
 }

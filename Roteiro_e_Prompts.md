@@ -293,6 +293,128 @@ Sprite sheet de efeito de martelada numa bigorna, vista de frente: uma linha com
 Ilustração horizontal 1280x640, capa de jogo mobile no estilo cartoon de brinquedo, cores muito saturadas. Uma arena de mesa de sinuca de madeira com borda de borracha vermelha, vista de cima em 3/4, dentro de um quarto de criança com brinquedos. No centro, um time de heróis bolinhas redondas com rosto: uma bolinha ninja azul, uma bolinha lutadora laranja com faixa vermelha, uma bolinha de futebol, um ímã vermelho com olhos, um dado sorridente. Eles enfrentam inimigos de brinquedo (gelecas, soldados de blocos coloridos) e um gigante feito de blocos de montar ao fundo. Faíscas, bolinhas voando e rastros de movimento. Deixe o terço superior mais limpo para o título. Sem texto, sem letras.
 ```
 
+## EQUIPAMENTOS COM EFEITO (11A a 11C) ✔ NO JOGO, falta só a arte
+Agora arma, armadura e amuleto **incomuns ou melhores** podem vir com **1 efeito especial**. A chance aumenta com a raridade: 25% no incomum, 50% no raro, 80% no épico e 100% no lendário. O efeito fica mais forte quanto mais raro o item.
+O nome mostra o efeito (ex.: *KATANA DE FOGO*, *MANTO SOMBRIO DA BOLHA*), e na mochila aparece uma **bolinha colorida** no canto do item. Enquanto a arte não chega, o item usa o ícone normal; quando você mandar, cada efeito ganha o seu.
+
+| Arma (ao acertar) | Armadura (proteção) | Amuleto (ao derrotar) |
+|---|---|---|
+| **DE FOGO**: queima | **DE ESPINHOS**: quem te acerta leva dano | **DA EXPLOSÃO**: o inimigo explode |
+| **DE GELO**: deixa lento | **DA SOMBRA**: chance de desviar | **DO CORAÇÃO**: chance de curar |
+| **DO RAIO**: raio pula em 3 inimigos | **DA BOLHA**: bloqueia 1 golpe a cada X s | **DO COMBO**: mais dano com combo alto |
+| **DE SANGUE**: dano vira vida | **DE PEDRA**: menos dano recebido | **DA AMPULHETA**: abate recarrega o dash |
+| **DE CHUMBO**: chance de atordoar | **DO FÔLEGO**: cura sozinho com pouca vida | |
+| **DO CARRASCO**: mais dano em quem tem pouca vida | | |
+
+Use o **PROMPT BASE** antes de cada um. **Fundo ROSA #FF00FF** (tem item verde e o verde sumiria).
+
+**11A — 6 armas com efeito:**
+```
+Folha de 6 ícones de arma de RPG em pixel art 16-bit, cada arma vista de lado na diagonal (cabo embaixo à esquerda, ponta em cima à direita), brilho na cor do efeito em volta. Uma linha com 6 quadros de 96x96 pixels, todos do mesmo tamanho, cada arma centralizada sem encostar na borda. Fundo rosa chapado #FF00FF.
+1) Espada com a lâmina pegando fogo, chamas laranja e amarelas.
+2) Espada de gelo azul-claro transparente com cristais e flocos de neve.
+3) Lança dourada com raios amarelos elétricos saindo da ponta.
+4) Adaga vermelho-escura com gotas vermelhas e brilho vermelho (vampiro).
+5) Martelo de guerra pesado de chumbo cinza-escuro com estrelinhas de tontura em volta.
+6) Machado de carrasco roxo-escuro com uma aura roxa e um pequeno crânio no cabo.
+```
+
+**11B — 5 armaduras com efeito:**
+```
+Folha de 5 ícones de armadura de RPG em pixel art 16-bit, peitoral visto de frente, brilho na cor do efeito em volta. Uma linha com 5 quadros de 96x96 pixels, todos do mesmo tamanho, cada armadura centralizada sem encostar na borda. Fundo rosa chapado #FF00FF.
+1) Armadura verde de casca de cacto, coberta de espinhos pontudos.
+2) Manto de sombra roxo-escuro meio transparente, com fumaça escura nas bordas.
+3) Armadura azul-clara dentro de uma bolha de sabão brilhante com reflexo branco.
+4) Armadura de pedra cinza feita de blocos de rocha com musgo nas frestas.
+5) Colete verde-claro com uma folha brilhante no peito e partículas de cura verdes subindo.
+```
+
+**11C — 4 amuletos com efeito:**
+```
+Folha de 4 ícones de amuleto de RPG em pixel art 16-bit, pingente visto de frente com corrente curta em cima, brilho na cor do efeito em volta. Uma linha com 4 quadros de 96x96 pixels, todos do mesmo tamanho, cada amuleto centralizado sem encostar na borda. Fundo rosa chapado #FF00FF.
+1) Pingente de bomba preta redonda com pavio aceso e faíscas laranja.
+2) Pingente de coração vermelho de cristal brilhante.
+3) Pingente dourado em forma de estrela com chamas amarelas de fúria.
+4) Pingente de ampulheta azul-clara com areia brilhante caindo.
+```
+
+---
+
+## ÁREA NOVA RECOMENDADA — FLIPERAMA NEON (área 7, depois do Templo Maia)
+
+**A ideia:** o herói cai **dentro de uma máquina de fliperama de brinquedo**, toda em luz neon. É a área que mais combina com a física de sinuca: tudo quica.
+
+**O que tem de novo na mesa**
+- **Palhetas (flippers)** nos dois cantos de baixo: batem sozinhas de tempos em tempos e **arremessam** quem estiver em cima (inimigo ou você). Inimigo arremessado contra a parede toma dano grande.
+- **Alvos de luz:** 3 alvos na borda. Acertar os 3 com inimigos arremessados acende o **JACKPOT**: chuva de moedas por 5 segundos.
+- **Rampas de neon:** faixas no chão que aceleram quem passa por cima (dá para usar no dash).
+
+**Inimigos**
+| Inimigo | O que faz |
+|---|---|
+| **Bolinha de Aço** | pesada: quase não é empurrada, mas quando você consegue arremessar, derruba tudo no caminho. |
+| **Robô de Corda** | anda reto até bater na parede e muda de direção; explode em molas ao morrer. |
+| **Ficha Saltitante** | uma ficha de fliperama que pula em zigue-zague e rouba moedas do chão. |
+
+**Semi-chefe — PALHAÇO DE MOLA (onda 3):** sai de uma caixa-surpresa, estica o pescoço de mola para dar cabeçadas de longe e solta confete que deixa a tela piscando.
+
+**Chefe — MÁQUINA DE GARRA:** uma máquina de pegar bichinho gigante. A garra desce, **agarra um inimigo e joga em você** (ou te agarra, se você ficar parado). Fica vulnerável quando a garra bate no chão. Na metade da vida, liga o **modo multibola**: 3 bolas de aço rolando pela arena.
+
+**Prêmio de fim de área — CONJUNTO NEON** (3 peças): com as 3 equipadas, toda tabela solta um raio de neon.
+
+### Imagens do Fliperama Neon
+Mesmas regras do Templo Maia. Para os de pixel art, cole antes o **PROMPT BASE**. Me mande cada imagem com o código (ex.: "12D").
+
+**12A — Chão do fliperama** (sem PROMPT BASE):
+```
+Textura quadrada de chão vista exatamente de cima (sem perspectiva), 1024x1024 pixels, para o piso de uma arena de jogo mobile no estilo brinquedo colorido e cartoon. O tampo de uma máquina de fliperama: fundo azul-escuro brilhante com desenhos de estrelas, setas e círculos em linhas de neon rosa, azul-ciano e amarelo, alguns círculos de luz apagados espalhados, uma grande estrela de neon no centro. Iluminação uniforme, sem palhetas, sem bolas, sem personagens, sem texto, sem moldura.
+```
+
+**12B — Fundo da tela** (sem PROMPT BASE):
+```
+Ilustração vertical 1080x1920 no estilo cartoon de brinquedo, cores saturadas: o interior de um fliperama de brinquedo à noite, com máquinas de fliperama e de pegar bichinho iluminadas em neon rosa, azul e amarelo, fios de luzinhas no teto, fichas douradas espalhadas no chão. A metade de baixo da imagem é mais escura e simples (vão ficar botões por cima). Sem personagens, sem texto, sem logos de marcas.
+```
+
+**12C — Ilha do mapa** (com PROMPT BASE; anexe `interface/templo/is_templo.png` e comece com "Copiando o estilo dessa ilha,"):
+```
+Copiando o estilo dessa ilha, faça uma ilha flutuante com uma pequena máquina de fliperama de brinquedo em cima, com luzes neon rosa e azul acesas, uma ficha dourada gigante encostada nela e luzinhas coloridas penduradas na rocha embaixo. Mesmo tamanho e mesma vista da ilha de exemplo, um quadro só, fundo rosa chapado #FF00FF.
+```
+
+**12D — Palheta e alvos** (com PROMPT BASE):
+```
+Folha de objetos de fliperama vistos de cima. Uma linha com 4 quadros de 96x96 pixels: 1) palheta de fliperama vermelha com borda branca, em repouso, apontando para a direita; 2) a mesma palheta levantada (batendo); 3) alvo redondo de luz apagado (cinza com borda de metal); 4) o mesmo alvo aceso em amarelo brilhante. Fundo verde chapado #00FF00.
+```
+
+**12E — Bolinha de Aço** (com PROMPT BASE; troque o fundo verde por ROSA #FF00FF, por causa do reflexo):
+```
+Inimigo: bola de aço de fliperama prateada e espelhada, com olhinhos bravos e sobrancelhas grossas, reflexo de luz neon rosa e azul na superfície. Uma linha com 4 quadros de 64x64 pixels rolando para a direita (o reflexo gira).
+```
+
+**12F — Robô de Corda** (com PROMPT BASE):
+```
+Inimigo: robozinho de lata de brinquedo antigo, corpo quadrado vermelho com rebites, antena com bolinha, chave de corda girando nas costas, olhos redondos amarelos, virado para a direita. Uma linha com 4 quadros de 64x64 pixels andando (pernas duras alternando, chave de corda girando).
+```
+
+**12G — Ficha Saltitante** (com PROMPT BASE):
+```
+Inimigo: ficha de fliperama dourada redonda com uma estrela gravada no meio, olhinhos espertos e perninhas de mola, virada para a direita. Uma linha com 4 quadros de 64x64 pixels pulando (1 agachada na mola, 2 subindo, 3 no alto girando, 4 caindo).
+```
+
+**12H — Palhaço de Mola, semi-chefe** (com PROMPT BASE):
+```
+Semi-chefe: caixa-surpresa de brinquedo listrada de roxo e amarelo com um palhaço de cabeça redonda saindo numa mola, nariz vermelho, cabelo azul, sorriso travesso (fofo, não assustador). Uma linha com 4 quadros de 112x112 pixels: 1) só a caixa fechada tremendo; 2) palhaço saltando da caixa; 3) pescoço de mola esticado para a direita dando cabeçada; 4) jogando confete colorido.
+```
+
+**12I — Máquina de Garra, chefe** (com PROMPT BASE):
+```
+Chefe gigante: máquina de pegar bichinho de brinquedo com cara, caixa de vidro rosa e azul com luzes neon, dois olhos de tela digital no painel, cheia de bichinhos de pelúcia dentro, e uma garra de metal dourada pendurada em cima. Uma linha com 4 quadros de 160x160 pixels: 1 e 2 parada (luzes piscando); 3 a garra descendo aberta; 4 a garra fechada batendo no chão com poeira.
+```
+
+**12J — Conjunto Neon** (com PROMPT BASE; fundo ROSA #FF00FF):
+```
+Folha de 3 ícones de item épico de jogo, vistos de frente, com brilho roxo em volta. Uma linha com 3 quadros de 96x96 pixels, todos com tubos de luz neon rosa e azul: 1) espada de tubo de neon; 2) jaqueta de fliperama com luzes neon; 3) amuleto em forma de ficha de fliperama dourada com neon.
+```
+
 ## Ordem sugerida
 0. **Templo Maia** ✔ NO JOGO. Falta REFAZER, **com fundo verde chapado #00FF00 e sem cenário atrás**: **6F** Guardião, **6G** Bruxo, **6H** Rei Ch'o e **6I** Ídolo (por enquanto usam desenhos provisórios). Também refazer o **3A** Mestre Bola 8 com fundo verde (o branco não recorta bem).
 1. ~~**1A** Desafio do Dia~~ ✔ FEITO
