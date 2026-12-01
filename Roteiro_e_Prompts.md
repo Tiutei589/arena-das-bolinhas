@@ -532,3 +532,87 @@ Com PROMPT BASE não; anexe `interface/mapa_novo/isky_dia.png` (o céu de dia at
 ```
 Copiando o estilo e o enquadramento desse céu, faça a versão de NOITE PESADA, mesma pixel art, mesmo tamanho vertical (384x688, ou o dobro 768x1376 mantendo a mesma proporção). No lugar do sol, uma lua cheia vermelho-sangue no alto, com brilho vermelho fraco em volta. Céu quase preto no topo indo para roxo-escuro e vinho no meio e azul-petróleo bem escuro embaixo. Nuvens pesadas cinza-chumbo e roxas, com a borda iluminada de vermelho pela lua. Poucas estrelas apagadas. As ilhotas pequenas flutuando ao longe viram silhuetas pretas com brilho roxo fraco. Clima sombrio e ameaçador, mas ainda no estilo brinquedo do jogo. Sem personagens, sem texto, sem moldura.
 ```
+
+---
+
+## HERÓIS NOVOS (15A a 15G)
+Para todos: cole o **PROMPT BASE**, anexe `sprites/borrilho_sprites.png` como modelo e comece com "Copiando o formato dessa folha,". Um herói por vez, mande com o código.
+- **15A QUAC** (patinho de borracha, épico $45 mil): jato de gotas na direção do movimento; cartas mudam as gotas (perseguem, dividem, gigantes, atravessam, bumerangue). Habilidade Banho de Espuma (leque), golpe final Enchente.
+- **15B DEDAL** (cavaleiro de costura, épico $45 mil): agulha corpo a corpo, dash que atravessa, acertos enchem a LINHA que cura. Habilidade Fio Puxado, golpe final Grande Costura.
+- **15C AMENDOIM**: sem equipamentos, evolui a CASCA com almas; quanto menos vida, mais dano (até 3x). Habilidade Descascar (-20% vida, 6 s de fúria), golpe final Paçoca.
+- **15D/15E GASPAR**: máscara de gás, solta pum (nuvens tóxicas) andando; quando a máscara cai, se transforma.
+- **15F IOIÔ** (opcional): laça inimigos e arremessa nos outros.
+- **15G**: armas que giram (agulha, gota, ioiô, nuvem de pum).
+
+Os textos completos de cada folha estão na conversa de 01/12 (mesmo formato: 8 quadros de 80x80 numa linha; Gaspar em fundo ROSA #FF00FF).
+
+### REGRA DOS HERÓIS (pedido do Marcelo, 01/12)
+Todo herói tem o **mínimo de corpo** e lembra uma **forma simples: bola, quadrado ou triângulo** (o jogo é ARENA DAS BOLINHAS). Sem corpo de gente, sem braços e pernas compridos; no máximo mãozinhas ou pezinhos soltos e pequenos.
+- 15A QUAC e 15B DEDAL ✔ NO JOGO (fontes em `interface/herois/`).
+- 15C, 15D, 15E, 15F e 15G foram refeitos com essa regra (textos na conversa de 01/12; mesmo formato de 8 quadros de 80x80).
+
+---
+
+## MAPA 2 · ÁREA 8 — A MAÇÃ (16A a 16K) ✔ NO JOGO (fontes em `interface/maca/`)
+O herói cai **dentro de uma maçã gigante de brinquedo**. Os inimigos são frutas que atacam, e várias **explodem** ao morrer. No meio da área aparecem **dois chefes juntos**: o **BANANUDO** e a **MAÇÃ BRAVA**. O chefão final é o **ABACATE**, com **duas vidas**: quando a primeira acaba, a casca racha e sai o **CAROÇO** furioso. Ele joga **meleca corrosiva** (poças verdes que queimam).
+
+Como gerar:
+- Uma imagem por vez, na ordem da lista.
+- Onde diz **PROMPT BASE**, cole antes o PROMPT BASE de `Arena_RPG_Prompts_de_Assets.md`.
+- Onde diz **fundo ROSA**, o texto já pede fundo rosa #FF00FF no lugar do verde (frutas verdes somem no fundo verde).
+- Me mande cada imagem com o código (ex.: "16G").
+
+**16A — Chão da arena** (sem PROMPT BASE)
+```
+Textura quadrada de chão vista exatamente de cima, sem perspectiva, 1024x1024 pixels, para o piso de uma arena de jogo mobile no estilo brinquedo cartoon. O miolo de uma maçã gigante: polpa branco-creme com textura úmida, algumas sementes marrons espalhadas, gotinhas de suco brilhando e um pouco de casca vermelha aparecendo só nos quatro cantos. Iluminação uniforme, sem personagens, sem texto, sem moldura.
+```
+
+**16B — Fundo da tela** (sem PROMPT BASE)
+```
+Ilustração vertical 1080x1920 no estilo cartoon de brinquedo, com cores saturadas. O interior de uma maçã gigante mordida: paredes de polpa creme e casca vermelha, sementes enormes penduradas no teto e, pelo buraco da mordida, uma fruteira de cozinha lá fora com frutas bravas espiando para dentro. A metade de baixo da imagem é mais escura e mais simples, porque vão ficar botões por cima. Sem personagens em primeiro plano, sem texto.
+```
+
+**16C — Ilha do mapa** (com PROMPT BASE; anexe `interface/templo/is_templo.png`)
+```
+Copiando o estilo dessa ilha, faça uma ilha flutuante com uma maçã vermelha gigante mordida em cima, uma portinha de madeira dentro da mordida, um cabinho com uma folha verde no topo e frutinhas pequenas espalhadas na grama em volta. Mesmo tamanho e mesma vista da ilha de exemplo, um quadro só, fundo rosa chapado #FF00FF.
+```
+
+**16D — Morango kamikaze, inimigo** (com PROMPT BASE)
+```
+Inimigo: morango vermelho de brinquedo com carinha brava, sementinhas amarelas e um pavio aceso saindo da folhinha verde do topo, virado para a direita. Uma linha com 4 quadros de 64x64 pixels correndo (quicando, com faíscas no pavio).
+```
+
+**16E — Cacho de uva, inimigo** (com PROMPT BASE)
+```
+Inimigo: cacho de uvas roxas de brinquedo, cada uva com uma carinha travessa, cabinho marrom no topo, virado para a direita. Uma linha com 4 quadros de 64x64 pixels quicando (achata ao cair, estica ao subir).
+```
+
+**16F — Limão azedo, inimigo** (com PROMPT BASE; fundo ROSA)
+```
+Inimigo: limão verde de brinquedo com cara muito azeda (olhos espremidos e boquinha torta), virado para a direita. Fundo rosa chapado #FF00FF. Uma linha com 4 quadros de 64x64 pixels: 1 a 3 andando, 4 cuspindo um jato de suco amarelo-esverdeado para a direita.
+```
+
+**16G — BANANUDO, chefe** (com PROMPT BASE)
+```
+Chefe gigante: banana amarela de brinquedo musculosa e convencida, de óculos escuros e sorriso confiante, virada para a direita. Uma linha com 4 quadros de 160x160 pixels: 1 e 2 parado flexionando os braços; 3 girando como um bumerangue; 4 escorregando numa casca de banana.
+```
+
+**16H — MAÇÃ BRAVA, chefe** (com PROMPT BASE)
+```
+Chefe gigante: maçã vermelha de brinquedo com uma mordida, cara furiosa e uma minhoca de chapeuzinho saindo pelo buraco, virada para a direita. Uma linha com 4 quadros de 160x160 pixels: 1 e 2 parada quicando; 3 rolando como uma bola de boliche; 4 cuspindo sementes para a direita.
+```
+
+**16I — ABACATE, chefão final, 1ª vida** (com PROMPT BASE; fundo ROSA)
+```
+Chefão gigante: abacate de brinquedo com casca verde-escura e rugosa, cara de vilão com sobrancelhas grossas e sorriso malvado, bracinhos curtos, virado para a direita. Fundo rosa chapado #FF00FF. Uma linha com 4 quadros de 192x192 pixels: 1 e 2 parado, balançando de leve; 3 jogando uma bola de meleca verde de guacamole para a direita; 4 a casca rachando, com luz saindo pelas rachaduras.
+```
+
+**16J — CAROÇO, chefão final, 2ª vida** (com PROMPT BASE; fundo ROSA)
+```
+Chefão: o caroço do abacate, uma bola marrom e lisa com olhos vermelhos furiosos e pedaços de polpa verde grudados, virado para a direita. Fundo rosa chapado #FF00FF. Uma linha com 4 quadros de 160x160 pixels: 1 e 2 quicando bravo; 3 girando rápido com rastro; 4 batendo no chão com meleca verde espirrando em volta.
+```
+
+**16K — Efeitos** (com PROMPT BASE; fundo ROSA)
+```
+Folha de efeitos de jogo vistos de cima. Fundo rosa chapado #FF00FF. Uma linha com 4 quadros de 64x64 pixels: 1) poça de meleca verde corrosiva borbulhando; 2) casca de banana caída no chão; 3) semente de maçã marrom voando; 4) gota de suco de limão amarelo-esverdeada.
+```
