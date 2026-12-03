@@ -3,6 +3,7 @@
 
     <!-- procurar versão nova no GitHub e carregar a fonte do jogo -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- instalar a versão nova baixada -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 

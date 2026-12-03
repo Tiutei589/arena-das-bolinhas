@@ -624,3 +624,51 @@ Copiando o estilo desse ícone, faça uma folha de 3 ícones de item épico de j
 2) CASCA DE ABACATE: uma armadura peitoral feita da casca verde-escura e rugosa de um abacate, com o miolo verde-claro por dentro e o caroço marrom como escudo no centro.
 3) SEMENTE DOURADA: uma semente de maçã dourada e brilhante pendurada num cordão vermelho, com uma folhinha verde.
 ```
+
+---
+
+## VOLTAR SEMPRE (17A a 17C) — imagens das novidades de 02/12
+O jogo já funciona sem estas imagens: hoje usa desenhos simples e emojis no lugar. Quando a imagem chegar, ela substitui o desenho.
+
+**17A — Bolinha Dourada (evento surpresa)** (com PROMPT BASE; fundo ROSA)
+```
+Uma bolinha dourada de brinquedo, brilhante e lisa, com carinha feliz e marota, olhinhos fechados de rir, pequenas faíscas brancas em volta, vista de cima em leve ângulo. Fundo rosa chapado #FF00FF. Uma linha com 4 quadros de 96x96 pixels: 1 e 2 quicando de leve; 3 piscando um olho; 4 com o brilho mais forte.
+```
+
+**17B — Cartas MALDITAS** (estilo das cartas de sinuca; anexe `interface/cartas/` de uma carta de sinuca como modelo; fundo ROSA)
+```
+Copiando o estilo desse ícone de carta, faça uma folha de 6 ícones de carta MALDITA de jogo, estilo cartoon, cada um dentro de um quadrado arredondado vinho-escuro com borda vermelha brilhante e uma caveirinha de brinquedo pequena no canto. Uma linha com 6 quadros de 128x128 pixels, separados por fundo rosa chapado #FF00FF.
+1) CANHÃO DE VIDRO: um canhãozinho de brinquedo feito de vidro, rachado, disparando uma bola.
+2) PRESSA LOUCA: um tênis de brinquedo com asas e raios, soltando fumaça.
+3) SANGUE QUENTE: um termômetro de brinquedo estourando de tão quente, com chamas.
+4) GANÂNCIA: um cofrinho de porquinho transbordando moedas, com olhos de cifrão.
+5) BRAÇO PESADO: um martelo de brinquedo gigante e pesado, afundando o chão.
+6) ARMA GIGANTE: uma espada de brinquedo enorme, maior que o quadro, presa com fita adesiva.
+```
+
+**17C — Ícones das SINERGIAS** (opcional; mesmo estilo das cartas de sinuca, borda AZUL-CIANO brilhante; fundo ROSA)
+```
+Copiando o estilo desse ícone de carta, faça uma folha de 10 ícones de carta especial de COMBINAÇÃO, estilo cartoon, cada um dentro de um quadrado arredondado azul-escuro com borda ciano brilhante e um raio pequeno no canto. Duas linhas de 5 quadros de 128x128 pixels, separados por fundo rosa chapado #FF00FF.
+1) TACADA ELÁSTICA: um taco de sinuca feito de elástico esticado. 2) BARRIL DE PÓLVORA: um barril de brinquedo com pavio aceso. 3) MESTRE DA SINUCA: uma bola 8 com cartola. 4) GOLPE CERTEIRO: um alvo com dardo no centro. 5) CORAÇÃO DE BORRACHA: um coração de borracha quicando.
+6) MODO TURBO: uma bolinha com turbina de foguete. 7) BOLSO FURADO: um bolso de calça com moedas caindo. 8) TANQUE DE BRINQUEDO: um tanquezinho de lata. 9) LIQUIDIFICADOR: um liquidificador de brinquedo girando. 10) VARAL GIGANTE: um varal comprido com meias penduradas.
+```
+
+---
+
+## MÚSICAS DE FUNDO (18A a 18H) — gerar no Gemini (Criar música) · 18A–18D ✔ NO JOGO (pasta `musica/`)
+Dicas: peça **só instrumental**, use o modo que gera a faixa mais longa, baixe em **MP3** e me mande dizendo o código (ex.: "18B grama"). Eu corto para emendar em loop.
+Estilo comum (cole no começo de todas): *"Música instrumental para jogo de celular, sem voz e sem letra. Clima de brinquedos ganhando vida num quarto de criança. Feita para tocar em loop, sem final marcante."*
+
+- **18A — Menu:** `Calma e aconchegante, 90 BPM, caixinha de música, xilofone de brinquedo, ukulele e um baixo macio. Sensação de abrir a caixa de brinquedos.`
+- **18B — Sala de Brinquedos (área 1):** `Alegre e saltitante, 125 BPM, xilofone, palmas, piano de brinquedo e bateria leve. Ação divertida, não agressiva.`
+- **18C — Caixa de Areia / Templo:** `Aventura no deserto, 115 BPM, marimba, flauta de madeira, bongôs e tambores pequenos.`
+- **18D — Gelo:** `Brilhante e fria, 100 BPM, celesta, sininhos, sintetizador suave e baixo pulsante.`
+- **18E — Vulcão / Lava:** `Tensa e rápida, 140 BPM, guitarra de brinquedo distorcida, tambores fortes, órgão de brinquedo.`
+- **18F — Fliperama Neon:** `Synthwave de fliperama dos anos 80, 130 BPM, sintetizadores brilhantes, bateria eletrônica, sons de bip.`
+- **18G — Chefe:** `Épica e urgente, 155 BPM, orquestra de brinquedos, tambores pesados, metais curtos e coral sem palavras.`
+- **18H — Abismo Gelado:** `Sombria e misteriosa, 95 BPM, caixinha de música desafinada, vento, sinos graves e baixo profundo.`
+
+## EFEITOS SONOROS GRÁTIS (licença CC0, pode usar sem dar crédito)
+- Kenney **Interface Sounds** (100 cliques e confirmações para os menus): https://kenney.nl/assets/interface-sounds
+- Kenney **Impact Sounds** (batidas de plástico, madeira e metal para os golpes): https://kenney.nl/assets/impact-sounds
+- Kenney **UI Audio** (botões e chaves): https://kenney.nl/assets/ui-audio
