@@ -46,9 +46,10 @@ public class MainActivity extends Activity {
         saveFile = new SaveFile(this, web);
         web.addJavascriptInterface(saveFile, "ArenaNative");
 
+        // atualização dentro do jogo (precisa ser criado antes de carregar a página)
+        updater = new Updater(this, web);
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
-        updater = new Updater(this);
         hideBars();
     }
 
@@ -85,6 +86,14 @@ public class MainActivity extends Activity {
         updater.check();          // versão nova no GitHub?
     }
 
+    /** resposta do instalador quando a atualização é confirmada ou cancelada */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && Updater.ACTION_INSTALL.equals(intent.getAction()) && updater != null)
+            updater.onInstallResult(intent);
+    }
+
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
@@ -109,7 +118,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (updater != null) updater.unregister();
         if (web != null) web.destroy();
         super.onDestroy();
     }
