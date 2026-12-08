@@ -947,12 +947,20 @@ const TAL=[
  {k:'sabedoria',n:'SABEDORIA',d:'+8% DE XP',max:5,c:3},{k:'dados',n:'DADOS DO DESTINO',d:'+1 TROCA DE CARTAS',max:3,c:5},
  {k:'fenix',n:'FÊNIX',d:'REVIVE 1 VEZ COM 50% DE VIDA',max:1,c:15}
 ];
+/* ALTAR DESPERTO: abre quando todas as melhorias de cima estão no máximo (mais caras, para gastar as almas que sobram) */
+const TAL2=[
+ {k:'tita',n:'TITÃ',d:'+3% DE VIDA MÁXIMA',max:10,c:6},{k:'pele',n:'PELE DURA',d:'+1 DE ARMADURA',max:10,c:6},
+ {k:'furia',n:'CAÇA-CHEFES',d:'+5% DE DANO EM CHEFES',max:6,c:7},{k:'trevo',n:'TREVO',d:'+1 DE SORTE (MAIS DROPS)',max:5,c:7},
+ {k:'foco',n:'FOCO',d:'-3% DE RECARGA DA SKILL',max:5,c:8},{k:'ultra',n:'ULTRA',d:'+8% DE CARGA DA ULT',max:5,c:8},
+ {k:'fenix2',n:'FÊNIX ETERNA',d:'MAIS 1 REVIVE POR PARTIDA',max:1,c:80}
+];
+function talAwake(){return TAL.every(t=>(save.tal[t.k]||0)>=t.max)}
 function baseStats(id){
   const h=HEROES[id],hl=heroSave(id).lv,T=save.tal,e=eqStats();
-  return {hp:Math.round(h.hp+(hl-1)*6+(T.vigor||0)*8+(e.hp||0)),dmg:(1+(hl-1)*.03+(T.forca||0)*.05)*(1+(e.dmg||0)/100),
+  return {hp:Math.round((h.hp+(hl-1)*6+(T.vigor||0)*8+(e.hp||0))*(1+(T.tita||0)*.03)),dmg:(1+(hl-1)*.03+(T.forca||0)*.05)*(1+(e.dmg||0)/100),
     crit:.05+(h.crit||0)+(T.precisao||0)*.02+(e.crit||0)/100,critM:1.75+(h.critM||0),spd:h.spd*(1+(T.agil||0)*.04+(e.spd||0)/100),
-    armor:(e.armor||0)+(h.armor||0),regen:(e.regen||0)+(h.regen||0),magnet:1+(T.ima||0)*.15+(e.mag||0)/100,gold:1+(T.ganancia||0)*.1+(e.gold||0)/100,
-    xp:1+(hl-1)*.015+(T.sabedoria||0)*.08+(e.xp||0)/100,cdr:Math.min(.5,(h.cdr||0)+(e.cdr||0)/100),ult:1+(e.ult||0)/100,luck:e.luck||0,rot:1+(e.rot||0)/100};
+    armor:(e.armor||0)+(h.armor||0)+(T.pele||0),regen:(e.regen||0)+(h.regen||0),magnet:1+(T.ima||0)*.15+(e.mag||0)/100,gold:1+(T.ganancia||0)*.1+(e.gold||0)/100,
+    xp:1+(hl-1)*.015+(T.sabedoria||0)*.08+(e.xp||0)/100,cdr:Math.min(.5,(h.cdr||0)+(e.cdr||0)/100+(T.foco||0)*.03),ult:1+(e.ult||0)/100+(T.ultra||0)*.08,luck:(e.luck||0)+(T.trevo||0),rot:1+(e.rot||0)/100};
 }
 /* ============ PARTIDA: estado, ondas, jogador, inimigos, chefes, golpes ============ */
 let state='menu',RUN=null,p=null;
@@ -982,7 +990,7 @@ function makePlayer(){const id=save.sel,s=baseStats(id),sk=skinFx(id),h=Object.a
   return applyEvo({id,h,skf:sk,kind:h.kind,x:A/2,y:A/2+40,vx:0,vy:0,kx:0,ky:0,r:9,hp:s.hp,maxhp:s.hp,gh:100,spd:s.spd,blades:h.blades,len:h.len,ww:h.ww,rot:h.rot*s.rot,ang:0,wd:h.dmg,
     dmg:s.dmg,crit:s.crit,critM:s.critM,armor:s.armor,regen:s.regen,magnet:s.magnet*(h.mag||1),goldM:s.gold,xpM:s.xp,cdr:s.cdr,ultM:s.ult,luck:s.luck,kb:h.kb,slam:1,
     inv:1,lvl:1,xp:0,need:need(1),fx:1,fy:0,face:1,at:0,moving:false,hurtT:0,actT:0,actMax:1,actAn:'s1',dashT:0,dashCd:0,dashMax:id==='kaze'?.8:1.05,dx:1,dy:0,ult:0,skCd:0,
-    revive:save.tal.fenix?1:0,lavaT:0,auraT:0,bossd:(eqStats().bossd||0)/100,kuku:eqStats().kuku||0,bset:eqStats().bset||'',efx:eqStats().efx||null,ring:eqStats().ring||'',efS:1,efST:0})}
+    revive:(save.tal.fenix?1:0)+(save.tal.fenix2?1:0),lavaT:0,auraT:0,bossd:((eqStats().bossd||0)+(save.tal.furia||0)*5)/100,kuku:eqStats().kuku||0,bset:eqStats().bset||'',efx:eqStats().efx||null,ring:eqStats().ring||'',efS:1,efST:0})}
 function clearWorld(){WBFX=[];WBDIE=null;EN=[];EB=[];PB=[];BEAMS=[];BOLTS=[];AOE=[];HAZ=[];MINES=[];CLONES=[];GEMS=[];COINS=[];PICKS=[];CHESTS=[];PARTS=[];FLOATS=[];RINGS=[];LIGHTS=[];SCHED=[];TOASTS=[];AMB=[];AFTER=[];
   shake=wf=hs=flash=hurtF=slowT=0;BAN=null}
 /* ============ DESAFIO DO DIA ============
@@ -994,10 +1002,27 @@ const DCH={
  gigante:{n:'INIMIGOS GIGANTES',d:'MAIORES, MAIS FORTES E MAIS PESADOS'},
  bombas:{n:'CHUVA DE BOMBAS',d:'BOMBAS CAEM DO CÉU: SAIA DAS MARCAS VERMELHAS'},
  semcura:{n:'SEM CURA',d:'NADA RECUPERA SUA VIDA. JOGUE COM CUIDADO'},
- dobro:{n:'TUDO EM DOBRO',d:'O DOBRO DE INIMIGOS E O DOBRO DE OURO'}};
+ dobro:{n:'TUDO EM DOBRO',d:'O DOBRO DE INIMIGOS E O DOBRO DE OURO'},
+ vidro:{n:'CANHÃO DE VIDRO',d:'VOCÊ BATE O DOBRO, MAS LEVA O DOBRO',e:'💥'},
+ elites:{n:'SÓ ELITES',d:'POUCOS INIMIGOS, MAS TODOS SÃO ELITES',e:'👑'},
+ turbo:{n:'TURBO',d:'O JOGO TODO RODA 30% MAIS RÁPIDO',e:'⚡'},
+ apagao:{n:'APAGÃO',d:'A LUZ ACABOU: SÓ DÁ PARA VER PERTO DE VOCÊ',e:'🔦'},
+ vampiro:{n:'VAMPIRO',d:'NADA CURA... SÓ DERROTAR INIMIGOS (+2 DE VIDA)',e:'🦇'},
+ sorte:{n:'SORTE GRANDE',d:'50% DE CRÍTICO, MAS 30% MENOS DANO',e:'🍀'},
+ enxame:{n:'ENXAME',d:'MUITO MAIS INIMIGOS, PEQUENOS E FRÁGEIS',e:'🐝'},
+ meiavida:{n:'MEIA VIDA',d:'METADE DA VIDA MÁXIMA, O TRIPLO DE OURO',e:'💔'}};
+/* ícone da regra: arte do Marcelo (dc_*) ou, nas regras novas, um emoji desenhado numa ficha */
+function dchIcon(k){if(UIJ['dc_'+k])return UIJ['dc_'+k];dchIcon.c=dchIcon.c||{};if(dchIcon.c[k])return dchIcon.c[k];
+  const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.fillStyle='#3a1f0c';g.beginPath();g.arc(48,48,44,0,TAU);g.fill();
+  g.strokeStyle='#ffd01a';g.lineWidth=5;g.stroke();g.font='52px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(DCH[k].e||'★',48,52);
+  return dchIcon.c[k]=c.toDataURL()}
+/* sem cura natural: SEM CURA e VAMPIRO */
+function dchNoHeal(){return RUN&&(RUN.dch==='semcura'||RUN.dch==='vampiro')}
 const DCH_K=Object.keys(DCH);
 save.dch=save.dch||{won:'',streak:0,best:0};
-function dchToday(){const d=today(),r=dayRng(d+'|desafio');r();const k=DCH_K[Math.floor(r()*DCH_K.length)],areas=Math.min(5,(save.prog||0)+1);/* o templo (área 6) fica de fora do desafio */return {d,r:k,si:Math.floor(r()*areas)}}
+function dchKey(d){const r=dayRng(d+'|desafio');r();return Math.floor(r()*DCH_K.length)}
+function dchToday(){const d=today(),r=dayRng(d+'|desafio');r();let ki=Math.floor(r()*DCH_K.length);if(ki===dchKey(yesterday()))ki=(ki+1)%DCH_K.length;   // nunca repete a regra de ontem
+  const k=DCH_K[ki],areas=Math.min(5,(save.prog||0)+1);/* o templo (área 6) fica de fora do desafio */return {d,r:k,si:Math.floor(r()*areas)}}
 function dchDone(){return save.dch.won===today()}
 function dchStreak(){return save.dch.won===today()||save.dch.won===yesterday()?save.dch.streak:0}
 function dchPrize(st,tier){const m=1+Math.min(st-1,6)*.15;return {g:Math.round((250+150*tier)*m),s:4+Math.min(st,7)}}
@@ -1012,7 +1037,7 @@ function dchMenu(){const b=$('dchB');if(!b)return;b.style.backgroundImage='url('
 function openDch(){const D=dchToday(),R=DCH[D.r],done=dchDone(),st=dchStreak(),P=dchPrize(done?st:st+1,D.si);
   const now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),hh=Math.floor((mid-now)/36e5),mm=Math.floor((mid-now)%36e5/6e4);
   openPanel('<h2>DESAFIO DO DIA</h2><img src="'+UIJ.dc_emblema+'" style="width:84px;height:84px;margin:-4px auto 0;display:block">'+
-    '<div class="dchr"><img src="'+UIJ['dc_'+D.r]+'"><div><b>'+R.n+'</b><span>'+R.d+'</span></div></div>'+
+    '<div class="dchr"><img src="'+dchIcon(D.r)+'"><div><b>'+R.n+'</b><span>'+R.d+'</span></div></div>'+
     '<div class="sub" style="font-size:12px;color:#f3d9a8">ÁREA DE HOJE: <b style="color:#fff">'+STAGES[D.si].n+'</b> · 3 ONDAS + CHEFE</div>'+
     '<div class="sub" style="font-size:12px;color:#f3d9a8">PRÊMIO: <b style="color:#ffd01a">$ '+P.g+'</b> + <b style="color:#d6a8ff">'+P.s+' ALMAS</b><br>SEQUÊNCIA: <b style="color:#ff8a1f">'+st+(st===1?' DIA':' DIAS')+'</b> · A CADA 3 DIAS SEGUIDOS, UM PRESENTE ÉPICO</div>'+
     (done?'<div class="sub" style="font-size:13px;color:#8aff6a;margin:6px 0"><b>✔ VENCIDO HOJE!</b> NOVA REGRA EM '+hh+'H'+String(mm).padStart(2,'0')+'</div>':'<div class="sub" style="font-size:12px;color:#f3d9a8;margin:4px 0">NOVA REGRA EM '+hh+'H'+String(mm).padStart(2,'0')+'</div>')+
@@ -1028,7 +1053,9 @@ function startRun(si){fixDif();
     rv:rv?save.rival:undefined,wb:wb?1:0,elites:0,bossKills:0,techs:{},techT:{},rerolls:1+(save.tal.dados||0),pending:0,boss:null,intro:0,lava:[],candles:[],dmg:0,tm:0};
   p=makePlayer();heroSetup();clearWorld();time=0;setBiome(st);$('game').classList.toggle('abyss',inf);
   $('game').style.backgroundImage=st.k==='templo'?'url('+UIJ.bg_templo+')':st.k==='neon'?'url('+UIJ.bg_neon+')':st.k==='maca'?'url('+UIJ.bg_maca+')':'';RUN.bestBefore=save.best||0;   // fundo da selva no templo
-  if(dc&&dc.r==='taco')p.dashMax*=.55;   // só a tacada machuca: o dash recarrega bem mais rápido
+  if(dc&&dc.r==='taco')p.dashMax*=.55;
+  if(dc&&dc.r==='sorte'){p.crit=Math.max(p.crit,.5);p.dmg*=.7}
+  if(dc&&dc.r==='meiavida'){p.maxhp=Math.max(1,Math.round(p.maxhp*.5));p.hp=p.maxhp;p.goldM*=3}   // só a tacada machuca: o dash recarrega bem mais rápido
   if(dc)SCHED.push({t:.2,f:()=>toast('DESAFIO DO DIA: '+DCH[dc.r].n,'#ffd01a')},{t:1.4,f:()=>toast(DCH[dc.r].d,'#ffffff')});
   $('menu').style.display='none';$('panel').style.display='none';$('game').style.display='flex';['lvl','pause','end'].forEach(i=>$(i).style.display='none');
   state='play';audio();music(st.k);$('tutBox').style.display='none';TUT=null;
@@ -1059,16 +1086,17 @@ function startWave(){
   if(RUN.dch&&RUN.wi>=4){startBoss();return}   // desafio do dia: 3 ondas e chefe
   if(!RUN.dch&&RUN.st.bosses){const bk=RUN.st.bosses[RUN.wi];if(bk){startBoss(bk);return}}   // templo: chefes em etapas certas
   else if(RUN.wi===6){startBoss();return}
-  const st=RUN.st,wi=RUN.wi,n=Math.round((10+wi*4+RUN.tier*2)*(RUN.inf?1+RUN.tier*.12:1)*(RUN.dch==='dobro'?2:1)*(st.horde?1.7:1)*(DF().cnt||1)*(w2x()>1?1.3:1));   // mais bolinhas na mesa = mais tabelas
+  const st=RUN.st,wi=RUN.wi,n=Math.round((10+wi*4+RUN.tier*2)*(RUN.inf?1+RUN.tier*.12:1)*(RUN.dch==='dobro'?2:RUN.dch==='enxame'?2.6:RUN.dch==='elites'?.28:1)*(st.horde?1.7:1)*(DF().cnt||1)*(w2x()>1?1.3:1));   // mais bolinhas na mesa = mais tabelas
   const pool=st.pool.filter(q=>wi>=q[2]).map(q=>({t:q[0],w:q[1]}));
   RUN.queue=[];for(let i=0;i<n;i++)RUN.queue.push({t:wpick(pool).t,el:0});
   if(wi>=3||(RUN.tier>0&&wi>=2))RUN.queue[ri(Math.floor(n/2),n-1)].el=1;
   if(wi>=5&&RUN.tier>=2)RUN.queue[ri(0,n-1)].el=1;
-  if(DF().el)for(const q of RUN.queue)if(Math.random()<DF().el)q.el=1;   /* impossível: 1 em cada 5 é elite */
+  if(DF().el)for(const q of RUN.queue)if(Math.random()<DF().el)q.el=1;
+  if(RUN.dch==='elites'){if(RUN.queue.length<3)for(let i=RUN.queue.length;i<3;i++)RUN.queue.push({t:wpick(pool).t,el:1});for(const q of RUN.queue)q.el=1}   // desafio: só elites   /* impossível: 1 em cada 5 é elite */
   RUN.spawnT=1.2;showBanner('ONDA '+wi+(RUN.inf?' · '+RUN.wave:RUN.dch?'/3':'/'+(st.waves||5)),RUN.dch?'DESAFIO: '+DCH[RUN.dch].n:st.n,RUN.dch?'#ffd01a':'#fff',1.6);
   sfx(330,.15,'square',.04,660);
 }
-function enemyCap(){return 40+RUN.tier*4+(RUN.dch==='dobro'?16:0)+(RUN.st.horde?20:0)}
+function enemyCap(){return 40+RUN.tier*4+(RUN.dch==='dobro'?16:RUN.dch==='enxame'?24:0)+(RUN.st.horde?20:0)}
 function spawnPack(){
   const hd=RUN.st.horde&&!RUN.dch,k=Math.min(RUN.queue.length,hd?ri(8,10):ri(3,5)),sp=hd?30:18;let cx,cy,t=0;   // templo: hordas de 8 a 10
   do{cx=rnd(28,A-28);cy=rnd(28,A-28);t++}while((Math.hypot(cx-p.x,cy-p.y)<120||RUN.lava.some(l=>Math.hypot(l.x-cx,l.y-cy)<l.r+12)||RUN.obst.some(b=>Math.hypot(b.x-cx,b.y-cy)<b.r+26)||RUN.pk.some(q=>Math.hypot(q.x-cx,q.y-cy)<q.r+30))&&t<40);
@@ -1084,6 +1112,7 @@ function spawnEnemy(t,x,y,el,warm){
   if(el){const mod=rpick(['VELOZ','VAMPÍRICO','EXPLOSIVO','GIGANTE','BLINDADO']);e.el=mod;e.mhp*=3.2;e.sc=1.3;e.dmg*=1.3;e.xp*=5;e.gold=1;
     if(mod==='VELOZ')e.sp*=1.5;if(mod==='GIGANTE'){e.sc=1.7;e.mhp*=1.5;e.m*=2}if(mod==='BLINDADO'){e.armor+=3;e.smax=e.shield=e.mhp*.5}
     e.hp=e.mhp;e.r=d.r*e.sc}
+  if(RUN.dch==='enxame'&&!el){e.sc=.72;e.r=Math.max(5,e.r*.72);e.mhp*=.4;e.hp=e.mhp;e.m*=.6;e.sp*=1.1;e.xp=Math.max(1,e.xp*.45);e.gold*=.5}   // desafio: enxame de bolinhas pequenas
   if(RUN.dch==='gigante'){e.sc=(e.sc||1)*1.5;e.r*=1.5;e.mhp*=1.8;e.hp=e.mhp;e.m*=1.6;e.sp*=.85;e.xp*=1.5}   // desafio: inimigos gigantes
   EN.push(e);if(e.warm>.05)RINGS.push({x,y:y,r0:3,r1:e.r+9,t:0,d:e.warm,col:el?'#ffd24a':'#d9382b',portal:1});
   return e}
@@ -1099,7 +1128,7 @@ function startBoss(forced){
   showBanner(B.n,B.mini?'SEMI-CHEFE':B.mid?'CHEFE DO TEMPLO':B.split?'CHEFE FINAL':'CHEFE DA ÁREA',B.col,2.4,1);music('boss');sfx(90,.9,'sawtooth',.06,40);noise(1,.08,400);shake=6;
 }
 function waveClear(){
-  RUN.waveDone=true;RUN.breath=2.6;if(RUN.dch!=='semcura')p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.08);
+  RUN.waveDone=true;RUN.breath=2.6;if(!dchNoHeal())p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.08);
   GEMS.forEach(g=>g.mag=1);COINS.forEach(c=>c.mag=1);
   if(RUN.wi===2||RUN.wi===4)spawnChest(A/2,A/2,0);if(RUN.inf)abyWave();
   showBanner('ONDA CONCLUÍDA!','+8% DE VIDA','#6be36b',1.6);jingle([72,76,79,84],.08);
@@ -1142,7 +1171,8 @@ function dmgEnemy(e,base,o){o=o||{};
   let d=base*(o.raw?1:p.dmg*dmgBonus()),crit=false,dbl=false;
   if(!o.noCrit&&Math.random()<p.crit){crit=true;d*=p.critM}
   if(p.id==='kaze'&&!o.noCrit&&Math.random()<.15){d*=2;dbl=true}
-  if(RUN.dch==='taco'&&!o.raw&&!o.phys)return 0;   // desafio: só a física (tacada, tabelas, bordas) machuca
+  if(RUN.dch==='taco'&&!o.raw&&!o.phys)return 0;
+  if(RUN.dch==='vidro')d*=2;   // desafio: só a física (tacada, tabelas, bordas) machuca
   if(e.boss&&p.bossd)d*=1+p.bossd;if(e.vul>time)d*=1.5;if(p.ring)d=ringHit(e,d,crit,o);   // garra vulnerável
   if(p.efx&&!o.raw){if(p.efx.exec&&e.hp<e.mhp*.3)d*=1+p.efx.exec/100;if(p.efx.furia)d*=1+Math.min(RUN.combo/50,1)*p.efx.furia/100}
   if(e.bub>0)d*=e.bubBig?1.3:1.5;                                   // presa na bolha: +50%
@@ -1179,7 +1209,7 @@ function killEnemy(e){
   if(p&&p.efx)fxKill(e);if(p&&p.ac&&p.ac.ossos)abyKill(e);if(e.steal)for(let i=0;i<Math.min(15,e.steal);i++)dropCoin(e.x+rnd(-8,8),e.y+rnd(-8,8));   // ficha devolve as moedas
   if(e.pocket){RUN.pots=(RUN.pots||0)+1;for(let i=0;i<(e.el?10:2);i++)dropCoin(e.x+rnd(-10,10),e.y+rnd(-10,10));   // encaçapou: ouro em dobro
     floatTxt(e.x,e.y-16,'ENCAÇAPOU!','#ffd24a',8);RINGS.push({x:e.x,y:e.y,r0:4,r1:26,t:0,d:.3,col:'#ffd24a'});sparks(e.x,e.y,14,'#ffd24a',120,1);jingle([72,79,84],.05);hitStop(.03)}
-  RUN.kills++;RUN.combo++;RUN.comboT=2.2;RUN.maxCombo=Math.max(RUN.maxCombo,RUN.combo);
+  RUN.kills++;RUN.combo++;RUN.comboT=2.2;if(RUN.dch==='vampiro'&&p.hp>0){p.hp=Math.min(p.maxhp,p.hp+(e.el?8:2));if(e.el)floatTxt(p.x,p.y-30,'+8','#ff4a6a',7)}RUN.maxCombo=Math.max(RUN.maxCombo,RUN.combo);
   if(COMBO_MS.includes(RUN.combo))comboWave(RUN.combo);
   p.ult=Math.min(100,p.ult+(e.el?8:1.5)*p.ultM);
   const col=e.d.col;sparks(e.x,e.y,e.el?30:12,col,140);for(let i=0;i<(e.el?10:4);i++)part(e.x,e.y,rnd(-60,60),rnd(-90,-30),rnd(.5,.8),col,3,{g:260});
@@ -1187,7 +1217,7 @@ function killEnemy(e){
   shake=Math.max(shake,e.el?7:1.8);noise(.12,.04,2000);
   dropXP(e.x,e.y,Math.max(1,Math.round(e.xp*(1+RUN.tier*.3))));
   if(Math.random()<e.gold*(1+p.luck*.06))for(let i=0;i<(e.el?6:1);i++)dropCoin(e.x,e.y);
-  if(RUN.dch!=='semcura'&&!RUN.inf&&Math.random()<.016+p.luck*.002)PICKS.push({k:'heart',x:e.x,y:e.y,t:0});
+  if(!dchNoHeal()&&!RUN.inf&&Math.random()<.016+p.luck*.002)PICKS.push({k:'heart',x:e.x,y:e.y,t:0});
   if(Math.random()<.004)PICKS.push({k:'mag',x:e.x,y:e.y,t:0});
   if(e.el){RUN.elites++;RUN.souls++;spawnChest(e.x,e.y,1);floatTxt(e.x,e.y-20,'+1 ALMA','#b36cff',7);if(e.el==='EXPLOSIVO')radial(e,10,90,'#ff8a1f')}
   if(e.d.split)for(let k=0;k<(e.t==='uva'?3:2);k++){const m=spawnEnemy(e.d.split,e.x+(k?6:-6)*(k===2?-.2:1),e.y+(k===2?7:0),0,0);if(m.t==='uvinha')m.sc=.55;m.kx=(k?1:-1)*140;m.ky=rnd(-60,60)}
@@ -1204,7 +1234,7 @@ function hurtPlayer(dmg,sx,sy,src){
   if(p&&state==='play'&&p.dashAt!==undefined&&time-p.dashAt<.25&&!p.perfUsed){perfectDash();return}   /* DASH PERFEITO: esquivou bem na hora */
   if(!p||p.inv>0||p.dashT>0||state!=='play')return;
   if(p.efx&&fxGuard())return;
-  RUN.hitW=1;
+  RUN.hitW=1;if(RUN.dch==='vidro')dmg*=2;
   const red=p.armor/(p.armor+60);let d=Math.max(1,dmg*(1-red));if(p.efx&&p.efx.pedra)d=Math.max(1,d*(1-p.efx.pedra/100));
   if(p.shS>0){d=shieldHit(d);if(d<=0){p.inv=.45;return}}
   if(p.bubS>0){const a=Math.min(p.bubS,d);p.bubS-=a;d-=a;p.bubT=3;sparks(p.x,p.y,6,'#bfe8ff',90);sfx(1200,.06,'sine',.04,1800);
@@ -1275,7 +1305,7 @@ function updatePlayer(dt){
   {const wh=walls(p,mvx,mvy,.7);if(wh>110)wf=1;rareUpdate(dt,wh>40&&!p.wasWall?wh:0);p.wasWall=wh>0}
   if(RUN.obst.length&&!(p.jz>0))obstHit(p,'p');
   p.dashCd=Math.max(0,p.dashCd-dt);p.skCd=Math.max(0,p.skCd-dt);p.inv=Math.max(0,p.inv-dt);p.hurtT=Math.max(0,p.hurtT-dt);p.actT=Math.max(0,p.actT-dt);
-  if(RUN.dch!=='semcura')p.hp=Math.min(p.maxhp,p.hp+p.regen*dt);p.ang+=p.rot*(1+(p.mom||0))*dt;p.at+=dt;p.gh=Math.max(p.hp/p.maxhp*100,p.gh-25*dt);
+  if(!dchNoHeal())p.hp=Math.min(p.maxhp,p.hp+p.regen*dt);p.ang+=p.rot*(1+(p.mom||0))*dt;p.at+=dt;p.gh=Math.max(p.hp/p.maxhp*100,p.gh-25*dt);
   skinTrail();
   if(p.moving&&Math.random()<.15)part(p.x+rnd(-4,4),p.y+11,rnd(-10,10),rnd(-12,-4),.4,RUN.st.k==='ice'?'#e8f6ff':RUN.st.k==='desert'?'#e8c890':'#6a5a4a',2);
   for(const l of RUN.lava)if(Math.hypot(p.x-l.x,p.y-l.y)<l.r){if(time-p.lavaT>.5){p.lavaT=time;hurtPlayer(6*dmgMul())}if(Math.random()<.4)part(p.x,p.y+8,rnd(-20,20),rnd(-50,-20),.5,'#ff8a1f',2,{add:1})}
@@ -1326,7 +1356,7 @@ function caromTxt(e){RUN.carom=(RUN.carom||0)+1;RUN.maxCh=Math.max(RUN.maxCh||0,
   /* um aviso de TABELA por vez (sempre o maior), para não embolar texto na tela */
   if(e.ch>=2&&(e.ch>tabCh||time-tabT>.35)){tabT=time;tabCh=e.ch;const c=CH_COL[Math.min(CH_COL.length-1,e.ch)];floatTxt(e.x,e.y-e.r-18,'TABELA x'+e.ch,c,Math.min(9,5+e.ch*.6));
     if(e.ch>=4){shake=Math.max(shake,3+e.ch*.5);LIGHTS.push({x:e.x,y:e.y,r:50,t:.25,d:.25,col:c})}}
-  if(p.kuku&&RUN.dch!=='semcura')p.hp=Math.min(p.maxhp,p.hp+1);   // BÊNÇÃO DE KUKULKAN: cada tabela cura 1
+  if(p.kuku&&!dchNoHeal())p.hp=Math.min(p.maxhp,p.hp+1);   // BÊNÇÃO DE KUKULKAN: cada tabela cura 1
   if(p.bset==='neon'&&Math.random()<.35){const n=nearest(e.x,e.y,120,new Set([e]));if(n)chainZap(e.x,e.y,n,2,10+RUN.tier*6,.1,90)}   // RAIO NEON
   /* cartas de sinuca */
   if(p.chalk)p.dashCd=Math.max(0,p.dashCd-p.chalk);
@@ -1816,7 +1846,7 @@ function updatePickups(dt){
   for(const c of COINS){if(mv(c)<p.r+6){c.dead=1;RUN.gold+=c.v;sfx(1300,.05,'square',.02,1700)}}
   COINS=keep(COINS,c=>!c.dead);
   for(const k of PICKS){k.t+=dt;const d=Math.hypot(p.x-k.x,p.y-k.y);if(d<p.r+8){k.dead=1;
-    if(k.k==='heart'){const h=RUN.dch==='semcura'?0:Math.round(p.maxhp*.2);p.hp=Math.min(p.maxhp,p.hp+h);floatTxt(p.x,p.y-30,'+'+h,'#6be36b',8);RINGS.push({x:p.x,y:p.y,r0:6,r1:30,t:0,d:.4,col:'#6be36b'});jingle([72,79],.06)}
+    if(k.k==='heart'){const h=dchNoHeal()?0:Math.round(p.maxhp*.2);p.hp=Math.min(p.maxhp,p.hp+h);floatTxt(p.x,p.y-30,'+'+h,'#6be36b',8);RINGS.push({x:p.x,y:p.y,r0:6,r1:30,t:0,d:.4,col:'#6be36b'});jingle([72,79],.06)}
     else{GEMS.forEach(g=>g.mag=1);COINS.forEach(c=>c.mag=1);toast('ÍMÃ!','#ff5a5a');jingle([60,67,72],.06)}}}
   PICKS=keep(PICKS,k=>!k.dead&&k.t<20);
   for(const c of CHESTS){c.t+=dt;if(c.open){c.ot+=dt;continue}
@@ -1851,7 +1881,7 @@ function update(dt){
   if(state==='dying'){dieT-=dt;slowT=Math.max(slowT,.1);fxStep(dt*.4);if(dieT<=0)finishRun(false);return}
   if(state!=='play')return;
   if(hs>0){hs-=dt;fxStep(dt*.2);return}
-  let sdt=dt;if(slowT>0){slowT-=dt;sdt=dt*.3}
+  let sdt=dt;if(slowT>0){slowT-=dt;sdt=dt*.3}if(RUN.dch==='turbo')sdt*=1.3;
   time+=sdt;RUN.tm+=sdt;
   updatePlayer(sdt);if(state!=='play')return;
   updateWaves(sdt);updateEnemies(sdt);if(state!=='play')return;
@@ -2100,11 +2130,18 @@ function bgWood(){const ab=RUN&&RUN.st&&RUN.st.abyss,im=uimg(ab?'bg_abyss':'bg_m
   const L=layer('bg'+(ab?1:0),W,H,g=>{if(!(im.complete&&im.naturalWidth)){g.fillStyle='#8a4a14';g.fillRect(0,0,W,H);return false}
     const sw=im.naturalWidth,sh=sw*H/W;g.imageSmoothingEnabled=true;g.drawImage(im,0,im.naturalHeight-sh-60,sw,sh,0,0,W,H);g.fillStyle='rgba(50,20,0,.35)';g.fillRect(0,0,W,H)});
   ctx.drawImage(L,0,0,W,H)}
+/* desafio APAGÃO: máscara escura com um buraco de luz, montada 1 vez e só movida com o jogador */
+let DARK=null;
+function drawDark(){if(!DARK){DARK=document.createElement('canvas');DARK.width=DARK.height=A*2;const g=DARK.getContext('2d');
+    const gr=g.createRadialGradient(A,A,30,A,A,105);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.7,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,.96)');
+    g.fillStyle=gr;g.fillRect(0,0,A*2,A*2)}
+  const fl=1+.03*Math.sin(time*9);ctx.save();ctx.beginPath();ctx.rect(AX,AY,A,A);ctx.clip();
+  ctx.drawImage(DARK,AX+p.x-A*fl,AY+p.y-A*fl,A*2*fl,A*2*fl);ctx.restore()}
 function draw(){
   ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   bgWood();
   if(!RUN||!p||state==='menu')return;
-  drawWorld();hud();
+  drawWorld();if(RUN.dch==='apagao')drawDark();hud();
   if(RUN.intro>0){const k=Math.min(1,RUN.intro/.4,(2.6-RUN.intro)/.4);ctx.fillStyle='#000';ctx.fillRect(0,0,W,Math.round(70*k));ctx.fillRect(0,H-Math.round(60*k),W,Math.round(60*k))}
   if(hurtF>0){ctx.globalAlpha=hurtF;ctx.drawImage(VIGR,0,0);ctx.globalAlpha=1}
   else if(p.hp<p.maxhp*.3&&state==='play'){ctx.globalAlpha=.25+.2*Math.sin(time*6);ctx.drawImage(VIGR,0,0);ctx.globalAlpha=1}
@@ -2139,6 +2176,11 @@ const MPOOL=[
  {k:'rivalw',d:n=>'VENÇA '+n+(n>1?' RIVAIS':' RIVAL'),t:[1,2],ic:'crown',r:[150,260],s:[1,2],ok:()=>save.prog>=1},
  {k:'dchw',d:()=>'VENÇA O DESAFIO DO DIA',t:[1],ic:'clock',r:[200],s:[2],ok:()=>save.prog>=1},
  {k:'templo',d:()=>'VENÇA O TEMPLO MAIA',t:[1],ic:'crown',r:[350],s:[4],ok:()=>save.prog>=6},
+ {k:'lvl',d:n=>'CHEGUE AO NÍVEL '+n+' NUMA PARTIDA',t:[8,12,16],one:1,ic:'star',r:[100,160,240],s:[1,1,2]},
+ {k:'souls',d:n=>'JUNTE '+n+' ALMAS NAS PARTIDAS',t:[5,10],ic:'skull',r:[120,200],s:[1,2]},
+ {k:'fastw',d:()=>'VENÇA UMA ÁREA EM MENOS DE 5 MINUTOS',t:[1],ic:'clock',r:[220],s:[2]},
+ {k:'lowhp',d:()=>'VENÇA UMA PARTIDA COM MENOS DE 25% DE VIDA',t:[1],ic:'kill',r:[200],s:[2]},
+ {k:'heroes',d:n=>'JOGUE COM '+n+' HERÓIS DIFERENTES',t:[2,3],one:1,ic:'star',r:[120,200],s:[1,2],ok:()=>Object.keys(save.un).filter(k=>save.un[k]&&HEROES[k]).length>=3},
  {k:'infw',d:n=>'CHEGUE À ONDA '+n+' DO ABISMO',t:[8,12],one:1,ic:'clock',r:[150,260],s:[2,3],ok:()=>difOk(1)},
 ];
 /* conquistas: bronze, prata, ouro */
@@ -2190,9 +2232,11 @@ function calClaim(){if(!calReady())return;const i=save.cal.n%7,c=CAL[i];save.cal
 function claimable(){const D=dailyRoll();let n=D.ms.filter(m=>mDone(m)&&!m.c).length+(calReady()?1:0);if(D.ms.every(m=>m.c)&&!D.bonus)n++;for(const a of ACH)if(achReady(a))n++;return n}
 function badge(){const n=claimable(),b=$('mBadge');if(b){b.textContent=n;b.style.display=n?'flex':'none'}}
 /* contadores da partida → missões e totais (chamado no fim da partida) */
-function runStats(v){const R=RUN;return{kills:R.kills,elites:R.elites||0,bosses:R.bossKills||0,chests:R.chests||0,ults:R.ults||0,gold:R.gold,combo:R.maxCombo,clean:R.clean||0,infw:R.inf?R.wave:0,wins:v?1:0,carom:R.carom||0,chain:R.maxCh||0,pots:R.pots||0,perf:R.perfT||0,impw:v&&save.dif===3&&!R.inf&&!R.dch?1:0,hardw:v&&save.dif>=2&&!R.inf?1:0,rivalw:v&&R.rv!==undefined?1:0,dchw:v&&R.dch?1:0,templo:v&&R.st&&R.st.k==='templo'?1:0}}
+function runStats(v){const R=RUN;return{kills:R.kills,elites:R.elites||0,bosses:R.bossKills||0,chests:R.chests||0,ults:R.ults||0,gold:R.gold,combo:R.maxCombo,clean:R.clean||0,infw:R.inf?R.wave:0,wins:v?1:0,carom:R.carom||0,chain:R.maxCh||0,pots:R.pots||0,perf:R.perfT||0,impw:v&&save.dif===3&&!R.inf&&!R.dch?1:0,hardw:v&&save.dif>=2&&!R.inf?1:0,rivalw:v&&R.rv!==undefined?1:0,dchw:v&&R.dch?1:0,templo:v&&R.st&&R.st.k==='templo'?1:0,
+  lvl:p?p.lvl:0,souls:R.souls||0,fastw:v&&!R.inf&&!R.wb&&R.rv===undefined&&R.tm<300?1:0,lowhp:v&&p&&p.hp<p.maxhp*.25?1:0}}
 function missionsAfterRun(v){
   const s=runStats(v),D=dailyRoll(),done=[];
+  D.hs=D.hs||[];if(p&&!D.hs.includes(p.id))D.hs.push(p.id);s.heroes=D.hs.length;   // heróis diferentes usados hoje
   for(const m of D.ms){if(m.c)continue;const was=mDone(m),df=mdef(m.k);m.v=df.one?Math.max(m.v,s[m.k]||0):m.v+(s[m.k]||0);if(!was&&mDone(m))done.push(df.d(mTarget(m)))}
   for(const k of['kills','bosses','elites','chests','gold','ults','wins','carom','perf'])save.life[k]=(save.life[k]||0)+(s[k]||0);save.life.runs=(save.life.runs||0)+1;
   const newA=ACH.filter(a=>achReady(a)&&!(RUN.achSeen||{})[a.k]).map(a=>a.n);
@@ -3131,8 +3175,14 @@ function openBag(){
   openPanel(h)}
 function openAltar(){
   let h='<h2>ALTAR DAS ALMAS</h2><div class="sub" style="color:#d98aff;margin-bottom:4px">ALMAS: '+save.souls+'</div><div class="sub" style="font-size:12px;color:#f3d9a8">ALMAS VÊM DE ELITES (1) E CHEFES (5+). MELHORIAS VALEM PARA TODOS OS HERÓIS.</div>';
-  for(const t of TAL){const l=save.tal[t.k]||0,c=t.c*(l+1),mx=l>=t.max;let pips='';for(let i=0;i<t.max&&t.max<=10;i++)pips+='<i class="'+(i<l?'f':'')+'"></i>';
-    h+='<div class="tal"><div>'+t.n+'<span class="pips">'+pips+'</span><small>'+t.d+' · NV '+l+'/'+t.max+'</small></div><button class="p" data-a="tal" data-k="'+t.k+'" '+(mx||save.souls<c?'disabled':'')+'>'+(mx?'MÁX':c+' ALMAS')+'</button></div>'}
+  const row=(t,st)=>{const l=save.tal[t.k]||0,c=t.c*(l+1),mx=l>=t.max;let pips='';for(let i=0;i<t.max&&t.max<=10;i++)pips+='<i class="'+(i<l?'f':'')+'"></i>';
+    return '<div class="tal"'+(st||'')+'><div>'+t.n+'<span class="pips">'+pips+'</span><small>'+t.d+' · NV '+l+'/'+t.max+'</small></div><button class="p" data-a="tal" data-k="'+t.k+'" '+(mx||save.souls<c?'disabled':'')+'>'+(mx?'MÁX':c+' ALMAS')+'</button></div>'};
+  const aw=talAwake();
+  if(aw)h+='<div class="sub" style="font-size:13px;color:#ffd01a;margin:6px 0 2px"><b>✦ ALTAR DESPERTO ✦</b></div><div class="sub" style="font-size:11px;color:#f3d9a8">AS MELHORIAS BÁSICAS ESTÃO NO MÁXIMO. AGORA AS ALMAS VÃO MAIS FUNDO.</div>';
+  if(aw)for(const t of TAL2)h+=row(t,' style="border-color:#ffd01a"');
+  h+=aw?'<div class="sub" style="font-size:12px;color:#d98aff;margin:8px 0 2px">MELHORIAS BÁSICAS</div>':'';
+  for(const t of TAL)h+=row(t);
+  if(!aw)h+='<div class="sub" style="font-size:11px;color:#9a7a5a;margin-top:6px">🔒 ALTAR DESPERTO: DEIXE TODAS AS MELHORIAS NO MÁXIMO PARA ABRIR 7 NOVAS</div>';
   if(save.un.amendoim){const l=save.casca||0,c=cascaCost(l),mx=l>=CASCA_MAX;let pips='';for(let i=0;i<CASCA_MAX;i++)pips+='<i class="'+(i<l?'f':'')+'"></i>';
     h+='<div class="tal" style="border-color:#e8c88a"><div>🥜 CASCA DO AMENDOIM<span class="pips">'+pips+'</span><small>SÓ PARA O AMENDOIM (ELE NÃO USA EQUIPAMENTO): +15 VIDA, +6% DANO, +1,5 ARMADURA E REGEN POR NÍVEL · NV '+l+'/'+CASCA_MAX+'</small></div><button class="p" data-a="casca" '+(mx||save.souls<c?'disabled':'')+'>'+(mx?'MÁX':c+' ALMAS')+'</button></div>'}
   openPanel(h)}
@@ -3187,7 +3237,7 @@ $('panelBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]'
   if(a==='sell'){const id=+b.dataset.id,it=itemById(id);if(it){for(const s in save.eq)if(save.eq[s]===id)save.eq[s]=0;save.inv=save.inv.filter(x=>x.id!==id);save.gold+=it.val;bagSel=0;persist();sfx(1300,.08,'square',.03,1800)}openBag();return}
   if(a==='sellall'){let g=0;const eqIds=Object.values(save.eq);save.inv=save.inv.filter(it=>{if(it.rar<=1&&!eqIds.includes(it.id)){g+=it.val;return false}return true});save.gold+=g;if(itemById(bagSel)===null)bagSel=0;persist();openBag();if(g)sfx(1300,.08,'square',.03,1800);return}
   if(a==='casca'){const l=save.casca||0,c=cascaCost(l);if(l<CASCA_MAX&&save.souls>=c){save.souls-=c;save.casca=l+1;persist();jingle([60,67,72],.07)}openAltar();return}
-  if(a==='tal'){const t=TAL.find(x=>x.k===b.dataset.k),l=save.tal[t.k]||0,c=t.c*(l+1);if(l<t.max&&save.souls>=c){save.souls-=c;save.tal[t.k]=l+1;persist();jingle([60,67,72],.07)}openAltar();return}
+  if(a==='tal'){const t=TAL.find(x=>x.k===b.dataset.k)||(talAwake()&&TAL2.find(x=>x.k===b.dataset.k));if(!t)return;const l=save.tal[t.k]||0,c=t.c*(l+1);if(l<t.max&&save.souls>=c){save.souls-=c;save.tal[t.k]=l+1;persist();jingle([60,67,72],.07)}openAltar();return}
   if(a==='opt'){const k=b.dataset.k;save[k]=save[k]?0:1;persist();if(k==='mus'){if(save.mus){audio();musKey=null;music('menu')}else stopMusic()}openOpt();return}
   if(a==='fps'){const L=[0,60,40,30];save.fps=L[(L.indexOf(save.fps||0)+1)%L.length];autoCap=0;persist();openOpt();return}
   if(a==='gfx'){save.gfx=(save.gfx+1)%3;LQ=save.gfx===2?1:0;setRes(wantSC());persist();openOpt();return}
