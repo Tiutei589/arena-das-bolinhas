@@ -12,7 +12,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.arenadasbolinhas.jogo'
+        applicationId 'com.marcelochristian.arenabolinhas'
         minSdk 24
         targetSdk 34
         // o número da versão vem da automação do GitHub (cada build sobe 1)

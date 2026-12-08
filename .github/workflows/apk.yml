@@ -47,6 +47,13 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
         run: gradle assembleRelease --no-daemon --stacktrace
 
+      - name: Exportar chave publica (para o cadastro de desenvolvedor do Google)
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+          keytool -exportcert -rfc -alias arena -keystore "$RUNNER_TEMP/arena.p12" -storetype PKCS12 -storepass "$KS_PASS" > chave_publica.pem
+          keytool -list -v -alias arena -keystore "$RUNNER_TEMP/arena.p12" -storetype PKCS12 -storepass "$KS_PASS" | grep -i "SHA256" | head -1 > sha256.txt
+
       - name: Renomear
         run: cp android/app/build/outputs/apk/release/app-release.apk ArenaDasBolinhas.apk
 
@@ -62,4 +69,7 @@ jobs:
           name: Arena das Bolinhas 1.0.${{ github.run_number }}
           # o texto do commit vira as "Novidades" que o jogo mostra ao avisar da atualização
           body: ${{ github.event.head_commit.message || 'Versão nova do Arena das Bolinhas.' }}
-          files: ArenaDasBolinhas.apk
+          files: |
+            ArenaDasBolinhas.apk
+            chave_publica.pem
+            sha256.txt
