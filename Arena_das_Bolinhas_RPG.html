@@ -1997,7 +1997,7 @@ function drawWeapons(){
     for(let t=2;t>=0;t--){const aa=a-t*.13*Math.sign(p.rot),c=Math.cos(aa),s=Math.sin(aa);ctx.globalAlpha=t?.22/t:1;
       if(p.kind==='orb'){const ox=p.x+c*p.len,oy=p.y+s*p.len,r=Math.round(p.ww);if(!t)glow(ox,oy,r*2.6,p.h.col,.7);
         const wk=p.evo&&UIJ['we_'+p.id]?'we_'+p.id:'wp_'+p.id,wi=UIJ[wk]&&uimg(wk);   // nível 10: arma evoluída
-        if(wi&&wi.complete&&wi.naturalWidth){const sz=r*(p.evo?3.3:3.6)*(p.id==='dado'?1.3:1);if(p.id==='dado'&&p.evo&&!t)ddAura(ox,oy,sz,i);ctx.save();ctx.translate(ox,oy);ctx.rotate(p.id==='boing'?aa:p.id==='dado'?Math.sin(time*5+i*2)*.25:time*7+i);ctx.imageSmoothingEnabled=true;ctx.drawImage(wi,-sz/2,-sz/2,sz,sz);ctx.restore()}   // arma própria de cada herói
+        if(wi&&wi.complete&&wi.naturalWidth){const sz=r*(p.evo?3.3:3.6)*(p.id==='dado'?1.3:1);if(p.id==='dado'&&!t)ddPre(ox,oy,sz,i);ctx.save();ctx.translate(ox,oy);ctx.rotate(p.id==='boing'?aa:p.id==='dado'?Math.sin(time*5+i*2)*.25:time*7+i);ctx.imageSmoothingEnabled=true;ctx.drawImage(wi,-sz/2,-sz/2,sz,sz);ctx.restore()}   // arma própria de cada herói
         else ctx.drawImage(ballSpr(r,p.h.col,'#ffffff','#2f6ab0'),Math.round(ox-r-1),Math.round(oy-r-1))}
       else{const x1=p.x+c*p.r*.6,y1=p.y+s*p.r*.6,x2=p.x+c*(p.r+p.len),y2=p.y+s*(p.r+p.len),w=Math.round(p.ww);
         if(t){ctx.fillStyle=p.h.col;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w;ctx.strokeStyle=p.h.col;ctx.stroke()}
@@ -3608,7 +3608,7 @@ function ddBoom(b){const R=b.big?80:36,dm=b.big?150+p.wd*4:38+p.wd*1.4;explode(b
   ddFx({k:'bomb',x:b.x,y:b.y,s:b.big?190:84,seq:[[4,.26],[5,.36]]});RINGS.push({x:b.x,y:b.y,r0:R*.4,r1:R*1.5,t:0,d:.35,col:'#ffd24a'});
   for(let i=0;i<(b.big?26:10);i++){const a=rnd(TAU),s=rnd(60,200);part(b.x,b.y,Math.cos(a)*s,Math.sin(a)*s,.6,'#14141e',3)}   // pontinhos do dado voando
   shake=Math.max(shake,b.big?12:4);if(b.big){flash=.2;flashC='#ffb040';hitStop(.04)}noise(b.big?.35:.12,.07,b.big?500:1200)}
-function ddHot(n){p.hot=(p.hot||0)+n*2;toast('MÃO QUENTE! '+p.hot+' GOLPES NO 6','#ffd24a');RINGS.push({x:p.x,y:p.y,r0:8,r1:70,t:0,d:.4,col:'#ff8a1f'});RINGS.push({x:p.x,y:p.y,r0:4,r1:44,t:0,d:.3,col:'#ffd24a'});ddFx({k:'hot',fol:p,dy:-10,s:96,fr:[0,1,2,3],fps:12,d:.7,fade:.3});sfx(500,.25,'sawtooth',.04,1100)}
+function ddHot(n){p.hot=(p.hot||0)+n*2;toast('MÃO QUENTE! '+p.hot+' GOLPES NO 6','#ffd24a');RINGS.push({x:p.x,y:p.y,r0:8,r1:70,t:0,d:.4,col:'#ff8a1f'});RINGS.push({x:p.x,y:p.y,r0:4,r1:44,t:0,d:.3,col:'#ffd24a'});ddFx({k:'hot',fol:p,dy:-46,s:56,fr:[0,1,2,3],fps:12,d:.7,fade:.3});sfx(500,.25,'sawtooth',.04,1100)}
 
 /* ---------- ULT ---------- */
 ULT.dado=function(){const n=rollDie(),t=densest(),x1=clamp(t.x,30,A-30),y1=clamp(t.y,40,A-30);
@@ -3687,10 +3687,8 @@ function ddConf(e,dt,m){let o=null,bd=220;for(const q of EN){if(q===e||q.dead||q
   if(d<e.r+o.r+3)dmgEnemy(o,Math.max(6,e.dmg*1.5),{raw:1,noCrit:1,key:'cf'+e.id,cd:.5,kb:180,kx:dx,ky:dy,col:'#ff9ad0'})}
 /* ---------- desenho (por cima dos tiros) ---------- */
 function dadoDraw(){
-  {const lk=time-(p.l7||-9)<.3;if(p.hot>0||lk)for(let i=0;i<p.blades;i++){const a=p.ang+i*TAU/p.blades,ox=p.x+Math.cos(a)*p.len,oy=p.y+Math.sin(a)*p.len;   // 7 em chamas / 7 piscando dourado no 6
-    if(p.hot>0){glow(ox,oy,p.ww*5.5,'#ff8a1f',.9);glow(ox,oy,p.ww*2.5,'#ffd24a',.6);for(let q=0;q<2;q++)if(Math.random()<.7)part(ox+rnd(-6,6),oy-2,rnd(-12,12),rnd(-80,-35),.45,Math.random()<.5?'#ff8a1f':'#ffd24a',3,{add:1})}
-    if(lk)glow(ox,oy,p.ww*4,'#ffd24a',1-(time-p.l7)/.3)}
-  if(p.hot>0){ddDraw('hot',time*10,p.x-14,p.y-54,38);txtG('x'+p.hot,p.x+8,p.y-50,9,'#ffd24a','left')}}
+  if(p.hot>0)for(let i=0;i<p.blades;i++){const a=p.ang+i*TAU/p.blades,ox=p.x+Math.cos(a)*p.len,oy=p.y+Math.sin(a)*p.len;if(Math.random()<.5)part(ox+rnd(-5,5),oy-2,rnd(-10,10),rnd(-70,-30),.4,Math.random()<.5?'#ff8a1f':'#ffd24a',2,{add:1})}
+  if(p.hot>0){ddDraw('hot',time*10,p.x-14,p.y-54,38);txtG('x'+p.hot,p.x+8,p.y-50,9,'#ffd24a','left')}
   if(RUN.dbomb)for(const b of RUN.dbomb){const late=b.t>b.fuse-.45,f=late?2+(Math.floor(b.t*10)%2):Math.floor(b.t*8)%2;shadowAt(b.x,b.y+b.r*.8,b.r,.3);ddDraw('bomb',f,b.x,b.y-b.r*.6,b.big?72:36)}
   if(RUN.pies)for(const c of RUN.pies)ddDraw('pie',Math.floor(c.t*10)%2,c.x,c.y,18,{rot:c.a||0});
   for(const e of EN){if(e.dead)continue;if(e.conf>time)ddDraw('pie',3,e.x,e.y-e.r-6,20,{a:.9});if(e.azar>time)ddDraw('azar',4+(Math.floor(time*4+e.id)%2),e.x,e.y-e.r-14,20,{a:.9})}
@@ -3702,9 +3700,10 @@ function dadoDraw(){
   ddDieDraw();
   if(p.trucoT>time){const s=Math.ceil(p.trucoT-time);ddDraw('ico',0,p.x-14,p.y-40,14);txtG('x3 · '+s,p.x+4,p.y-36,6,'#ffd24a','center')}}
 /* aura do 7 DE OURO (nível 10): brilho que pulsa e raios girando, feita em código */
-function ddAura(x,y,s,i){const pu=.8+.2*Math.sin(time*6+i*2);glow(x,y,s*.95*pu,'#ffb020',.55);glow(x,y,s*.5,'#fff3a0',.45);
+function ddPre(x,y,s,i){if(p.evo)ddAura(x,y,s,i);if(p.hot>0)glow(x,y,s*.75,'#ff6a10',.55);const lk=time-(p.l7||-9);if(lk<.3)glow(x,y,s*.8,'#ffd24a',.6*(1-lk/.3))}
+function ddAura(x,y,s,i){const pu=.8+.2*Math.sin(time*6+i*2);glow(x,y,s*.7*pu,'#ffb020',.35);
   ctx.save();ctx.translate(x,y);ctx.rotate(time*1.4+i);ctx.globalCompositeOperation='lighter';ctx.fillStyle='#ffd24a';
-  for(let k=0;k<8;k++){ctx.rotate(TAU/8);const L=s*(.56+.14*Math.sin(time*9+k*1.7+i));ctx.globalAlpha=k%2?.25:.45;ctx.fillRect(-1,s*.3,k%2?1:2,L-s*.3)}ctx.restore();
+  for(let k=0;k<8;k++){ctx.rotate(TAU/8);const L=s*(.56+.14*Math.sin(time*9+k*1.7+i));ctx.globalAlpha=k%2?.18:.32;ctx.fillRect(-1,s*.3,k%2?1:2,L-s*.3)}ctx.restore();
   if(Math.random()<.12)part(x+rnd(-s*.4,s*.4),y+rnd(-s*.4,s*.4),0,-14,.45,'#fff3a0',1,{add:1})}
 /* bola do hat-trick: arte própria, virada para onde corre */
 function ddBall(b){shadowAt(b.x,b.y+b.r,b.r*.8,.3);return ddDraw('gol',Math.floor(time*14)%4,b.x,b.y,26,{rot:Math.atan2(b.vy,b.vx)})}
