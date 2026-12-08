@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets
           cp Arena_das_Bolinhas_RPG.html android/app/src/main/assets/index.html
+          sed -i "s/__VERSAO__/1.0.${{ github.run_number }}/g" android/app/src/main/assets/index.html   # número da versão na tela inicial
           cp -r musica android/app/src/main/assets/musica
 
       # chave fixa de assinatura (segredos KS_B64 e KS_PASS do repositório): o celular aceita atualizar por cima
