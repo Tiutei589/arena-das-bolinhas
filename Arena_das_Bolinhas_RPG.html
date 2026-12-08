@@ -1072,7 +1072,7 @@ function enemyCap(){return 40+RUN.tier*4+(RUN.dch==='dobro'?16:0)+(RUN.st.horde?
 function spawnPack(){
   const hd=RUN.st.horde&&!RUN.dch,k=Math.min(RUN.queue.length,hd?ri(8,10):ri(3,5)),sp=hd?30:18;let cx,cy,t=0;   // templo: hordas de 8 a 10
   do{cx=rnd(28,A-28);cy=rnd(28,A-28);t++}while((Math.hypot(cx-p.x,cy-p.y)<120||RUN.lava.some(l=>Math.hypot(l.x-cx,l.y-cy)<l.r+12)||RUN.obst.some(b=>Math.hypot(b.x-cx,b.y-cy)<b.r+26)||RUN.pk.some(q=>Math.hypot(q.x-cx,q.y-cy)<q.r+30))&&t<40);
-  for(let i=0;i<k;i++){const q=RUN.queue.shift();spawnEnemy(q.t,clamp(cx+rnd(-sp,sp),14,A-14),clamp(cy+rnd(-sp,sp),14,A-14),q.el)}
+  for(let i=0;i<k;i++){const q=RUN.queue.shift(),P=RUN.inf?abySpot():null;spawnEnemy(q.t,P?P[0]:clamp(cx+rnd(-sp,sp),14,A-14),P?P[1]:clamp(cy+rnd(-sp,sp),14,A-14),q.el)}   // Abismo: espalhados
   RUN.spawnT=Math.max(.6,1.7-RUN.wi*.15-RUN.tier*.08)/DF().sp/(w2x()>1?1.2:1);
 }
 function spawnEnemy(t,x,y,el,warm){
@@ -1150,7 +1150,8 @@ function dmgEnemy(e,base,o){o=o||{};
   if(p.id==='dado'&&!o.noCrit&&!o.raw){const hot=p.hot>0&&o.key&&o.key[0]==='o';if(hot){p.hot--;if(p.hot<=0)toast('A MÃO ESFRIOU','#ff8a1f')}const r=hot?0:Math.random();if(r<1/6){d*=3;crit=true;p.l7=time;if(hot){floatTxt(e.x,e.y-e.r-10,'6!','#ff8a1f',8);sparks(e.x,e.y,5,'#ff8a1f',90,1)}else if(Math.random()<.5)floatTxt(e.x,e.y-e.r-10,'6!','#ffffff',7)}else if(r<2/6&&p.hp<p.maxhp)p.hp=Math.min(p.maxhp,p.hp+1)}
   if(o.key&&o.key[0]==='o')d*=boingHit(e);
   if(p.trucoT>time)d*=3;
-  if(RUN.bl&&RUN.bl.cacador&&(e.boss||e.el))d*=1.15;   // bênção CAÇADOR                                 // TRUCO: vale 3
+  if(RUN.bl&&RUN.bl.cacador&&(e.boss||e.el))d*=1.15;
+  if(e.weak==='dist'&&o.pb)d*=.6;   // chefe do Abismo que estudou um herói de longe   // bênção CAÇADOR                                 // TRUCO: vale 3
   if(e.azar>time&&!crit&&!o.raw){crit=true;d*=Math.max(2,p.critM)}   // AZARADO: todo golpe é crítico
   if(e.shield>0){const a=Math.min(e.shield,d);e.shield-=a;d-=a;e.shT=0;sparks(e.x,e.y,3,'#5fd0ff',60);if(e.shield<=0){RINGS.push({x:e.x,y:e.y,r0:e.r,r1:e.r+14,t:0,d:.3,col:'#5fd0ff'});sfx(900,.15,'square',.03,300)}}
   if(d>0)d=Math.max(1,d-e.armor);
@@ -1186,7 +1187,7 @@ function killEnemy(e){
   shake=Math.max(shake,e.el?7:1.8);noise(.12,.04,2000);
   dropXP(e.x,e.y,Math.max(1,Math.round(e.xp*(1+RUN.tier*.3))));
   if(Math.random()<e.gold*(1+p.luck*.06))for(let i=0;i<(e.el?6:1);i++)dropCoin(e.x,e.y);
-  if(RUN.dch!=='semcura'&&Math.random()<.016+p.luck*.002)PICKS.push({k:'heart',x:e.x,y:e.y,t:0});
+  if(RUN.dch!=='semcura'&&!RUN.inf&&Math.random()<.016+p.luck*.002)PICKS.push({k:'heart',x:e.x,y:e.y,t:0});
   if(Math.random()<.004)PICKS.push({k:'mag',x:e.x,y:e.y,t:0});
   if(e.el){RUN.elites++;RUN.souls++;spawnChest(e.x,e.y,1);floatTxt(e.x,e.y-20,'+1 ALMA','#b36cff',7);if(e.el==='EXPLOSIVO')radial(e,10,90,'#ff8a1f')}
   if(e.d.split)for(let k=0;k<(e.t==='uva'?3:2);k++){const m=spawnEnemy(e.d.split,e.x+(k?6:-6)*(k===2?-.2:1),e.y+(k===2?7:0),0,0);if(m.t==='uvinha')m.sc=.55;m.kx=(k?1:-1)*140;m.ky=rnd(-60,60)}
@@ -1767,8 +1768,8 @@ function updateShots(dt){
     if(b.k==='b8'||b.k==='soccer')for(const o of RUN.obst){const dx=b.x-o.x,dy=b.y-o.y,rr=b.r+o.r,d=Math.hypot(dx,dy);if(d<rr&&d>0){const nx=dx/d,ny=dy/d,vn=b.vx*nx+b.vy*ny;b.x=o.x+nx*rr;b.y=o.y+ny*rr;if(vn<0){b.vx-=2*vn*nx;b.vy-=2*vn*ny;o.hit=.3;sfx(660,.08,'square',.04,1320)}}}   // a bola 8 quica nos obstáculos
     if(b.k!=='rang'&&(b.x<-6||b.x>A+6||b.y<-6||b.y>A+6)){if(b.boom)explode(clamp(b.x,0,A),clamp(b.y,0,A),b.boom.r,b.boom.dmg,b.col,b.burn);b.dead=1;continue}
     for(const e of EN){if(b.dead)break;if(e.dead)continue;const rr=e.r+b.r;if(Math.abs(e.x-b.x)>rr||Math.abs(e.y-b.y)>rr)continue;if((e.x-b.x)**2+(e.y-b.y)**2>rr*rr)continue;
-      if(b.tick){const hit=dmgEnemy(e,b.dmg,{key:'p'+b.id,cd:b.tick,kb:b.tkb||40,kx:b.vx,ky:b.vy,quiet:1});if(hit&&b.k==='b8'&&!e.boss){e.ch=Math.max(e.ch||0,1);sfx(200,.06,'square',.05,100)}}
-      else if(!b.hit.has(e.id)){if(!targetable(e))continue;b.hit.add(e.id);dmgEnemy(e,b.dmg,{kb:b.kb,kx:b.vx,ky:b.vy,burn:b.boom?0:b.burn});sparks(b.x,b.y,4,b.col,80,1);
+      if(b.tick){const hit=dmgEnemy(e,b.dmg,{key:'p'+b.id,cd:b.tick,kb:b.tkb||40,kx:b.vx,ky:b.vy,quiet:1,pb:1});if(hit&&b.k==='b8'&&!e.boss){e.ch=Math.max(e.ch||0,1);sfx(200,.06,'square',.05,100)}}
+      else if(!b.hit.has(e.id)){if(!targetable(e))continue;b.hit.add(e.id);dmgEnemy(e,b.dmg,{kb:b.kb,kx:b.vx,ky:b.vy,burn:b.boom?0:b.burn,pb:1});sparks(b.x,b.y,4,b.col,80,1);
         if(b.trap)trapBubble(e,b.trap);if(b.ric)soccerRic(b,e);if(b.k==='drop')dropHit(b,e);else if(b.k==='yoyo')yoyoHit(b,e);
         if(b.boom){explode(b.x,b.y,b.boom.r,b.boom.dmg,b.col,b.burn);b.dead=1;break}if(--b.pierce<0){b.dead=1;break}}}
     if(!b.dead&&b.life<=0&&b.trap)bubblePop(b.x,b.y,18,10);
@@ -2433,7 +2434,7 @@ function isleCard(o){const c=$('icard'),s=isleState(o);let h='<b class="icn">'+i
      (s.lock?'<small class="ilkt">'+lockMsg(o.id)+'</small>':'<button class="g" data-ia="go">'+(s.done?'JOGAR DE NOVO':'JOGAR')+'</button>')}
   else if(o.id==='wb'){const W=wbRoll();h+='<small>BOSS SEMANAL · VIDA '+(W.done?'0':Math.ceil(W.hp*100))+'% · '+(wbDaysLeft()===1?'RESETA AMANHÃ':'RESETA EM '+wbDaysLeft()+' DIAS')+'</small><small>MARTELO, ARMADURA E AMULETO LENDÁRIOS</small>'+
      (s.lock?'<small class="ilkt">VENÇA A ÁREA 1 PARA LIBERAR</small>':'<button class="g" data-ia="wb">VER O COLOSSO</button>')}
-  else if(o.id==='inf')h+='<small>ABISMO GELADO · ONDAS SEM FIM · DRAGÕES A CADA 6</small><small>RECORDE: ONDA '+save.best+' · '+['p','e','o'].map(k=>matIc(k,13)+' '+(save.mat[k]||0)).join(' ')+'</small>'+(s.lock?'<small class="ilkt">VENÇA A ÁREA 1 PARA LIBERAR</small>':'<button class="g" data-ia="go">DESCER</button><button class="p" data-ia="abyAlt">ANÉIS</button>');
+  else if(o.id==='inf')h+='<small>ABISMO GELADO · ONDAS SEM FIM · DRAGÕES A CADA 6</small><small style="color:#7fe8ff">2 DESCIDAS POR DIA · HOJE RESTAM '+abyLeft()+'</small><small>RECORDE: ONDA '+save.best+' · '+['p','e','o'].map(k=>matIc(k,13)+' '+(save.mat[k]||0)).join(' ')+'</small>'+(s.lock?'<small class="ilkt">VENÇA A ÁREA 1 PARA LIBERAR</small>':'<button class="g" data-ia="go">DESCER</button><button class="p" data-ia="abyAlt">ANÉIS</button>');
   else{const L=save.rival||0;h+='<small>DUELO CONTRA BOLINHAS DO COMPUTADOR · COMEÇA COM 2 CARTAS</small><small>PRÓXIMO: RIVAL '+(L%10+1)+'/10 · '+rivName(L)+' · PRÊMIO $'+rivalReward(L).gold+'</small>'+(s.lock?'<small class="ilkt">VENÇA A ÁREA 1 PARA LIBERAR</small>':'<button class="g" data-ia="go">DUELAR</button>')}
   h+='<button class="ix" data-ia="x">✕</button>';c.innerHTML=h;c.classList.add('up')}
 function isleClick(ev){const b=ev.target.closest('[data-ia]'),el=$('isle');
@@ -2528,7 +2529,7 @@ function drawShotImg(b){const im=uimg(b.k.slice(1));if(!im.complete||!im.natural
    Dificuldade própria (entre o Difícil e o Impossível, não aparece escrita), chefes DRAGÃO DE GELO e DRAGÃO-ESQUELETO,
    materiais só do Abismo (pedra, escama, osso), ANEL (4º espaço, fabricado no Altar do Abismo) e CARTAS DO ABISMO raríssimas na partida.
    Arte provisória até chegar 13A–13N: UIJ.ab_<k> (dragões), UIJ.rg_<k> (anéis), UIJ.mt_<k> (materiais), UIJ.ac_<k> (cartas). */
-const ABYD={n:'ABISMO',hp:2.7,dmg:2.1,sp:1.2,rw:2.4,luck:4,cnt:1.35,el:.1};
+const ABYD={n:'ABISMO',hp:3.1,dmg:2.8,sp:1.2,rw:2.4,luck:4,cnt:1.35,el:.1};
 const ABYT=[24,30,27,14,5];   /* chance de raridade dos itens no Abismo (%) */
 function DF(){return RUN&&RUN.inf?ABYD:DIFS[save.dif]}
 function abyssStage(tier){const b=STAGES[tier%5],ice=tier%2===0;
@@ -3749,14 +3750,14 @@ PASS.push({k:'escudo',n:'ESCUDO',v:[1,1,1],max:6,ns:1,
  {k:'glacial',n:'ESCUDO GLACIAL',v:[1,1,1],max:1,ns:1,ok:()=>(p.shLv||0)>=6&&(RUN.techs.gelo||0)>=5&&!p.glacial&&p.id!=='bolha',
   d:()=>'EVOLUÇÃO! ESCUDO +8% MAIOR, A AURA GÉLIDA DEIXA TODOS MAIS LENTOS E, QUANDO O ESCUDO QUEBRA, CONGELA QUEM ESTÁ PERTO',
   f:()=>{p.glacial=1;shieldCalc();p.shS=p.shM;flash=.35;flashC='#bff0ff';toast('ESCUDO GLACIAL!','#7fe8ff');jingle([76,79,84,88],.07)}});
-function shieldHit(d){if(!(p.shS>0))return d;const a=Math.min(p.shS,d);p.shS-=a;d-=a;p.shT=0;sparks(p.x,p.y,6,p.glacial?'#bff0ff':'#7fe8ff',90);sfx(1100,.06,'sine',.04,1600);
+function shieldHit(d){if(!(p.shS>0))return d;const mu=RUN.boss&&RUN.boss.weak==='escudo'?2:1,a=Math.min(p.shS,d*mu);p.shS-=a;d-=a/mu;p.shT=0;sparks(p.x,p.y,6,p.glacial?'#bff0ff':'#7fe8ff',90);sfx(1100,.06,'sine',.04,1600);
   if(p.shS<=0)shieldBreak();return d}
 function shieldBreak(){p.shS=0;const g=p.glacial;ddFx({k:g?'gla':'shb',fol:p,dy:-4,s:g?90:70,seq:[[5,.18],[6,.3]],fade:.15});sfx(700,.2,'square',.04,200);noise(.15,.06,2500);
   if(g){const R=95;for(const e of EN){if(e.dead||Math.hypot(e.x-p.x,e.y-p.y)>R+e.r)continue;e.stun=Math.max(e.stun,e.boss?.6:2);e.slow=Math.max(e.slow,3);e.slowF=.4;dmgEnemy(e,25+RUN.tier*10,{col:'#bff0ff',quiet:1})}
     RINGS.push({x:p.x,y:p.y,r0:10,r1:R,t:0,d:.35,col:'#bff0ff'});flash=.2;flashC='#dff6ff';toast('CONGELOU!','#bff0ff')}}
 
 /* ---------- Abismo: sem cura ---------- */
-function abyNoHeal(){let hv=p.hp;Object.defineProperty(p,'hp',{configurable:true,enumerable:true,get(){return hv},set(v){if(v>hv&&hv>0&&!p.healOK)return;hv=v}})}
+function abyNoHeal(){p._nh=1;let hv=p.hp;Object.defineProperty(p,'hp',{configurable:true,enumerable:true,get(){return hv},set(v){if(v>hv&&hv>0&&!p.healOK)return;hv=v}})}
 /* ---------- bênçãos ---------- */
 const BLESS=[
  {k:'lanterna',n:'LANTERNA',d:'MAIS LUZ EM VOLTA DE VOCÊ E OS PORTAIS APARECEM 1 S ANTES'},
@@ -3787,6 +3788,8 @@ function abyIntro(){state='bless';resetJoy();
   const o=abyOverlay('<h2>AVISO DO PORÃO</h2>'+
     '<p>Aqui embaixo a geladeira tá vazia: <b>não tem coração, nem regeneração, nem roubo de vida.</b></p>'+
     '<p>Tora, Dedal, Dado e companhia: os truquezinhos de cura de vocês ficaram lá em cima. Nem adianta chorar.</p>'+
+    '<p>Ah, e o porão só abre <b>2 vezes por dia</b>. Hoje '+(abyLeft()>0?'ainda dá mais <b>'+abyLeft()+'</b>':'esta é a <b>última</b>')+'.</p>'+
+    '<p>Cuidado: cada chefe <b>te estuda</b> e usa a sua fraqueza contra você.</p>'+
     '<p>A única salvação é a <b>LAREIRA</b>: depois de cada chefe ela acende no meio da arena por <b>10 s</b>. Fica pertinho que esquenta (e cura)! Só que a lenha vai acabando, então cada lareira cura um pouco menos.</p>'+
     '<button class="go" id="abyOk">ENTENDI, BORA DESCER!</button>');
   o.querySelector('#abyOk').onclick=()=>{sfx(660,.1,'square',.04,1320);abyBless()}}
@@ -3798,7 +3801,11 @@ function abyBless(){const sel=new Set();
     o.querySelector('#blGo').onclick=()=>{if(sel.size<3)return;RUN.bl={};sel.forEach(k=>RUN.bl[k]=1);$('abyOv').style.display='none';state='play';
       toast('BÊNÇÃOS: '+BLESS.filter(b=>sel.has(b.k)).map(b=>b.n).join(' · '),'#7fe8ff');jingle([60,64,67,72],.07)}};
   draw()}
-{const _sr=startRun;startRun=function(si){_sr(si);if(RUN&&RUN.inf&&p&&state==='play'){abyNoHeal();abyIntro()}}}
+/* ---------- Abismo: 2 descidas por dia ---------- */
+function abyLeft(){const D=save.abyD;return D&&D.d===today()?Math.max(0,2-D.n):2}
+{const _sr=startRun;startRun=function(si){
+  if(si==='inf'&&abyLeft()<=0){showMenu();toastMenu('O ABISMO SÓ ABRE 2 VEZES POR DIA. VOLTE AMANHÃ!');return}
+  _sr(si);if(si==='inf'&&RUN&&RUN.inf&&state==='play'){const D=save.abyD&&save.abyD.d===today()?save.abyD:{d:today(),n:0};D.n++;save.abyD=D;persist()}}}
 
 /* ---------- lareira depois de cada chefe ---------- */
 function abyBossDown(e){RUN.fireN=(RUN.fireN||0)+1;const pct=Math.max(.15,.4*Math.pow(.8,RUN.fireN-1));
@@ -3819,12 +3826,39 @@ function abyFireGround(){const F=RUN.fire;if(!F)return;const on=F.t<F.d,k=on?1:M
 
 /* ---------- atualização e desenho ---------- */
 function abyTick2(dt){
+  if(RUN.inf){if(!p._nh)abyNoHeal();if(!RUN.introOK&&state==='play'){RUN.introOK=1;abyIntro();return}abyBossTick(dt)}
   if(p.shM>0){p.shT=(p.shT||0)+dt;if(p.shT>=SHD[p.shLv]&&p.shS<p.shM){if(!(p.shS>0))ddFx({k:p.glacial?'gla':'shb',fol:p,dy:-4,s:20,seq:[[0,.2]],fade:.2});p.shS=Math.min(p.shM,p.shS+p.shM*1.2*dt)}}
   if(p.glacial&&RUN.techs.gelo){const R=(34+RUN.techs.gelo*8)*1.15;for(const e of EN){if(e.dead||e.warm>0)continue;if(Math.hypot(e.x-p.x,e.y-p.y)<R+e.r){e.slow=Math.max(e.slow,.3);e.slowF=Math.min(e.slowF||1,e.boss?.7:.45)}}}
   if(p.id!=='dado'&&RUN.ddfx&&RUN.ddfx.length){for(const f of RUN.ddfx)f.t+=dt;RUN.ddfx=keep(RUN.ddfx,f=>f.t<f.d)}
   if(RUN.inf)abyFireTick(dt)}
 function abyDraw2(){if(p.id!=='dado'&&RUN.ddfx)for(const f of RUN.ddfx){const fx=f.fol&&!f.fol.dead?f.fol.x:f.x,fy=f.fol&&!f.fol.dead?f.fol.y:f.y;const a=f.fade?Math.min(1,(f.d-f.t)/f.fade):1;ddDraw(f.k,ddFxFrame(f),fx,fy+(f.dy||0),f.s,{a})}
   if(p.shM>0&&p.shS>0){const g=p.glacial,fr=p.shS<p.shM*.35?4:Math.floor(time*6)%4;ddDraw(g?'gla':'shb',fr,p.x,p.y-4,p.r*2+(g?30:22),{a:g?.6:.45})}}
+
+/* ---------- Abismo mais difícil: inimigos espalhados, gelo mais forte, menos drops ---------- */
+function abySpot(){let x,y,t=0;do{x=rnd(20,A-20);y=rnd(20,A-20);t++}while((Math.hypot(x-p.x,y-p.y)<90||RUN.obst.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+16)||RUN.pk.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+20))&&t<30);return [x,y]}
+{const _se2=spawnEnemy;spawnEnemy=function(t,x,y,el,warm){const e=_se2(t,x,y,el,warm);if(e&&RUN&&RUN.inf&&ABYEN[t]){e.hp*=1.4;e.mhp*=1.4;e.dmg*=1.3}return e}}
+{const _sc=spawnChest;spawnChest=function(x,y,minR){if(RUN&&RUN.inf){if(Math.random()<.5)matGain('p',1,x,y-10);return}return _sc(x,y,minR)}}
+{const _dc=dropCoin;dropCoin=function(x,y){if(RUN&&RUN.inf&&Math.random()<.5)return;return _dc(x,y)}}
+/* ---------- chefes do Abismo: mais fortes e te estudam ---------- */
+const WEAK={
+ escudo:{n:'VOCÊ CONFIA NO ESCUDO',d:'OS GOLPES DELE QUEBRAM ESCUDO EM DOBRO'},
+ dist:{n:'VOCÊ ATACA DE LONGE',d:'SEUS TIROS FAZEM 40% MENOS DANO NELE'},
+ curto:{n:'VOCÊ LUTA DE PERTO',d:'ESPINHOS: FICAR COLADO NELE MACHUCA'},
+ lento:{n:'VOCÊ É LENTO',d:'ELE FICOU 35% MAIS RÁPIDO'},
+ fragil:{n:'VOCÊ TEM POUCA VIDA',d:'OS GOLPES DELE BATEM 30% MAIS FORTE'}};
+function abyWeak(){const sc={fragil:1.5+(p.maxhp<260?1:0)};
+  if((p.shLv||0)>=3||p.id==='bolha')sc.escudo=3;
+  if(p.kind==='zap'||['quac','raika','faisca','bola'].includes(p.id))sc.dist=2.6;
+  if(p.kind==='fist'||p.kind==='blade'||p.len<24)sc.curto=2.5;
+  if(p.spd<105)sc.lento=2.2;
+  let best='fragil',bv=-1;for(const k in sc){const v=sc[k]+Math.random()*.4;if(v>bv){bv=v;best=k}}return best}
+{const _sb=startBoss;startBoss=function(forced){_sb(forced);const b=RUN.boss;if(!RUN.inf||!b||b._aby)return;b._aby=1;
+  const first=!RUN.fireN,hm=first?1.7:1.25,dm=first?1.35:1.2;b.hp*=hm;b.mhp*=hm;b.dmg*=dm;
+  const w=abyWeak();b.weak=w;if(w==='lento')b.sp*=1.35;if(w==='fragil')b.dmg*=1.3;
+  SCHED.push({t:2.8,f:()=>{if(b.dead)return;showBanner('O CHEFE TE ESTUDOU!',WEAK[w].n+' → '+WEAK[w].d,'#c86cff',2.4);toast(WEAK[w].d,'#c86cff')}})}}
+function abyBossTick(dt){const b=RUN.boss;if(!b||b.dead||b.weak!=='curto'||RUN.intro>0)return;b.thT=(b.thT||0)-dt;
+  const R=b.r+p.r+22;if(Math.random()<.3){const a=rnd(TAU);part(b.x+Math.cos(a)*R,b.y+Math.sin(a)*R,0,-10,.3,'#c86cff',2,{add:1})}
+  if(b.thT<=0&&Math.hypot(p.x-b.x,p.y-b.y)<R){b.thT=.8;hurtPlayer(b.dmg*.35,b.x,b.y);floatTxt(p.x,p.y-36,'ESPINHOS!','#c86cff',6)}}
 
 {const v=document.getElementById('bootVer');if(v&&v.textContent.indexOf('__VER'+'SAO__')>=0)v.textContent='VERSÃO DE TESTE'}
 </script>
