@@ -3585,9 +3585,9 @@ const DDCOL=['#ffd24a','#c890ff','#ffffff','#ff7ad0','#fff3d9','#9aa0b8'];
 function ddStrong(n){const L=EN.filter(targetable).sort((a,b)=>(b.boss?1e7:0)+b.hp-((a.boss?1e7:0)+a.hp));return L.slice(0,n)}
 
 /* ---------- SKILL ---------- */
-SKILL.dado=function(){const n=rollDie(),f=ddFx({k:'die',fol:p,dy:-38,s:26,seq:[[0,.08],[1,.08],[0,.08],[1,.08],[n+1,.6]]});
+SKILL.dado=function(){const n=rollDie(),f=ddFx({k:'die',fol:p,dy:-64,s:62,seq:[[0,.07],[1,.07],[0,.07],[1,.07],[0,.07],[1,.07],[n+1,.75]],fade:.2});RUN.skDie={t:0,n};
   sfx(700,.08,'square',.04,1400);
-  SCHED.push({t:.32,f:()=>{if(!p||state!=='play')return;floatTxt(p.x,p.y-58,''+n,n%2?'#ff8a1f':'#ffd24a',11);
+  SCHED.push({t:.42,f:()=>{if(!p||state!=='play')return;floatTxt(p.x,p.y-104,''+n,n%2?'#ff8a1f':'#ffd24a',16);RINGS.push({x:p.x,y:p.y-64,r0:20,r1:56,t:0,d:.35,col:n%2?'#ff8a1f':'#ffd24a'});shake=Math.max(shake,4);
     if(n%2)ddBombs(n);else ddHot(n)}})};
 function ddBombs(n){const big=n===1,tg=EN.filter(targetable).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
   const B=RUN.dbomb||(RUN.dbomb=[]);
@@ -3603,10 +3603,10 @@ function ddBombTick(dt){const B=RUN.dbomb;if(!B||!B.length)return;
     if(b.t>=b.fuse||(touch&&b.t<b.fuse-.25)){if(touch)b.t=Math.max(b.t,b.fuse-.25);if(b.t>=b.fuse){b.done=1;ddBoom(b)}}}
   RUN.dbomb=keep(B,b=>!b.done)}
 function ddBoom(b){const R=b.big?80:36,dm=b.big?150+p.wd*4:38+p.wd*1.4;explode(b.x,b.y,R,dm,'#ff8a1f',b.big?4:0);
-  ddFx({k:'bomb',x:b.x,y:b.y,s:b.big?110:46,seq:[[4,.22],[5,.3]]});
-  for(let i=0;i<(b.big?14:5);i++){const a=rnd(TAU),s=rnd(40,130);part(b.x,b.y,Math.cos(a)*s,Math.sin(a)*s,.5,'#14141e',2)}   // pontinhos do dado voando
+  ddFx({k:'bomb',x:b.x,y:b.y,s:b.big?190:84,seq:[[4,.26],[5,.36]]});RINGS.push({x:b.x,y:b.y,r0:R*.4,r1:R*1.5,t:0,d:.35,col:'#ffd24a'});
+  for(let i=0;i<(b.big?26:10);i++){const a=rnd(TAU),s=rnd(60,200);part(b.x,b.y,Math.cos(a)*s,Math.sin(a)*s,.6,'#14141e',3)}   // pontinhos do dado voando
   shake=Math.max(shake,b.big?12:4);if(b.big){flash=.2;flashC='#ffb040';hitStop(.04)}noise(b.big?.35:.12,.07,b.big?500:1200)}
-function ddHot(n){p.hot=(p.hot||0)+n*2;toast('MÃO QUENTE! '+p.hot+' GOLPES NO 6','#ffd24a');RINGS.push({x:p.x,y:p.y,r0:8,r1:40,t:0,d:.35,col:'#ff8a1f'});sfx(500,.25,'sawtooth',.04,1100)}
+function ddHot(n){p.hot=(p.hot||0)+n*2;toast('MÃO QUENTE! '+p.hot+' GOLPES NO 6','#ffd24a');RINGS.push({x:p.x,y:p.y,r0:8,r1:70,t:0,d:.4,col:'#ff8a1f'});RINGS.push({x:p.x,y:p.y,r0:4,r1:44,t:0,d:.3,col:'#ffd24a'});ddFx({k:'hot',fol:p,dy:-10,s:96,fr:[0,1,2,3],fps:12,d:.7,fade:.3});sfx(500,.25,'sawtooth',.04,1100)}
 
 /* ---------- ULT ---------- */
 ULT.dado=function(){const n=rollDie(),t=densest(),x1=clamp(t.x,30,A-30),y1=clamp(t.y,40,A-30);
@@ -3686,16 +3686,17 @@ function ddConf(e,dt,m){let o=null,bd=220;for(const q of EN){if(q===e||q.dead||q
 /* ---------- desenho (por cima dos tiros) ---------- */
 function dadoDraw(){
   {const lk=time-(p.l7||-9)<.3;if(p.hot>0||lk)for(let i=0;i<p.blades;i++){const a=p.ang+i*TAU/p.blades,ox=p.x+Math.cos(a)*p.len,oy=p.y+Math.sin(a)*p.len;   // 7 em chamas / 7 piscando dourado no 6
-    if(p.hot>0){glow(ox,oy,p.ww*3.4,'#ff8a1f',.8);if(Math.random()<.5)part(ox+rnd(-4,4),oy-2,rnd(-8,8),rnd(-50,-25),.35,Math.random()<.5?'#ff8a1f':'#ffd24a',2,{add:1})}
+    if(p.hot>0){glow(ox,oy,p.ww*5.5,'#ff8a1f',.9);glow(ox,oy,p.ww*2.5,'#ffd24a',.6);for(let q=0;q<2;q++)if(Math.random()<.7)part(ox+rnd(-6,6),oy-2,rnd(-12,12),rnd(-80,-35),.45,Math.random()<.5?'#ff8a1f':'#ffd24a',3,{add:1})}
     if(lk)glow(ox,oy,p.ww*4,'#ffd24a',1-(time-p.l7)/.3)}
-  if(p.hot>0){ddDraw('hot',time*10,p.x-10,p.y-44,22);txtG('x'+p.hot,p.x+6,p.y-42,6,'#ffd24a','left')}}
-  if(RUN.dbomb)for(const b of RUN.dbomb){const late=b.t>b.fuse-.45,f=late?2+(Math.floor(b.t*10)%2):Math.floor(b.t*8)%2;shadowAt(b.x,b.y+b.r*.8,b.r,.3);ddDraw('bomb',f,b.x,b.y-b.r*.6,b.big?44:22)}
+  if(p.hot>0){ddDraw('hot',time*10,p.x-14,p.y-54,38);txtG('x'+p.hot,p.x+8,p.y-50,9,'#ffd24a','left')}}
+  if(RUN.dbomb)for(const b of RUN.dbomb){const late=b.t>b.fuse-.45,f=late?2+(Math.floor(b.t*10)%2):Math.floor(b.t*8)%2;shadowAt(b.x,b.y+b.r*.8,b.r,.3);ddDraw('bomb',f,b.x,b.y-b.r*.6,b.big?72:36)}
   if(RUN.pies)for(const c of RUN.pies)ddDraw('pie',Math.floor(c.t*10)%2,c.x,c.y,18,{rot:c.a||0});
   for(const e of EN){if(e.dead)continue;if(e.conf>time)ddDraw('pie',3,e.x,e.y-e.r-6,20,{a:.9});if(e.azar>time)ddDraw('azar',4+(Math.floor(time*4+e.id)%2),e.x,e.y-e.r-14,20,{a:.9})}
   if(RUN.cat){const C=RUN.cat;shadowAt(C.x,C.y+10,9,.3);ddDraw('azar',Math.floor(C.t*12)%4,C.x,C.y,30,{flip:C.dir<0})}
   if(p.bisT>time){const fr=time-p.bisHit<.25?3:p.moving?2:Math.floor(time*4)%2;ddDraw('clone',fr,p.x-(p.face||1)*20,p.y-8,36,{a:.85,flip:(p.face||1)<0})}
   if(RUN.ddfx)for(const f of RUN.ddfx){const fx=f.fol&&!f.fol.dead?f.fol.x:f.x,fy=f.fol&&!f.fol.dead?f.fol.y:f.y;if(f.fol&&!f.fol.dead){f.x=fx;f.y=fy}
     const a=f.fade?Math.min(1,(f.d-f.t)/f.fade):1;ddDraw(f.k,ddFxFrame(f),fx,fy+(f.dy||0),f.s,{a,rot:f.rot,flip:f.flip})}
+  if(RUN.skDie){RUN.skDie.t+=1/60;if(RUN.skDie.t<1.1)glow(p.x,p.y-64,46,RUN.skDie.n%2?'#ff8a1f':'#ffd24a',.55*(1-RUN.skDie.t/1.1));else RUN.skDie=null}
   ddDieDraw();
   if(p.trucoT>time){const s=Math.ceil(p.trucoT-time);ddDraw('ico',0,p.x-14,p.y-40,14);txtG('x3 · '+s,p.x+4,p.y-36,6,'#ffd24a','center')}}
 /* aura do 7 DE OURO (nível 10): brilho que pulsa e raios girando, feita em código */
