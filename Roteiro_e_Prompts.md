@@ -672,3 +672,10 @@ Estilo comum (cole no começo de todas): *"Música instrumental para jogo de cel
 - Kenney **Interface Sounds** (100 cliques e confirmações para os menus): https://kenney.nl/assets/interface-sounds
 - Kenney **Impact Sounds** (batidas de plástico, madeira e metal para os golpes): https://kenney.nl/assets/impact-sounds
 - Kenney **UI Audio** (botões e chaves): https://kenney.nl/assets/ui-audio
+
+## CARTAS DA BOLHA (19A)
+Anexe `interface/cartas/cd_taco.png` como modelo.
+
+```
+Copiando o estilo desse ícone de carta, faça uma folha de 6 ícones de carta de jogo, estilo cartoon de brinquedo, contorno marrom-escuro grosso (#3a1608), cada um dentro de um quadrado arredondado azul-claro com borda branca brilhante e duas bolhinhas de sabão no canto. Uma linha com 6 quadros de 128x128 pixels, todos do mesmo tamanho, cada desenho centralizado sem encostar na borda, separados por fundo rosa chapado #FF00FF. Sem texto, sem números, sem marca d'água. Na ordem: 1) bolha de sabão quicando numa parede, com setas de movimento em zigue-zague; 2) espuma grossa e pegajosa estourando e grudando em volta; 3) bolha com raios elétricos amarelos em volta; 4) bolha verde de ácido pingando numa poça; 5) sabonete rosa soltando muitas bolhas; 6) bolha com um laço de presente e um pequeno escudo azul dentro.
+```
