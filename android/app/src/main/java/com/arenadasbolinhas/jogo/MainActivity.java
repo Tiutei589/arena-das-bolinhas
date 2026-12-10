@@ -2,9 +2,11 @@ package com.arenadasbolinhas.jogo;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -45,6 +47,8 @@ public class MainActivity extends Activity {
         // save em arquivo (sobrevive a desinstalar o app): o jogo chama window.ArenaNative
         saveFile = new SaveFile(this, web);
         web.addJavascriptInterface(saveFile, "ArenaNative");
+        // modo deitado: o jogo pede para girar a tela só durante a partida
+        web.addJavascriptInterface(new ScreenBridge(this), "ArenaScreen");
 
         // atualização dentro do jogo (precisa ser criado antes de carregar a página)
         updater = new Updater(this, web);
@@ -134,5 +138,26 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (web != null) web.destroy();
         super.onDestroy();
+    }
+
+    /** o jogo (JavaScript) chama ArenaScreen.land(true/false) para deitar ou levantar a tela */
+    public static class ScreenBridge {
+        private final Activity act;
+
+        ScreenBridge(Activity a) {
+            act = a;
+        }
+
+        @JavascriptInterface
+        public void land(final boolean on) {
+            act.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    act.setRequestedOrientation(on
+                            ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                            : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                }
+            });
+        }
     }
 }

@@ -130,6 +130,13 @@ button.g{border-image-source:var(--u-btn_g)}button.b2{border-image-source:var(--
  #menu{gap:3px}.mode{min-height:40px;font-size:12px}.act button{min-height:48px}
  button{border-width:11px 15px 16px;border-image-width:11px 15px 16px}
 }
+/* ---------- modo deitado (opção JOGAR DEITADO) ---------- */
+#game.ls{flex-direction:row;justify-content:center;align-items:stretch;padding-top:0}
+#game.ls #stage{width:auto;height:100vh;height:100dvh;max-width:calc(100vw - 20px)}
+#game.ls #pad{position:absolute;inset:0;width:auto;flex:none;padding:0 max(24px,env(safe-area-inset-right,0px)) 14px max(24px,env(safe-area-inset-left,0px));align-items:flex-end;pointer-events:none;--joy:clamp(104px,34vh,150px);--bw:clamp(60px,19vh,84px)}
+#game.ls #joy,#game.ls #btns,#game.ls #quit{pointer-events:auto}
+#game.ls #quit{left:auto;right:max(14px,env(safe-area-inset-right,0px));top:10px;bottom:auto;transform:none}
+#game.ls #quit:active{transform:translateY(2px)}
 /* ---------- missões ---------- */
 #modes .mode{position:relative}
 #mBadge{position:absolute;top:-16px;right:-12px;min-width:24px;height:24px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#ff8a7a,#ff2a1f 55%,#b01008);border:3px solid var(--ink);color:#fff;font-style:normal;font-size:13px;display:none;align-items:center;justify-content:center;padding:0 4px;animation:rdy .6s ease-in-out infinite alternate;text-shadow:0 1px 0 var(--ink)}
@@ -351,7 +358,7 @@ const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false});
 let SC=2,LQ=0;               // SC = pixels por ponto do jogo; LQ = modo leve (menos brilho/partículas)
 /* nitidez = tamanho real do jogo na tela (em pixels do aparelho) ÷ 360. Antes usava só a densidade da tela:
    no computador (densidade 1) o jogo era desenhado em 360x440 e esticado — ficava borrado. */
-function wantSC(){if(save.gfx===2)return 1;const dpr=window.devicePixelRatio||1,cssW=Math.min(innerWidth,(innerHeight-190)*.8182);
+function wantSC(){if(save.gfx===2)return 1;const dpr=window.devicePixelRatio||1,cssW=window.LSF?innerHeight*.8182:Math.min(innerWidth,(innerHeight-190)*.8182);
   return Math.max(1,Math.min(3,Math.ceil(cssW*dpr/W-.15)))}   // até 3x em qualquer aparelho (se ficar lento, o modo automático baixa sozinho)
 function setRes(sc){sc=Math.max(1,Math.min(3,sc|0));if(sc===SC&&cv.width===W*sc)return;SC=sc;cv.width=W*SC;cv.height=H*SC;try{TC.clear();GLC.clear();for(const k in LAYER)delete LAYER[k]}catch(e){}}
 const rnd=(a,b)=>b===undefined?Math.random()*(a===undefined?1:a):a+Math.random()*(b-a);
@@ -446,8 +453,9 @@ function txt(s,x,y,sz,col,al='center',sc=1){s=String(s);const t=tx(s,sz,col),w=t
 /* texto que muda toda hora (dano, ouro, tempo): monta letra por letra a partir de um cache pequeno,
    em vez de criar um canvas novo para cada número diferente */
 const GLC=new Map();
-function glyph(ch,sz,col){const k=ch+'|'+sz+'|'+col;let g=GLC.get(k);if(g)return g;
-  const px=sz*SC*FS,f=`800 ${px}px "Baloo 2","Nunito","Trebuchet MS",system-ui,sans-serif`,m=document.createElement('canvas').getContext('2d');m.font=f;
+const GMC=document.createElement('canvas').getContext('2d');
+function glyph(ch,sz,col){sz=Math.round(sz*2)/2;const k=ch+'|'+sz+'|'+col;let g=GLC.get(k);if(g)return g;if(GLC.size>1400)GLC.clear();
+  const px=sz*SC*FS,f=`800 ${px}px "Baloo 2","Nunito","Trebuchet MS",system-ui,sans-serif`,m=GMC;m.font=f;
   const adv=m.measureText(ch).width,w=Math.ceil(adv)+8*SC,h=Math.ceil(px*1.25)+8*SC,base=px+3*SC;
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const a=c.getContext('2d');a.font=f;a.lineWidth=4*SC;a.lineJoin='round';a.strokeStyle='#3a1608';a.strokeText(ch,4*SC,base);a.fillStyle=col;a.fillText(ch,4*SC,base);
@@ -3318,6 +3326,7 @@ function openAltar(){
 function openOpt(){const on=v=>v?'LIGADO':'DESLIGADO';
   openPanel('<h2>OPÇÕES</h2><div class="optrow">EFEITOS SONOROS<button class="b2" data-a="opt" data-k="snd">'+on(save.snd)+'</button></div><div class="optrow">MÚSICA<button class="b2" data-a="opt" data-k="mus">'+on(save.mus)+'</button></div><div class="optrow">TREMOR DE TELA<button class="b2" data-a="opt" data-k="shk">'+on(save.shk)+'</button></div>'+
    '<div class="optrow">FPS<button class="'+(save.fps?'y':'g')+'" data-a="fps">'+(save.fps?save.fps+' FPS':'AUTOMÁTICO')+'</button></div>'+
+   '<div class="optrow">JOGAR DEITADO<button class="'+(save.land?'y':'g')+'" data-a="land">'+(save.land?'LIGADO':'DESLIGADO')+'</button></div>'+
    '<div class="optrow">GRÁFICOS<button class="'+['g','b2','y'][save.gfx]+'" data-a="gfx">'+['AUTOMÁTICO','BONITO','LEVE'][save.gfx]+'</button></div>'+
    '<div class="optrow">TUTORIAL<button class="g" data-a="tut">REFAZER</button></div><div class="optrow">SALVAR PROGRESSO EM ARQUIVO<button class="g" data-a="exp">EXPORTAR</button></div><div class="optrow">CARREGAR SAVE DE ARQUIVO<button class="b2" data-a="imp">IMPORTAR</button></div>'+(NAT?'<div class="sub" style="font-size:11px;color:#f3d9a8">CÓPIA AUTOMÁTICA EM DOWNLOAD/ARENADASBOLINHAS/ARENA_SAVE.JSON: SE DESINSTALAR, É SÓ IMPORTAR ESSE ARQUIVO.</div>':'')+'<div class="optrow">MODO DEV<button class="p" data-d="open">ABRIR</button></div><div class="optrow">APAGAR PROGRESSO<button class="r" data-a="reset">APAGAR</button></div>')}
 let resetArm=0;
@@ -3369,6 +3378,7 @@ $('panelBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]'
   if(a==='tal'){const t=TAL.find(x=>x.k===b.dataset.k)||(talAwake()&&TAL2.find(x=>x.k===b.dataset.k));if(!t)return;const l=save.tal[t.k]||0,c=talPreco(t,l);if(l<t.max&&save.souls>=c){save.souls-=c;save.tal[t.k]=l+1;persist();jingle([60,67,72],.07)}openAltar();return}
   if(a==='opt'){const k=b.dataset.k;save[k]=save[k]?0:1;persist();if(k==='mus'){if(save.mus){audio();musKey=null;music('menu')}else stopMusic()}openOpt();return}
   if(a==='fps'){const L=[0,60,40,30];save.fps=L[(L.indexOf(save.fps||0)+1)%L.length];autoCap=0;persist();openOpt();return}
+  if(a==='land'){save.land=save.land?0:1;persist();openOpt();toastMenu(save.land?'DEITADO: A TELA GIRA AO COMEÇAR A PARTIDA':'JOGANDO EM PÉ');return}
   if(a==='gfx'){save.gfx=(save.gfx+1)%3;LQ=save.gfx===2?1:0;setRes(wantSC());persist();openOpt();return}
   if(a==='tut'){save.tut=0;persist();closePanel();toastMenu('TUTORIAL NA PRÓXIMA PARTIDA DA ÁREA 1');return}
   if(a==='abyAlt'){openAbyAltar();return}if(a==='ring'){craftRing(b.dataset.k);return}
@@ -4854,5 +4864,14 @@ function matTabela(){if(!isLab()&&!(RUN&&RUN.lm))return '';const L=RUN.lm||{},id
 })();
 
 
+
+/* ============ MODO DEITADO: só dentro da partida (menus continuam em pé) ============ */
+(function(){const g=$('game');window.LSF=0;
+ function upd(){const vis=g.style.display==='flex',want=!!save.land&&vis;
+  if(upd.w!==want){upd.w=want;try{if(window.ArenaScreen)ArenaScreen.land(want)}catch(e){}}
+  const ls=want&&innerWidth>innerHeight*1.05?1:0;
+  if(ls!==window.LSF){window.LSF=ls;g.classList.toggle('ls',!!ls);setRes(wantSC());try{resetJoy()}catch(e){}}}
+ setInterval(upd,250);addEventListener('resize',()=>setTimeout(upd,60));
+})();
 </script>
 </body></html>
