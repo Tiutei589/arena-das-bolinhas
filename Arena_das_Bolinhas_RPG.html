@@ -785,7 +785,7 @@ function difOk(i){return i===0||(i===3?impOk():progArr()[i-1]>=W1N)}
 function difLockMsg(i){return i===3?'VENÇA O COLOSSO SEMANAL PARA LIBERAR':'VENÇA AS 6 ÁREAS NO '+DIFS[i-1].n+' PARA LIBERAR O '+DIFS[i].n}
 function fixDif(){if(!difOk(save.dif))save.dif=[2,1,0].find(difOk)}
 function stageOpen(i){return i<=curProg()&&(i<W1N||!!save.w2)}
-function lockMsg(i){return i>=W1N&&!save.w2?'VENÇA O COLOSSO SEMANAL NO DIFÍCIL PARA LIBERAR O MAPA 2':i>=W1N&&curProg()<W1N?'VENÇA O TEMPLO MAIA NESTA DIFICULDADE PARA LIBERAR':'VENÇA A ÁREA '+i+' NESTA DIFICULDADE PARA LIBERAR'}
+function lockMsg(i){return i>=W1N&&!save.w2?'VENÇA O COLOSSO SEMANAL NO NORMAL OU MAIS PARA LIBERAR O MAPA 2':i>=W1N&&curProg()<W1N?'VENÇA O TEMPLO MAIA NESTA DIFICULDADE PARA LIBERAR':'VENÇA A ÁREA '+i+' NESTA DIFICULDADE PARA LIBERAR'}
 const ET={
  slime:{n:'SLIME',r:8,hp:22,sp:34,dmg:6,m:1,xp:1,gold:.3,ai:'chase',col:'#45b84a'},
  bat:{n:'MORCEGO',r:6,hp:12,sp:62,dmg:5,m:.6,xp:1,gold:.25,ai:'weave',col:'#9a5fd9',fly:1},
@@ -2419,7 +2419,7 @@ function wbEnd(v){
   W.hp=Math.min(W.hp,after);W.tries++;const dd=Math.max(0,b0-after);W.tot+=dd;W.best=Math.max(W.best,dd);
   let o='<br><b style="color:#ff8a1f">COLOSSO: '+Math.ceil(W.hp*100)+'% DE VIDA · SEU DANO: '+Math.round(dd*100)+'%</b>';
   for(const[th,r]of WBMS)if(W.hp<=th+1e-6&&!W.ms[th]){W.ms[th]=1;save.gold+=r.g;save.souls+=r.s;o+='<br><b style="color:#ffd01a">MARCO '+Math.round((1-th)*100)+'%: +$'+r.g+(r.s?' · +'+r.s+' ALMAS':'')+'</b>'}
-  if(v&&!W.done){W.done=1;W.win++;save.wb.win++;save.gold+=2000;save.souls+=4;o+='<br><b style="color:#8aff6a">COLOSSO DERROTADO! +$2000 · +4 ALMAS</b>';if(save.dif>=2&&!save.w2){save.w2=1;o+='<br><b style="color:#ff4adf">★ MAPA 2 LIBERADO: FLIPERAMA NEON! TOQUE EM "MAPA 2" NO MAPA DO MUNDO</b>'}if(save.wb.win===1)o+='<br><b style="color:#ff3a3a">★ NOVO MODO LIBERADO: IMPOSSÍVEL! ESCOLHA NO MAPA DO MUNDO</b>';
+  if(v&&!W.done){W.done=1;W.win++;save.wb.win++;save.gold+=2000;save.souls+=4;o+='<br><b style="color:#8aff6a">COLOSSO DERROTADO! +$2000 · +4 ALMAS</b>';if(save.dif>=1&&!save.w2){save.w2=1;o+='<br><b style="color:#ff4adf">★ MAPA 2 LIBERADO: FLIPERAMA NEON! TOQUE EM "MAPA 2" NO MAPA DO MUNDO</b>'}if(save.wb.win===1)o+='<br><b style="color:#ff3a3a">★ NOVO MODO LIBERADO: IMPOSSÍVEL! ESCOLHA NO MAPA DO MUNDO</b>';
     for(let i=0;i<2;i++){const it=genItem(4,3,1);o+='<br><span style="color:'+RAR[it.rar].c+'">· '+it.name+'</span>'+wbAdd(it)}
     if(!save.hats.wbcrown){save.hats.wbcrown=1;o+='<br><b style="color:#ffd01a">NOVO CHAPÉU: COROA DE BLOCOS!</b>'}
     if(Math.random()<wbChance()){const h=mkHammer();save.wb.pity=0;save.wb.ham=(save.wb.ham||0)+1;o+='<br><b style="color:#ff8a1f">★ MARTELO DE BLOCOS! (LENDÁRIO)</b>'+wbAdd(h)}
@@ -2532,7 +2532,7 @@ function isleClick(ev){const b=ev.target.closest('[data-ia]'),el=$('isle');
     if(a==='back'){closeIsle();return}if(a==='list'){closeIsle();openMapList();return}
     if(a==='x'){isleSel=null;$('icard').classList.remove('up');el.querySelectorAll('.isl.on').forEach(x=>x.classList.remove('on'));return}
     if(a==='wb'){openWB();return}
-    if(a==='w1'||a==='w2'){if(a==='w2'&&!save.w2)toastMenu('VENÇA O COLOSSO SEMANAL NO DIFÍCIL PARA LIBERAR');mapW=a==='w2'?2:1;isleSel=null;openMap();return}
+    if(a==='w1'||a==='w2'){if(a==='w2'&&!save.w2)toastMenu('VENÇA O COLOSSO SEMANAL NO NORMAL OU MAIS PARA LIBERAR');mapW=a==='w2'?2:1;isleSel=null;openMap();return}
         if(a==='dif'){const d=+b.dataset.d;if(!difOk(d)){toastMenu(difLockMsg(d));return}save.dif=d;persist();isleSel=null;openMap();return}
     if(a==='impok'){save.impSeen=1;save.dif=3;persist();isleSel=null;openMap();return}
     if(a==='abyAlt'){openAbyAltar();return}
@@ -3236,7 +3236,7 @@ function openPanel(html){const B=$('panelBox'),k=(html.match(/<h2>(.*?)<\/h2>/)|
 function closePanel(){$('panel').style.display='none';if(state==='menu'){wallet();badge();buildCards();setSel(sel);scrollToSel(false)}}
 function openMapList(){
   let h='<h2>MAPA DO MUNDO</h2><div class="sub" style="color:#f3d9a8;margin-bottom:6px">'+HEROES[save.sel].n+' NV '+heroSave(save.sel).lv+' · '+DIFS[save.dif].n+'</div>';
-  STAGES.forEach((s,i)=>{const P=curProg(),lock=!stageOpen(i),done=i<P;if(i===W1N)h+='<div class="sub" style="color:#ff4adf;margin:10px 0 4px;font-size:16px">MAPA 2'+(save.w2?'':' 🔒 VENÇA O COLOSSO NO DIFÍCIL')+'</div>';
+  STAGES.forEach((s,i)=>{const P=curProg(),lock=!stageOpen(i),done=i<P;if(i===W1N)h+='<div class="sub" style="color:#ff4adf;margin:10px 0 4px;font-size:16px">MAPA 2'+(save.w2?'':' 🔒 VENÇA O COLOSSO NO NORMAL OU MAIS')+'</div>';
     h+='<button class="stg" style="--sc:'+s.acc+'" data-a="stage" data-i="'+i+'" '+(lock?'disabled':'')+'><div>'+(i+1)+'. <em>'+s.n+'</em><small>CHEFE: '+BOSS[s.boss].n+' · NV RECOMENDADO '+s.rec+'</small><small>5 ONDAS + CHEFE'+(s.slip?' · CHÃO DE GELO':'')+(s.lava?' · MASSINHA QUENTE':'')+(s.dark?' · ESCURO':'')+'</small></div>'+(done?'<span class="ck">OK</span>':lock?'<span class="ck" style="color:#888">BLOQ.</span>':'')+'</button>'});
   h+=wbMapCard();
   const il=save.prog<1;
