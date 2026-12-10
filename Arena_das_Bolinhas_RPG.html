@@ -4873,5 +4873,32 @@ function matTabela(){if(!isLab()&&!(RUN&&RUN.lm))return '';const L=RUN.lm||{},id
   if(ls!==window.LSF){window.LSF=ls;g.classList.toggle('ls',!!ls);setRes(wantSC());try{resetJoy()}catch(e){}}}
  setInterval(upd,250);addEventListener('resize',()=>setTimeout(upd,60));
 })();
+
+/* ============ EFEITOS NOVOS (inspirados em jogos de horda) ============
+   1) ESMAGA E ESTOURA: o inimigo achata (160% x 35%) em 0,09 s e vira nuvenzinhas
+   2) ONDA DE CHOQUE+: o ULT solta 2 anéis dourados até 126 px, faíscas e uma marca de queimado no chão
+   3) RASTRO + ANEL: rastro dourado atrás das armas que giram e anel verde-menta que pulsa a cada acerto */
+(function(){
+const GH=[],SCORCH=[],LK={pt:-9};
+{const o=killEnemy;killEnemy=function(e){const was=e.dead;o.apply(this,arguments);
+  if(was||!e.dead||e.boss||e.el||LQ||GH.length>=18||!RUN||!e.d)return;e.hp=e.mhp;GH.push({e,t0:time})}}
+function drawGhosts(){for(let i=GH.length-1;i>=0;i--){const g=GH[i],e=g.e,k=(time-g.t0)/.09;
+  if(k>=1||e.x===undefined){puff(e.x,e.y+e.r*.4,'#e8dcc4',5);GH.splice(i,1);continue}
+  ctx.save();ctx.translate(e.x,e.y+e.r);ctx.scale(1+.6*k,1-.65*k);ctx.translate(-e.x,-(e.y+e.r));ctx.globalAlpha=1-.4*k;try{drawEnemy(e)}catch(x){}ctx.restore();ctx.globalAlpha=1}}
+function shockPlus(){if(!p)return;const x=p.x,y=p.y;RINGS.push({x,y,r0:8,r1:126,t:0,d:.45,col:'#ffd24a'});RINGS.push({x,y,r0:4,r1:100,t:0,d:.6,col:'#ffe9a0'});
+  sparks(x,y,LQ?8:16,'#ffd24a',190,1);if(SCORCH.length<3)SCORCH.push({x,y,t0:time})}
+{const o=skinBurst;skinBurst=function(big){const r=o.apply(this,arguments);if(big)shockPlus();return r}}
+{const o=dmgEnemy;dmgEnemy=function(e,b,op){if(op&&op.key&&op.key.charCodeAt(0)===111)LK.pt=time;return o.apply(this,arguments)}}
+const NOTR=['bola','bolha','quac','dedal','ioio'];
+function drawTR(){if(!p||p.hp<=0||(p.kind!=='blade'&&p.kind!=='orb')||NOTR.includes(p.id))return;
+  const R=p.kind==='orb'?p.len:p.r+p.len,sg=Math.sign(p.rot)||1,pl=time-LK.pt<.12,n=LQ?1:5;
+  ctx.save();ctx.translate(p.x,p.y);ctx.setLineDash([2,5]);ctx.lineWidth=pl?2:1;ctx.strokeStyle='#8affc8';ctx.globalAlpha=pl?.75:.22;ctx.beginPath();ctx.arc(0,0,R+(pl?2:0),0,TAU);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#ffd24a';for(let i=0;i<p.blades;i++){const a=p.ang+i*TAU/p.blades;for(let q=0;q<n;q++){const a1=a-sg*q*.16,a0=a-sg*(q+1)*.16;ctx.globalAlpha=.6*(1-q/n);ctx.lineWidth=3.5-q*.45;ctx.beginPath();ctx.arc(0,0,R,Math.min(a0,a1),Math.max(a0,a1));ctx.stroke()}}
+  ctx.restore();ctx.globalAlpha=1}
+{const o=drawWeapons;drawWeapons=function(){drawTR();return o.apply(this,arguments)}}
+{const o=drawHaz;drawHaz=function(){const r=o.apply(this,arguments);for(let i=SCORCH.length-1;i>=0;i--){const c=SCORCH[i],k=(time-c.t0)/1.4;if(k>=1){SCORCH.splice(i,1);continue}
+    ctx.globalAlpha=.4*(1-k);ctx.fillStyle='#2a1204';ctx.beginPath();ctx.ellipse(c.x,c.y+2,70,50,0,0,TAU);ctx.fill();ctx.globalAlpha=1}return r}}
+{const o=drawShots;drawShots=function(){const r=o.apply(this,arguments);if(GH.length)drawGhosts();return r}}
+})();
 </script>
 </body></html>
