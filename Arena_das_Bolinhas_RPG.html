@@ -1085,6 +1085,9 @@ const waveIn=()=>RUN.inf?((RUN.wave-1)%6)+1:RUN.wave;
 function w2x(){return typeof RUN.si==='number'&&RUN.si>=W1N&&!RUN.inf&&!RUN.dch?[1,1.4,1.65,1.85][save.dif]:1}   /* MAPA 2: mais duro do NORMAL para cima (no FÁCIL fica igual) */
 function hpMul(){return w2x()*(1+.7*RUN.tier+.12*(RUN.wi-1))*DF().hp*(DF().imp?1+RUN.tier*.25:1)}   /* impossível: cada ilha +25% de vida */
 function dmgMul(){return (w2x()>1?w2x()*.8+.2:1)*(1+.36*RUN.tier+.05*(RUN.wi-1))*DF().dmg*(DF().imp?1+RUN.tier*.15:1)}
+/* HORDA: nas áreas normais vêm muito mais inimigos, cada um mais fraco (vida, dano e recompensa) */
+const HORDA={qtd:1.8,vida:.6,dano:.75,premio:.56,teto:20};
+function hordaOn(){return typeof RUN.si==='number'&&!RUN.inf&&!RUN.dch&&!RUN.tut}
 function startWave(){
   if(RUN.wave>0&&!RUN.hitW)RUN.clean=(RUN.clean||0)+1;RUN.hitW=0;
   RUN.wave++;RUN.waveDone=false;
@@ -1095,7 +1098,7 @@ function startWave(){
   if(RUN.dch&&RUN.wi>=4){startBoss();return}   // desafio do dia: 3 ondas e chefe
   if(!RUN.dch&&RUN.st.bosses){const bk=RUN.st.bosses[RUN.wi];if(bk){startBoss(bk);return}}   // templo: chefes em etapas certas
   else if(RUN.wi===6){startBoss();return}
-  const st=RUN.st,wi=RUN.wi,n=Math.round((10+wi*4+RUN.tier*2)*(RUN.inf?1+RUN.tier*.12:1)*(RUN.dch==='dobro'?2:RUN.dch==='enxame'?2.6:RUN.dch==='elites'?.28:1)*(st.horde?1.7:1)*(DF().cnt||1)*(w2x()>1?1.3:1));   // mais bolinhas na mesa = mais tabelas
+  const st=RUN.st,wi=RUN.wi,n=Math.round((10+wi*4+RUN.tier*2)*(RUN.inf?1+RUN.tier*.12:1)*(RUN.dch==='dobro'?2:RUN.dch==='enxame'?2.6:RUN.dch==='elites'?.28:1)*(hordaOn()?(st.horde?2.2:HORDA.qtd):st.horde?1.7:1)*(DF().cnt||1)*(w2x()>1?1.3:1));   // mais bolinhas na mesa = mais tabelas
   const pool=st.pool.filter(q=>wi>=q[2]).map(q=>({t:q[0],w:q[1]}));
   RUN.queue=[];for(let i=0;i<n;i++)RUN.queue.push({t:wpick(pool).t,el:0});
   if(wi>=3||(RUN.tier>0&&wi>=2))RUN.queue[ri(Math.floor(n/2),n-1)].el=1;
@@ -1105,14 +1108,15 @@ function startWave(){
   RUN.spawnT=1.2;showBanner('ONDA '+wi+(RUN.inf?' · '+RUN.wave:RUN.dch?'/3':'/'+(st.waves||5)),RUN.dch?'DESAFIO: '+DCH[RUN.dch].n:st.n,RUN.dch?'#ffd01a':'#fff',1.6);
   sfx(330,.15,'square',.04,660);
 }
-function enemyCap(){return 40+RUN.tier*4+(RUN.dch==='dobro'?16:RUN.dch==='enxame'?24:0)+(RUN.st.horde?20:0)}
+function enemyCap(){return 40+RUN.tier*4+(RUN.dch==='dobro'?16:RUN.dch==='enxame'?24:0)+(RUN.st.horde?20:0)+(hordaOn()?HORDA.teto:0)}
 function spawnSpot(min){let x,y,t=0;do{x=rnd(28,A-28);y=rnd(28,A-28);t++}while((Math.hypot(x-p.x,y-p.y)<min||RUN.lava.some(l=>Math.hypot(l.x-x,l.y-y)<l.r+12)||RUN.obst.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+26)||RUN.pk.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+30))&&t<40);return [x,y]}
 /* cada leva sorteia o jeito de nascer: JUNTOS, ESPALHADOS (cada um num canto) ou MISTURADO (um grupo + soltos) */
 function spawnPack(){
-  const hd=RUN.st.horde&&!RUN.dch,k=Math.min(RUN.queue.length,hd?ri(8,10):ri(2,6)),sp=hd?30:18,r=Math.random(),   // templo: hordas de 8 a 10
+  const hd=RUN.st.horde&&!RUN.dch,hr=hordaOn(),k=Math.min(RUN.queue.length,hr?(hd?ri(10,14):ri(7,11)):hd?ri(8,10):ri(2,6)),sp=hd?30:18,r=Math.random(),   // templo: hordas de 8 a 10
     juntos=r<(hd?.6:.4)?k:r<(hd?.75:.65)?Math.ceil(k/2):0,[cx,cy]=spawnSpot(120);
   for(let i=0;i<k;i++){const q=RUN.queue.shift(),solo=i>=juntos,P=RUN.inf?abySpot():solo?spawnSpot(100):[clamp(cx+rnd(-sp,sp),14,A-14),clamp(cy+rnd(-sp,sp),14,A-14)];   // Abismo: sempre espalhados
-    spawnEnemy(q.t,P[0],P[1],q.el,solo?rnd(.8,1.7):undefined)}   // soltos aparecem em tempos diferentes
+    const e=spawnEnemy(q.t,P[0],P[1],q.el,solo?rnd(.8,1.7):undefined);
+    if(hr&&!q.el){e.mhp*=HORDA.vida;e.hp=e.mhp;e.shield*=HORDA.vida;e.smax*=HORDA.vida;e.dmg*=HORDA.dano;e.gold*=HORDA.premio;e.xp=Math.floor(e.xp*HORDA.premio+Math.random());e.um=HORDA.premio}}   // soltos aparecem em tempos diferentes
   RUN.spawnT=Math.max(.6,1.7-RUN.wi*.15-RUN.tier*.08)/DF().sp/(w2x()>1?1.2:1)*rnd(.65,1.35)*(.4+.15*k);
 }
 function spawnEnemy(t,x,y,el,warm){
@@ -1225,11 +1229,11 @@ function killEnemy(e){
     floatTxt(e.x,e.y-16,'ENCAÇAPOU!','#ffd24a',8);RINGS.push({x:e.x,y:e.y,r0:4,r1:26,t:0,d:.3,col:'#ffd24a'});sparks(e.x,e.y,14,'#ffd24a',120,1);jingle([72,79,84],.05);hitStop(.03)}
   RUN.kills++;RUN.combo++;RUN.comboT=2.2;if(RUN.dch==='vampiro'&&p.hp>0){p.hp=Math.min(p.maxhp,p.hp+(e.el?8:2));if(e.el)floatTxt(p.x,p.y-30,'+8','#ff4a6a',7)}RUN.maxCombo=Math.max(RUN.maxCombo,RUN.combo);
   if(COMBO_MS.includes(RUN.combo))comboWave(RUN.combo);
-  p.ult=Math.min(100,p.ult+(e.el?8:1.5)*p.ultM);
+  p.ult=Math.min(100,p.ult+(e.el?8:1.5)*p.ultM*(e.um||1));
   const col=e.d.col;sparks(e.x,e.y,e.el?30:12,col,140);for(let i=0;i<(e.el?10:4);i++)part(e.x,e.y,rnd(-60,60),rnd(-90,-30),rnd(.5,.8),col,3,{g:260});
   RINGS.push({x:e.x,y:e.y,r0:e.r*.5,r1:e.r*1.8,t:0,d:.2,col:'#ffffff'});
   shake=Math.max(shake,e.el?7:1.8);noise(.12,.04,2000);
-  dropXP(e.x,e.y,Math.max(1,Math.round(e.xp*(1+RUN.tier*.3))));
+  if(e.xp>0)dropXP(e.x,e.y,Math.max(1,Math.round(e.xp*(1+RUN.tier*.3))));
   if(Math.random()<e.gold*(1+p.luck*.06))for(let i=0;i<(e.el?6:1);i++)dropCoin(e.x,e.y);
   if(!dchNoHeal()&&!RUN.inf&&Math.random()<.016+p.luck*.002)PICKS.push({k:'heart',x:e.x,y:e.y,t:0});
   if(Math.random()<.004)PICKS.push({k:'mag',x:e.x,y:e.y,t:0});
