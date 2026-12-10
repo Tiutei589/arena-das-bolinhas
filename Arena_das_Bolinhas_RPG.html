@@ -978,7 +978,7 @@ let state='menu',RUN=null,p=null;
 let EN=[],EB=[],PB=[],BEAMS=[],BOLTS=[],AOE=[],HAZ=[],MINES=[],CLONES=[],GEMS=[],COINS=[],PICKS=[],CHESTS=[],PARTS=[],FLOATS=[],RINGS=[],LIGHTS=[],SCHED=[],TOASTS=[],AMB=[],AFTER=[];
 let time=0,shake=0,wf=0,hs=0,flash=0,flashC='#fff',hurtF=0,slowT=0,BAN=null,uid=1,pickN=0,pickT=0,dieT=0;
 let jx=0,jy=0;const K={};
-const need=l=>Math.round((4+l*3.5+l*l*.15)*1.15);   // +15%: as ondas agora têm mais inimigos
+const need=l=>Math.round((6+l*5+l*l*.45)*1.15);   /* 10/12: curva mais longa, chegar ao máximo das cartas pede bem mais XP */   // +15%: as ondas agora têm mais inimigos
 /* filtra a lista no lugar (sem criar lista nova a cada quadro = menos lixo de memória e menos travadas) */
 function keep(a,f){let j=0;for(let i=0;i<a.length;i++){const v=a[i];if(f(v))a[j++]=v}a.length=j;return a}
 /* ============ EVOLUÇÃO DOS HERÓIS ============
