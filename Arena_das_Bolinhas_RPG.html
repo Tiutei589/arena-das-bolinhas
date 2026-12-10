@@ -876,7 +876,7 @@ const CRAR=['comum','raro','epico'].map(k=>({k,n:TIERS[k].n,c:TIERS[k].c}));
 /* equipamentos */
 const AFF={dmg:{n:'DANO',u:'%',v:[3,6]},hp:{n:'VIDA',u:'',v:[8,15]},crit:{n:'CRÍTICO',u:'%',v:[2,4]},spd:{n:'VELOCIDADE',u:'%',v:[2,5]},
  armor:{n:'ARMADURA',u:'',v:[3,6]},regen:{n:'REGEN',u:'/S',v:[.3,.6],dec:1},mag:{n:'ÍMÃ',u:'%',v:[8,16]},gold:{n:'OURO',u:'%',v:[5,12]},
- bossd:{n:'DANO EM CHEFES',u:'%',v:[0,0],x:1},xp:{n:'XP',u:'%',v:[4,9]},cdr:{n:'RECARGA',u:'%',v:[3,6]},ult:{n:'CARGA DA ULT',u:'%',v:[6,12]},rot:{n:'GIRO',u:'%',v:[4,8]},luck:{n:'SORTE',u:'',v:[1,2]}};
+ bossd:{n:'DANO EM CHEFES',u:'%',v:[0,0],x:1},xp:{n:'XP',u:'%',v:[4,9],x:1},cdr:{n:'RECARGA',u:'%',v:[3,6]},ult:{n:'CARGA DA ULT',u:'%',v:[6,12]},rot:{n:'GIRO',u:'%',v:[4,8]},luck:{n:'SORTE',u:'',v:[1,2]}};
 const SLOTS={arma:{n:'ARMA',bases:['ADAGA','KATANA','MACHADO DE GUERRA','LANÇA RÚNICA','LÂMINA DO DRAGÃO']},
  armadura:{n:'ARMADURA',bases:['GIBÃO DE COURO','COTA DE MALHA','PLACA DE AÇO','MANTO SOMBRIO','ESCAMAS DE DRAGÃO']},
  amuleto:{n:'AMULETO',bases:['PINGENTE','AMULETO LUNAR','OLHO DO ABISMO','MEDALHÃO SOLAR','CORAÇÃO ESTELAR']}};
@@ -953,7 +953,7 @@ const TAL=[
  {k:'vigor',n:'VIGOR',d:'+8 DE VIDA',max:10,c:2},{k:'forca',n:'FORÇA',d:'+5% DE DANO',max:10,c:2},
  {k:'precisao',n:'PRECISÃO',d:'+2% DE CRÍTICO',max:10,c:2},{k:'agil',n:'AGILIDADE',d:'+4% DE VELOCIDADE',max:5,c:3},
  {k:'ima',n:'MAGNETISMO',d:'+15% DE ÍMÃ',max:5,c:2},{k:'ganancia',n:'GANÂNCIA',d:'+10% DE OURO',max:5,c:3},
- {k:'sabedoria',n:'SABEDORIA',d:'+8% DE XP',max:5,c:3},{k:'dados',n:'DADOS DO DESTINO',d:'+1 TROCA DE CARTAS',max:3,c:5},
+ {k:'dados',n:'DADOS DO DESTINO',d:'+1 TROCA DE CARTAS',max:3,c:5},
  {k:'fenix',n:'FÊNIX',d:'REVIVE 1 VEZ COM 50% DE VIDA',max:1,c:15}
 ];
 /* ALTAR DESPERTO: abre quando todas as melhorias de cima estão no máximo (mais caras, para gastar as almas que sobram) */
@@ -971,7 +971,7 @@ function baseStats(id){
   return {hp:Math.round((h.hp+(hl-1)*6+(T.vigor||0)*8+(e.hp||0))*(1+(T.tita||0)*.03)),dmg:(1+(hl-1)*.03+(T.forca||0)*.05)*(1+(e.dmg||0)/100),
     crit:.05+(h.crit||0)+(T.precisao||0)*.02+(e.crit||0)/100,critM:1.75+(h.critM||0),spd:h.spd*(1+(T.agil||0)*.04+(e.spd||0)/100),
     armor:(e.armor||0)+(h.armor||0)+(T.pele||0),regen:(e.regen||0)+(h.regen||0),magnet:1+(T.ima||0)*.15+(e.mag||0)/100,gold:1+(T.ganancia||0)*.1+(e.gold||0)/100,
-    xp:1+(hl-1)*.015+(T.sabedoria||0)*.08+(e.xp||0)/100,cdr:Math.min(.5,(h.cdr||0)+(e.cdr||0)/100+(T.foco||0)*.03),ult:1+(e.ult||0)/100+(T.ultra||0)*.08,luck:(e.luck||0)+(T.trevo||0),rot:1+(e.rot||0)/100};
+    xp:1+(hl-1)*.015+0,cdr:Math.min(.5,(h.cdr||0)+(e.cdr||0)/100+(T.foco||0)*.03),ult:1+(e.ult||0)/100+(T.ultra||0)*.08,luck:(e.luck||0)+(T.trevo||0),rot:1+(e.rot||0)/100};
 }
 /* ============ PARTIDA: estado, ondas, jogador, inimigos, chefes, golpes ============ */
 let state='menu',RUN=null,p=null;
@@ -3931,7 +3931,7 @@ const REW=[{k:'rw_ouro',ns:1,n:'SACO DE OURO',v:[0,0,0],d:()=>'+$'+(60+RUN.tier*
  {k:'rw_alma',ns:1,n:'+1 ALMA',v:[0,0,0],d:()=>RUN.souls<ALMA_MAX?'UMA ALMA PARA O ALTAR':'ALMAS NO MÁXIMO NESTA PARTIDA: VALE +$50',f:()=>{if(ganhaAlma(1))floatTxt(p.x,p.y-30,'+1 ALMA','#b36cff',9);else{RUN.gold+=50;floatTxt(p.x,p.y-30,'+$50','#ffd24a',9)}}},
  {k:'rw_bau',ns:1,n:'BAÚ SURPRESA',v:[0,0,0],d:()=>'UM BAÚ CAI DO SEU LADO',f:()=>spawnChest(clamp(p.x+30,20,A-20),p.y,1)}];
 ICO.rw_ouro=ICO.luck;ICO.rw_alma=ICO.regen;ICO.rw_bau=ICO.luck;
-{const _rc=rollCards;rollCards=function(){capCards();const o=_rc();miniCartas(o);let i=0;while(o.length<3&&i<3){const q=REW[i++];if(!o.some(x=>x.q===q))o.push({type:'pass',q,rar:0})}return o}}
+{const _rc=rollCards;rollCards=function(){capCards();const o=_rc();miniCartas(o);let i=0;while(o.length<3&&i<3){const q=REW[i++];if(!o.some(x=>x.q===q)&&(q.k!=='rw_alma'||Math.random()<.08))o.push({type:'pass',q,rar:0})}return o}}
 {const _pn=passN;passN=k=>{const r=REW.concat(MINI).find(q=>q.k===k);return r?r.n:_pn(k)}}
 
 /* ---------- carta ESCUDO (NV 1 a 6) e ESCUDO GLACIAL ---------- */
@@ -4511,5 +4511,11 @@ $('lvl').addEventListener('click',ev=>{if(cardsT>0||!RUN)return;
     lamLado('r','lm_raio','CORTE RELÂMPAGO','CORTES NA VELOCIDADE DA LUZ EM PARTE DOS INIMIGOS. NV 5: O TEMPO PARA E O CORTE É PESADO','#7fe8ff');
   cardsT=.3},true);
 document.head.insertAdjacentHTML('beforeend','<style>'+['lm_icone','lm_chuva','lm_raio'].map(n=>'.upc img[src="'+UIJ[n]+'"]').join(',')+'{image-rendering:auto;background:none;padding:0}</style>');
+
+/* 10/12: XP não vem mais de equipamento nem do Altar. Itens antigos com XP viram OURO; a Sabedoria comprada devolve as almas */
+(function(){let mud=0;
+  for(const it of save.inv||[]){const st=it.st;if(!st||st.xp===undefined)continue;if(st.gold===undefined)st.gold=st.xp;delete st.xp;it.name=String(it.name).replace('DO SÁBIO','DO REI');mud=1}
+  const l=save.tal&&save.tal.sabedoria;if(l){save.souls+=3*l*(l+1)/2;delete save.tal.sabedoria;mud=1}
+  if(mud)persist()})();
 </script>
 </body></html>
