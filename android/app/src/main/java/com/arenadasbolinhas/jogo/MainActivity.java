@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
         hideBars();
+        if (state == null && UpdateReceiver.ACTION_TAP.equals(getIntent().getAction())) updater.fromNotification();
     }
 
     /** esconde barra de status e de navegação (tela cheia de verdade) */
@@ -74,8 +75,17 @@ public class MainActivity extends Activity {
     // minimizar: o jogo pausa e salva sozinho (evento visibilitychange)
     @Override
     protected void onPause() {
+        if (updater != null) updater.noteState();
         web.onPause();
         super.onPause();
+    }
+
+    // fechou ou minimizou pelo menu: se já baixou a versão nova, instala sozinho
+    @Override
+    protected void onStop() {
+        super.onStop();
+        UpdateStore.foreground = false;
+        if (updater != null && saveFile != null && !saveFile.pickerOpen) updater.onLeave();
     }
 
     @Override
@@ -83,6 +93,8 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         hideBars();
+        UpdateStore.foreground = true;
+        updater.onBack();
         updater.check();          // versão nova no GitHub?
     }
 
@@ -92,6 +104,8 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         if (intent != null && Updater.ACTION_INSTALL.equals(intent.getAction()) && updater != null)
             updater.onInstallResult(intent);
+        else if (intent != null && UpdateReceiver.ACTION_TAP.equals(intent.getAction()) && updater != null)
+            updater.fromNotification();
     }
 
     @Override

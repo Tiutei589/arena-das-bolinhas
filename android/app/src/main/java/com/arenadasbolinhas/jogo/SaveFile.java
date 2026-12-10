@@ -43,6 +43,7 @@ public class SaveFile {
     private final WebView web;
     private final SharedPreferences prefs;
     private String pendingExport;
+    boolean pickerOpen = false;   // escolhendo arquivo: não é "sair do jogo"
 
     SaveFile(Activity act, WebView web) {
         this.act = act;
@@ -111,6 +112,7 @@ public class SaveFile {
                     .setType("application/json")
                     .putExtra(Intent.EXTRA_TITLE, "arena_save_" + day + ".json");
             try {
+                pickerOpen = true;
                 act.startActivityForResult(i, REQ_EXPORT);
             } catch (Exception e) {
                 Toast.makeText(act, "Não deu para abrir os arquivos do celular", Toast.LENGTH_LONG).show();
@@ -129,6 +131,7 @@ public class SaveFile {
                             | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
                     .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
             try {
+                pickerOpen = true;
                 act.startActivityForResult(i, REQ_IMPORT);
             } catch (Exception e) {
                 Toast.makeText(act, "Não deu para abrir os arquivos do celular", Toast.LENGTH_LONG).show();
@@ -139,6 +142,7 @@ public class SaveFile {
     /** resposta do seletor de arquivos (chamado pela MainActivity) */
     boolean onResult(int req, int res, Intent data) {
         if (req != REQ_EXPORT && req != REQ_IMPORT) return false;
+        pickerOpen = false;
         if (res != Activity.RESULT_OK || data == null || data.getData() == null) return true;
         Uri u = data.getData();
         ContentResolver cr = act.getContentResolver();

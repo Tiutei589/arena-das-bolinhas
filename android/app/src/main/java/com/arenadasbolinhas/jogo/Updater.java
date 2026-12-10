@@ -1,11 +1,15 @@
 package com.arenadasbolinhas.jogo;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -15,21 +19,16 @@ import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Locale;
 
 /**
- * Atualização dentro do jogo: ao abrir, olha a última versão publicada em "Releases"
- * no GitHub. Se for mais nova, mostra um aviso NA TELA DO JOGO, baixa o APK com barra
- * de progresso (sem passar pelo gerenciador de downloads) e instala pelo PackageInstaller.
- * O Android ainda mostra a confirmação "Atualizar este app?" por cima do jogo; a partir
- * da 2ª atualização feita por aqui, no Android 12+, ele pode até atualizar sem perguntar.
+ * Atualização dentro do jogo: ao abrir, olha a última versão em "Releases" no GitHub.
+ * O download fica por conta do Android (UpdateStore), então continua com o jogo fechado,
+ * mostra o progresso na barra de status e não é baixado duas vezes. Quando termina,
+ * o UpdateReceiver mostra a notificação "Atualização pronta".
  * O save continua, porque a versão nova é assinada com a mesma chave.
  */
 public class Updater {
@@ -42,27 +41,34 @@ public class Updater {
 
     private final Activity act;
     private final WebView web;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable exitInstall;
+    private final Runnable watch = this::watchDownload;
     private long lastCheck = 0;
-    private boolean busy = false;
-    private String pendingUrl = null;      // esperando a permissão de instalar
-    private String offerUrl = null;        // versão oferecida na tela
-    private File apkFile = null;           // já baixado (para "tentar de novo")
+    private boolean visible = false;          // o jogador pediu para atualizar agora
+    private boolean installing = false;
+    private boolean waitingPermission = false;
+    private String offerUrl = null;
+    private int offerBuild = 0;
 
     public Updater(Activity act, WebView web) {
         this.act = act;
         this.web = web;
+        this.exitInstall = () -> {
+            if (!installing) UpdateStore.installSilently(act.getApplicationContext());
+        };
         web.addJavascriptInterface(this, "ArenaUpd");
-        new File(act.getCacheDir(), "atualizacao.apk").delete();   // sobra de uma atualização já instalada
+        UpdateStore.cleanIfInstalled(act);
     }
 
     /** chamado ao abrir e ao voltar para o jogo */
     public void check() {
-        if (busy) return;
-        // voltou das configurações depois de permitir "instalar apps": continua sozinho
-        if (pendingUrl != null && canInstall()) {
-            String u = pendingUrl;
-            pendingUrl = null;
-            startDownload(u);
+        if (visible || installing) {
+            // voltou das configurações depois de permitir "instalar apps": continua sozinho
+            if (waitingPermission && canInstall()) {
+                waitingPermission = false;
+                start();
+            }
             return;
         }
         long now = System.currentTimeMillis();
@@ -85,7 +91,8 @@ public class Updater {
             }
             JSONObject rel = new JSONObject(sb.toString());
             String tag = rel.optString("tag_name", "");          // ex.: v1.0.7
-            if (buildOf(tag) <= BuildConfig.VERSION_CODE) return;
+            final int build = buildOf(tag);
+            if (build <= BuildConfig.VERSION_CODE) return;
             String url = null;
             JSONArray assets = rel.optJSONArray("assets");
             for (int i = 0; assets != null && i < assets.length(); i++) {
@@ -98,12 +105,25 @@ public class Updater {
             if (url == null) return;
             String notes = rel.optString("body", "").trim();
             if (notes.length() > 600) notes = notes.substring(0, 600) + "…";
-            String name = tag.startsWith("v") ? tag.substring(1) : tag;
-            offerUrl = url;
-            ui("ask", name, BuildConfig.VERSION_NAME, notes);
+            final String name = tag.startsWith("v") ? tag.substring(1) : tag;
+            final String link = url, text = notes;
+            act.runOnUiThread(() -> {
+                offerUrl = link;
+                offerBuild = build;
+                askNotifications();
+                try { UpdateStore.download(act, link, build); } catch (Exception ignored) { }
+                ui("ask", name, BuildConfig.VERSION_NAME, text);
+            });
         } catch (Exception ignored) {
             // sem internet ou GitHub fora do ar: tenta de novo na próxima vez
         }
+    }
+
+    /** Android 13+: precisa de permissão para o aviso "Atualização pronta" */
+    private void askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && act.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED)
+            act.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7201);
     }
 
     /** "v1.0.12" → 12 */
@@ -119,81 +139,95 @@ public class Updater {
 
     @JavascriptInterface
     public void go() {
-        act.runOnUiThread(() -> {
-            if (apkFile != null && apkFile.exists()) { install(apkFile); return; }
-            if (offerUrl != null) startDownload(offerUrl);
-        });
+        act.runOnUiThread(this::start);
     }
 
     @JavascriptInterface
     public void later() {
-        act.runOnUiThread(() -> { busy = false; ui("hide"); });
+        act.runOnUiThread(() -> {
+            visible = false;
+            handler.removeCallbacks(watch);
+            ui("hide");
+        });
     }
 
-    // ---------- download com barra de progresso ----------
+    /** o jogador tocou na notificação "Atualização pronta" */
+    void fromNotification() {
+        handler.postDelayed(this::start, 1500);   // dá tempo da tela do jogo carregar
+    }
 
     private boolean canInstall() {
         return Build.VERSION.SDK_INT < 26 || act.getPackageManager().canRequestPackageInstalls();
     }
 
-    private void startDownload(String url) {
+    private void start() {
+        if (installing) return;
+        visible = true;
         if (!canInstall()) {
             // Android 8+: o jogo precisa da permissão "instalar apps desconhecidos"
-            pendingUrl = url;
+            waitingPermission = true;
             ui("perm");
             act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:" + act.getPackageName())));
             return;
         }
-        busy = true;
-        ui("prog", "0", "");
-        new Thread(() -> {
-            File out = new File(act.getCacheDir(), "atualizacao.apk");
-            File tmp = new File(act.getCacheDir(), "atualizacao.part");
-            try {
-                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                c.setInstanceFollowRedirects(true);
-                c.setConnectTimeout(15000);
-                c.setReadTimeout(20000);
-                int code = c.getResponseCode();
-                // o GitHub manda para outro endereço (redirect); segue na mão se precisar
-                for (int i = 0; i < 5 && (code == 301 || code == 302 || code == 303 || code == 307 || code == 308); i++) {
-                    String loc = c.getHeaderField("Location");
-                    c.disconnect();
-                    c = (HttpURLConnection) new URL(new URL(c.getURL(), loc).toString()).openConnection();
-                    c.setConnectTimeout(15000);
-                    c.setReadTimeout(20000);
-                    code = c.getResponseCode();
-                }
-                if (code != 200) throw new Exception("HTTP " + code);
-                long total = c.getContentLengthLong();
-                long done = 0, lastUi = 0;
-                byte[] buf = new byte[64 * 1024];
-                try (InputStream in = c.getInputStream(); OutputStream o = new FileOutputStream(tmp)) {
-                    int n;
-                    while ((n = in.read(buf)) > 0) {
-                        o.write(buf, 0, n);
-                        done += n;
-                        long now = System.currentTimeMillis();
-                        if (now - lastUi > 150) {
-                            lastUi = now;
-                            int pct = total > 0 ? (int) (done * 100 / total) : 0;
-                            ui("prog", String.valueOf(pct), mb(done) + (total > 0 ? " / " + mb(total) : ""));
-                        }
-                    }
-                }
-                if (total > 0 && done < total) throw new Exception("incompleto");
-                if (out.exists()) out.delete();
-                if (!tmp.renameTo(out)) throw new Exception("arquivo");
-                apkFile = out;
-                act.runOnUiThread(() -> install(out));
-            } catch (Exception e) {
-                tmp.delete();
-                busy = false;
-                lastCheck = 0;
-                ui("err", "Não deu para baixar. Confira a internet e tente de novo.");
-            }
-        }).start();
+        File f = UpdateStore.ready(act);
+        if (f != null) {
+            install(f);
+            return;
+        }
+        try {
+            if (offerUrl != null) UpdateStore.download(act, offerUrl, offerBuild);
+            ui("prog", "0", "");
+            handler.removeCallbacks(watch);
+            handler.post(watch);
+        } catch (Exception e) {
+            fail("Não deu para baixar. Confira a internet e tente de novo.");
+        }
+    }
+
+    /** acompanha o download do Android para encher a barra dentro do jogo */
+    private void watchDownload() {
+        if (!visible || installing) return;
+        File f = UpdateStore.ready(act);
+        if (f != null) {
+            install(f);
+            return;
+        }
+        long[] p = UpdateStore.progress(act);   // {baixado, total} ou null se falhou
+        if (p == null) {
+            UpdateStore.forget(act);
+            fail("Não deu para baixar. Confira a internet e tente de novo.");
+            return;
+        }
+        int pct = p[1] > 0 ? (int) (p[0] * 100 / p[1]) : 0;
+        ui("prog", String.valueOf(pct), mb(p[0]) + (p[1] > 0 ? " / " + mb(p[1]) : ""));
+        handler.postDelayed(watch, 300);
+    }
+
+    private void fail(String msg) {
+        visible = false;
+        installing = false;
+        lastCheck = 0;
+        ui("err", msg);
+    }
+
+    // ---------- atualizar sozinho depois que o jogador sai ----------
+
+    /** ao sair: anota se dá para fechar o jogo sem perder partida */
+    void noteState() {
+        UpdateStore.setSafe(act, false);
+        web.evaluateJavascript("typeof state!=='undefined'?state:''",
+                v -> UpdateStore.setSafe(act, "\"menu\"".equals(v) || "\"end\"".equals(v)));
+    }
+
+    void onLeave() {
+        handler.removeCallbacks(exitInstall);
+        handler.postDelayed(exitInstall, 3000);   // voltou em menos de 3 s: não mexe
+    }
+
+    void onBack() {
+        handler.removeCallbacks(exitInstall);
     }
 
     private static String mb(long b) {
@@ -203,34 +237,16 @@ public class Updater {
     // ---------- instalação pelo PackageInstaller (sem abrir o gerenciador de arquivos) ----------
 
     private void install(File f) {
-        busy = true;
+        installing = true;
         ui("inst");
         new Thread(() -> {
             try {
-                PackageInstaller pi = act.getPackageManager().getPackageInstaller();
-                PackageInstaller.SessionParams p =
-                        new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                p.setAppPackageName(act.getPackageName());
-                if (Build.VERSION.SDK_INT >= 31)
-                    p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-                int id = pi.createSession(p);
-                try (PackageInstaller.Session s = pi.openSession(id)) {
-                    try (InputStream in = new FileInputStream(f);
-                         OutputStream o = s.openWrite("arena.apk", 0, f.length())) {
-                        byte[] buf = new byte[64 * 1024];
-                        int n;
-                        while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
-                        s.fsync(o);
-                    }
-                    Intent cb = new Intent(act, MainActivity.class).setAction(ACTION_INSTALL);
-                    int fl = PendingIntent.FLAG_UPDATE_CURRENT;
-                    if (Build.VERSION.SDK_INT >= 31) fl |= PendingIntent.FLAG_MUTABLE;
-                    PendingIntent done = PendingIntent.getActivity(act, 7, cb, fl);
-                    s.commit(done.getIntentSender());
-                }
+                Intent cb = new Intent(act, MainActivity.class).setAction(ACTION_INSTALL);
+                int fl = PendingIntent.FLAG_UPDATE_CURRENT;
+                if (Build.VERSION.SDK_INT >= 31) fl |= PendingIntent.FLAG_MUTABLE;
+                UpdateStore.commit(act, f, PendingIntent.getActivity(act, 7, cb, fl));
             } catch (Exception e) {
-                busy = false;
-                ui("err", "Não deu para instalar. Toque em TENTAR DE NOVO.");
+                act.runOnUiThread(() -> fail("Não deu para instalar. Toque em TENTAR DE NOVO."));
             }
         }).start();
     }
@@ -245,20 +261,17 @@ public class Updater {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { act.startActivity(confirm); return; } catch (Exception ignored) { }
             }
-            busy = false;
-            ui("err", "Não deu para abrir o instalador. Toque em TENTAR DE NOVO.");
+            fail("Não deu para abrir o instalador. Toque em TENTAR DE NOVO.");
         } else if (st == PackageInstaller.STATUS_SUCCESS) {
-            busy = false;
+            installing = false;
+            visible = false;
             ui("hide");
         } else if (st == PackageInstaller.STATUS_FAILURE_ABORTED) {
-            busy = false;
-            ui("err", "Instalação cancelada. A versão nova já está baixada.");
+            fail("Instalação cancelada. A versão nova já está baixada.");
         } else {
-            busy = false;
-            if (apkFile != null) apkFile.delete();
-            apkFile = null;
+            UpdateStore.forget(act);
             String m = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-            ui("err", "O Android não aceitou a atualização" + (m != null ? " (" + m + ")" : "") + ".");
+            fail("O Android não aceitou a atualização" + (m != null ? " (" + m + ")" : "") + ".");
         }
     }
 
@@ -295,7 +308,7 @@ public class Updater {
             if(m==='hide'){var o=document.getElementById('arUpd');if(o)o.remove();return}
             try{if(typeof state!=='undefined'&&state==='play'&&typeof pause==='function')pause()}catch(e){}
             var o=box();
-            if(m==='ask'){o.innerHTML='<div class="bx"><h2>VERSÃO NOVA!</h2><div class="sub">'+esc(a)+' · você está na '+esc(b)+'</div>'+(c?'<div class="nt">'+esc(c)+'</div>':'')+'<div class="sub">Seu progresso continua salvo.</div>'+btns('ATUALIZAR','DEPOIS')+'</div>'}
+            if(m==='ask'){o.innerHTML='<div class="bx"><h2>VERSÃO NOVA!</h2><div class="sub">'+esc(a)+' · você está na '+esc(b)+'</div>'+(c?'<div class="nt">'+esc(c)+'</div>':'')+'<div class="sub">Seu progresso continua salvo. Pode sair: o download segue na barra de status.</div>'+btns('ATUALIZAR','DEPOIS')+'</div>'}
             else if(m==='prog'){var f=o.querySelector('.fl');if(!f){o.innerHTML='<div class="bx"><h2>BAIXANDO…</h2><div class="tr"><div class="fl"></div></div><div class="sub pc"></div></div>';f=o.querySelector('.fl')}f.style.width=(+a||0)+'%';o.querySelector('.pc').textContent=(+a||0)+'%'+(b?' · '+b:'')}
             else if(m==='inst'){o.innerHTML='<div class="bx"><h2>INSTALANDO…</h2><div class="tr"><div class="fl" style="width:100%"></div></div><div class="sub">Confirme “Atualizar” na janela do Android.</div></div>'}
             else if(m==='perm'){o.innerHTML='<div class="bx"><h2>FALTA UMA PERMISSÃO</h2><div class="sub">Ative “Permitir desta fonte” e volte para o jogo. O download começa sozinho.</div>'+btns('OK')+'</div>';o.querySelector('button').setAttribute('onclick','window.__arenaUpd("hide")')}

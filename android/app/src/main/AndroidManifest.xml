@@ -4,8 +4,12 @@
     <!-- procurar versão nova no GitHub e carregar a fonte do jogo -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- aviso "Atualização pronta" na barra de status -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- instalar a versão nova baixada -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+: o jogo pode atualizar a si mesmo sem perguntar, depois de fechado -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <application
         android:label="Arena das Bolinhas"
@@ -26,5 +30,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
