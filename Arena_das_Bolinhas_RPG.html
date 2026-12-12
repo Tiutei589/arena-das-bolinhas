@@ -5950,7 +5950,7 @@ function cena(C){const el=C.el,dpr=Math.min(2,window.devicePixelRatio||1),w=Math
   const cheio=1448/1086;
   if(t<2.4){const L=Math.max(w,h*cheio)*(1.04+t*.09),bate=Math.pow(Math.max(0,Math.sin(t*5.2)),8);poe('cine_olho',.49,.46,L*(1+bate*.03),bate*3*dpr);
     g.globalCompositeOperation='lighter';g.fillStyle='rgba(160,0,20,'+(bate*.14)+')';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';some(0,2.4)}
-  else if(t<4.8){const k=(t-2.4)/2.4,L=Math.max(w,h*cheio)*(1.22-k*.18),R=poe('cine_rosto',h>w?.33+.2*k:.46,.48,Math.max(w,L),k>.75?4*dpr:0);
+  else if(t<4.8){const k=(t-2.4)/2.4,L=Math.max(w,h*cheio)*(1.22-k*.18),R=poe('cine_rosto',h>w?.34+.05*k:.46,.48,Math.max(w,L),k>.75?4*dpr:0);
     if(R){const ex=R.x+.337*R.L,ey=R.y+.388*R.H;if(k>.45){g.lineCap='round';for(let i=0;i<5;i++)raioTela(g,ex,ey,-2.9+i*.55+rnd(-.2,.2),R.L*rnd(.14,.32),1.6*dpr)}}
     if(Math.random()<.06){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,0,w,h)}some(2.4,4.8)}
   else{const k=clamp((t-4.8)/2.4,0,1),s=k*k*(3-2*k),deit=w>h,L=deit?w*(.58-.14*s):Math.max(w,h*.75)*(1.25-.2*s),R=poe('cine_rei',.45,.78-.42*s,L,t>7&&t<7.5?9*dpr:0);
