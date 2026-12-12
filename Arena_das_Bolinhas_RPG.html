@@ -133,6 +133,7 @@ button.g{border-image-source:var(--u-btn_g)}button.b2{border-image-source:var(--
 /* ---------- modo deitado (opção JOGAR DEITADO) ---------- */
 #game.ls{flex-direction:row;justify-content:center;align-items:stretch;padding-top:0}
 #game.ls #stage{width:auto;height:100vh;height:100dvh;max-width:calc(100vw - 20px)}
+#game.ls.fzw #stage{width:100vw;max-width:none;aspect-ratio:auto}
 #game.ls #pad{position:absolute;inset:0;width:auto;flex:none;padding:0 max(24px,env(safe-area-inset-right,0px)) 14px max(24px,env(safe-area-inset-left,0px));align-items:flex-end;pointer-events:none;--joy:clamp(104px,34vh,150px);--bw:clamp(60px,19vh,84px)}
 #game.ls #joy,#game.ls #btns,#game.ls #quit{pointer-events:auto}
 #game.ls #quit{left:auto;right:max(14px,env(safe-area-inset-right,0px));top:10px;bottom:auto;transform:none}
@@ -5410,7 +5411,15 @@ function slotDraw(){const S=RUN&&RUN.slot;if(!S||S.t<0)return;const maq=uimg('sl
    ARTE (opcional): se existir UIJ['fz_<nome>'] o jogo usa a imagem; senão desenha sozinho.
    nomes: fz_redemoinho fz_laser fz_bomba fz_misseis fz_linha fz_boliche fz_gelo (cartas) · fz_piso1 fz_piso2 fz_piso3 (chão) */
 (function(){
-const RAIO=72,FZA=900,VIEW=336,VW=470,ZM=VIEW/VW,DUR=60;
+const RAIO=72,FZA=1000,VIEW=336,DUR=60;
+/* janela do Frenesi: em pé é o quadrado de sempre; deitado ocupa a tela inteira (SW x SH na tela, VW x VH no mundo) */
+let SW=VIEW,SH=VIEW,VW=470,VH=470,ZM=VIEW/470,WIDE=0,mudou=0,K=2;
+function medir(){WIDE=on()&&window.LSF&&state!=='menu'?1:0;$('game').classList.toggle('fzw',!!WIDE);
+  if(WIDE){SH=VIEW;SW=Math.round(VIEW*innerWidth/innerHeight);ZM=Math.max(SH/400,SW/FZA)}else{SW=SH=VIEW;ZM=VIEW/470}
+  VW=SW/ZM;VH=SH/ZM;
+  /* nitidez: deitado desenha nos pixels reais do aparelho (se o modo automático baixar a qualidade, acompanha) */
+  K=WIDE&&SC>=3?Math.min(4,innerHeight*(window.devicePixelRatio||1)/SH):SC;
+  const cw=WIDE?Math.round(SW*K):W*SC,ch=WIDE?Math.round(SH*K):H*SC;if((WIDE||mudou)&&(cv.width!==cw||cv.height!==ch)){cv.width=cw;cv.height=ch}mudou=WIDE}
 const FZC={
  redemoinho:{n:'REDEMOINHO',col:'#5fd0ff',ic:'🌀'},
  bomba:{n:'BOMBA GERAL',col:'#ff8a1f',ic:'💣'},
@@ -5443,7 +5452,7 @@ const cap=()=>LQ?90:170;
   clearWorld();RUN.si='fz';RUN.st=Object.assign({},STAGES[0],{n:'FRENESI',k:'grass',acc:'#ff4adf',dark:0,slip:0,lava:0,candles:0});
   RUN.obst=[];RUN.pk=[];RUN.lava=[];RUN.candles=[];RUN.queue=[];RUN.pending=0;RUN.tier=0;RUN.wi=1;RUN.rerolls=0;
   p.x=p.y=A/2;p.ult=0;
-  RUN.fren={L:0,t:0,spawn:0,burstT:1.2,todo:0,cardT:2,cards:[],lv:{},bar:0,fr:0,marco:0,brk:0,line:null,vort:[],laser:null,mis:0,misT:0,balls:[],frz:0,cam:{x:A/2-VW/2,y:A/2-VW/2}};
+  RUN.fren={L:0,t:0,spawn:0,burstT:1.2,todo:0,cardT:2,cards:[],lv:{},bar:0,fr:0,marco:0,brk:0,line:null,vort:[],laser:null,mis:0,misT:0,balls:[],frz:0,cam:{x:A/2-VW/2,y:A/2-VH/2}};
   music('boss');nivel(0);return r}}
 
 function nivel(i){const F=RUN.fren,L=LVS[i];F.L=i;F.t=0;F.burstT=1.2;F.todo=0;F.spawn=0;F.cardT=1.5;RUN.wi=i+1;
@@ -5451,7 +5460,7 @@ function nivel(i){const F=RUN.fren,L=LVS[i];F.L=i;F.t=0;F.burstT=1.2;F.todo=0;F.
 
 /* ---------- inimigos ---------- */
 function nasce(){const L=LVS[RUN.fren.L],t=wpick(L.pool.map(q=>({t:q[0],w:q[1]}))).t;let x,y,n=0;
-  do{const a=rnd(TAU),d=rnd(250,360);x=clamp(p.x+Math.cos(a)*d,14,A-14);y=clamp(p.y+Math.sin(a)*d,14,A-14)}while(Math.hypot(x-p.x,y-p.y)<170&&++n<12);
+  do{const a=rnd(TAU),d=rnd(250,360);x=clamp(p.x+Math.cos(a)*d*Math.max(1,VW/470),14,A-14);y=clamp(p.y+Math.sin(a)*d,14,A-14)}while(Math.hypot(x-p.x,y-p.y)<170&&++n<12);
   const e=spawnEnemy(t,x,y,0,.35),d=e.d;e.hp=e.mhp=d.hp*L.hp;e.dmg=d.dmg*L.dmg;e.xp=0;e.gold=0;if(e.smax)e.smax=e.shield=e.mhp*d.shield}
 
 /* ---------- cartas no campo ---------- */
@@ -5478,7 +5487,7 @@ function efeitos(dt){const F=RUN.fren;
   if(F.line){const q=F.line;q.pts=[{x:p.x,y:p.y}];const used=new Set();let from=p;
     for(let i=0;i<q.n;i++){const e=nearest(from.x,from.y,i?120:200,used);if(!e)break;used.add(e);q.pts.push({x:e.x,y:e.y});from=e;dmgEnemy(e,4+q.l*2,{key:'linha',cd:.3,col:'#ff9af0',quiet:1,kb:30,kx:e.x-p.x,ky:e.y-p.y})}
     for(let i=1;i<q.pts.length;i++){const a=q.pts[i-1],b=q.pts[i];for(const e of EN)if(!e.dead&&!used.has(e)&&segDist(e.x,e.y,a.x,a.y,b.x,b.y)<e.r+3)dmgEnemy(e,2+q.l,{key:'linha',cd:.3,col:'#ff9af0',quiet:1,kb:0})}}
-  if(F.laser){const z=F.laser;z.t+=dt;z.a+=dt*4.6;for(let i=0;i<z.n;i++){const a=z.a+i*Math.PI,x2=p.x+Math.cos(a)*420,y2=p.y+Math.sin(a)*420;
+  if(F.laser){const z=F.laser;z.t+=dt;z.a+=dt*4.6;for(let i=0;i<z.n;i++){const a=z.a+i*Math.PI,x2=p.x+Math.cos(a)*640,y2=p.y+Math.sin(a)*640;
       for(const e of EN)if(!e.dead&&segDist(e.x,e.y,p.x,p.y,x2,y2)<e.r+z.w)dmgEnemy(e,60+z.l*25,{key:'laser'+i,cd:.25,col:'#b8ff9a',quiet:1,kb:200,kx:e.x-p.x,ky:e.y-p.y})}
     if(z.t>=z.d)F.laser=null}
   if(F.mis>0){F.mis-=dt;F.misT-=dt;const l=F.lv.misseis||1;if(F.misT<=0){F.misT=.16-l*.015;for(let i=0;i<2;i++){const a=rnd(TAU);(F.ms||(F.ms=[])).push({x:p.x,y:p.y,a,t:0})}sfx(500,.06,'square',.02,200)}}
@@ -5486,7 +5495,7 @@ function efeitos(dt){const F=RUN.fren;
       m.x+=Math.cos(m.a)*260*dt;m.y+=Math.sin(m.a)*260*dt;if(Math.random()<.6)part(m.x,m.y,0,0,.3,'#ffb040',3,{add:1})}F.ms=F.ms.filter(m=>m.t<2.2)}
   for(const b of F.balls){b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
     /* quica nas bordas da TELA, para o show ficar sempre à vista */
-    const c=F.cam;if(b.x<c.x+b.r){b.vx=Math.abs(b.vx)}if(b.x>c.x+VW-b.r){b.vx=-Math.abs(b.vx)}if(b.y<c.y+b.r){b.vy=Math.abs(b.vy)}if(b.y>c.y+VW-b.r){b.vy=-Math.abs(b.vy)}
+    const c=F.cam;if(b.x<c.x+b.r){b.vx=Math.abs(b.vx)}if(b.x>c.x+VW-b.r){b.vx=-Math.abs(b.vx)}if(b.y<c.y+b.r){b.vy=Math.abs(b.vy)}if(b.y>c.y+VH-b.r){b.vy=-Math.abs(b.vy)}
     for(const e of EN)if(!e.dead&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+b.r)dmgEnemy(e,30+(F.lv.boliche||1)*10,{key:'boliche',cd:.3,col:'#ffffff',quiet:1,kb:600,kx:e.x-b.x,ky:e.y-b.y})}
   F.balls=F.balls.filter(b=>b.t>0);if(F.frz>0)F.frz-=dt}
 
@@ -5523,14 +5532,14 @@ function desliga(){const F=RUN.fren;if(F.fr>0){F.fr=0;p.dmg/=1.6;p.spd/=1.35}}
   efeitos(dt);
   if(F.bar>=100&&F.fr<=0){F.bar=0;liga()}
   if(F.fr>0){F.fr-=dt;p.dashCd=Math.min(p.dashCd,.12);if(Math.random()<.7)AFTER.push({x:p.x,y:p.y,face:p.face,at:p.at,t:.25});if(F.fr<=0){F.fr=.001;desliga()}}
-  const c=F.cam;c.x=clamp(p.x-VW/2,0,A-VW);c.y=clamp(p.y-VW/2,0,A-VW)}}
+  const c=F.cam;c.x=clamp(p.x-VW/2,0,A-VW);c.y=clamp(p.y-VH/2,0,A-VH)}}
 
 /* ---------- desenho ---------- */
 function chao(F,L){const c=F.cam,im=art('piso'+(F.L+1));
-  if(im){const s=300;for(let x=Math.floor(c.x/s)*s;x<c.x+VW;x+=s)for(let y=Math.floor(c.y/s)*s;y<c.y+VW;y+=s)ctx.drawImage(im,x,y,s,s)}
-  else{ctx.fillStyle=L.bg;ctx.fillRect(c.x-8,c.y-8,VW+16,VW+16);
+  if(im){const s=300;for(let x=Math.floor(c.x/s)*s;x<c.x+VW;x+=s)for(let y=Math.floor(c.y/s)*s;y<c.y+VH;y+=s)ctx.drawImage(im,x,y,s,s)}
+  else{ctx.fillStyle=L.bg;ctx.fillRect(c.x-8,c.y-8,VW+16,VH+16);
     /* chão de terra morta: pedras, rachaduras, ossos e troncos secos (posição fixa por quadrícula) */
-    const G=64;for(let gx=Math.floor(c.x/G);gx*G<c.x+VW+G;gx++)for(let gy=Math.floor(c.y/G);gy*G<c.y+VW+G;gy++){
+    const G=64;for(let gx=Math.floor(c.x/G);gx*G<c.x+VW+G;gx++)for(let gy=Math.floor(c.y/G);gy*G<c.y+VH+G;gy++){
       const h=((gx*73856093)^(gy*19349663))>>>0,x=gx*G+h%50,y=gy*G+(h>>>6)%50,t=(h>>>12)%12;ctx.fillStyle=ctx.strokeStyle=L.grid;ctx.lineWidth=2;
       if(t<4){ctx.fillRect(x,y,4,3);ctx.fillRect(x+9,y+6,2,2)}
       else if(t<6){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+9,y+5);ctx.lineTo(x+13,y+14);ctx.moveTo(x+9,y+5);ctx.lineTo(x+18,y+3);ctx.stroke()}
@@ -5541,8 +5550,8 @@ function chao(F,L){const c=F.cam,im=art('piso'+(F.L+1));
   if(F.fr>0&&!LQ){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.13;const cols=['#ff4adf','#3fc8ff','#ffd24a','#6aff5a'];
     for(let i=0;i<4;i++){const a=time*2.2+i*TAU/4;ctx.fillStyle=cols[i];ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,360,a,a+.35);ctx.fill()}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
 /* escuridão em volta: só a luz do herói (os poderes são desenhados por cima e brilham) */
-function breu(){const g=ctx.createRadialGradient(p.x,p.y,60,p.x,p.y,270);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(2,1,6,.45)');g.addColorStop(1,'rgba(2,1,6,.86)');
-  ctx.fillStyle=g;ctx.fillRect(RUN.fren.cam.x-8,RUN.fren.cam.y-8,VW+16,VW+16)}
+function breu(){const g=ctx.createRadialGradient(p.x,p.y,60,p.x,p.y,WIDE?380:270);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(2,1,6,.45)');g.addColorStop(1,'rgba(2,1,6,.86)');
+  ctx.fillStyle=g;ctx.fillRect(RUN.fren.cam.x-8,RUN.fren.cam.y-8,VW+16,VH+16)}
 function anelFogo(){const F=RUN.fren;if(F.fr<=.01)return;const n=LQ?22:40;glow(p.x,p.y,RAIO+45,'#ff8a1f',.45);ctx.globalCompositeOperation='lighter';
   for(const [R,dir,al] of [[RAIO,1,1],[RAIO-17,-1,.7]]){
     for(let i=0;i<n;i++){const a=i*TAU/n+time*1.3*dir,h=12+8*Math.sin(time*13+i*2.7),ca=Math.cos(a),sa=Math.sin(a),x=p.x+ca*R,y=p.y+sa*R;
@@ -5561,11 +5570,11 @@ function raio(x1,y1,x2,y2,col,w){ctx.lineCap='round';ctx.globalCompositeOperatio
   ctx.globalAlpha=1;ctx.lineWidth=w;ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=w*.35;ctx.stroke();ctx.globalCompositeOperation='source-over';ctx.lineCap='butt'}
 {const o=drawWorld;drawWorld=function(){if(!on())return o.apply(this,arguments);
   const F=RUN.fren,L=LVS[F.L],c=F.cam,sk=save.shk?shake:0,sx=sk>0?rnd(-sk,sk)*.4:0,sy=sk>0?rnd(-sk,sk)*.4:0;
-  ctx.save();ctx.translate(AX,AY);
-  ctx.save();ctx.beginPath();ctx.rect(0,0,VIEW,VIEW);ctx.clip();ctx.translate(sx,sy);ctx.scale(ZM,ZM);ctx.translate(-c.x,-c.y);
+  ctx.save();if(!WIDE)ctx.translate(AX,AY);
+  ctx.save();ctx.beginPath();ctx.rect(0,0,SW,SH);ctx.clip();ctx.translate(sx,sy);ctx.scale(ZM,ZM);ctx.translate(-c.x,-c.y);
   chao(F,L);
   drawHaz();drawPickups();
-  const vis=o=>o.x>c.x-40&&o.x<c.x+VW+40&&o.y>c.y-40&&o.y<c.y+VW+40;
+  const vis=o=>o.x>c.x-40&&o.x<c.x+VW+40&&o.y>c.y-40&&o.y<c.y+VH+40;
   const Ls=[];for(const e of EN)if(vis(e))Ls.push(e);Ls.push(p);for(const q of CLONES)Ls.push(q);Ls.sort((a,b)=>a.y-b.y);
   for(const q of Ls){if(q===p)shadowAt(p.x,p.y+12,9);else if(!q.isClone&&q.warm<=0&&!LQ)shadowAt(q.x,q.y+q.r,q.r*.85,.3)}
   if(RUN.techs.gelo){ctx.globalAlpha=.12;ctx.fillStyle='#9fdcff';ctx.beginPath();ctx.arc(p.x,p.y,34+RUN.techs.gelo*8,0,TAU);ctx.fill();ctx.globalAlpha=1}
@@ -5574,28 +5583,28 @@ function raio(x1,y1,x2,y2,col,w){ctx.lineCap='round';ctx.globalCompositeOperatio
   for(const v of F.vort){ctx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){ctx.strokeStyle=i%2?'#5fd0ff':'#ffffff';ctx.globalAlpha=.5;ctx.lineWidth=5;const a=time*9+i*1.25,r=v.r*(.25+i*.17);ctx.beginPath();ctx.arc(v.x,v.y,r,a,a+2.6);ctx.stroke()}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   drawEnemyBubbles();if(state!=='dying')drawWeapons();drawShots();drawAoeFall();if(p.id==='dado')dadoDraw();if(p.id==='glutao')gluDraw();drawFX();
   if(F.line&&F.line.pts)for(let i=1;i<F.line.pts.length;i++){const a=F.line.pts[i-1],b=F.line.pts[i],mx=(a.x+b.x)/2+rnd(-7,7),my=(a.y+b.y)/2+rnd(-7,7);raio(a.x,a.y,mx,my,'#ff4adf',2+F.line.l*.6);raio(mx,my,b.x,b.y,'#ff4adf',2+F.line.l*.6)}
-  if(F.laser){const z=F.laser;for(let i=0;i<z.n;i++){const a=z.a+i*Math.PI;raio(p.x,p.y,p.x+Math.cos(a)*420,p.y+Math.sin(a)*420,'#6aff5a',z.w)}}
+  if(F.laser){const z=F.laser;for(let i=0;i<z.n;i++){const a=z.a+i*Math.PI;raio(p.x,p.y,p.x+Math.cos(a)*640,p.y+Math.sin(a)*640,'#6aff5a',z.w)}}
   for(const m of F.ms||[]){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.a);ctx.fillStyle='#000';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#ff3a3a';ctx.fillRect(-5,-2,10,4);ctx.fillStyle='#fff';ctx.fillRect(3,-2,3,4);ctx.restore()}
   for(const b of F.balls){ctx.fillStyle='#000';ctx.beginPath();ctx.arc(b.x,b.y,b.r+2,0,TAU);ctx.fill();ctx.fillStyle='#e8e8ff';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.fillStyle='#3a1a6a';for(let i=0;i<3;i++){const a=time*12+i*.8;ctx.beginPath();ctx.arc(b.x+Math.cos(a)*b.r*.45,b.y+Math.sin(a)*b.r*.45,b.r*.16,0,TAU);ctx.fill()}}
   for(const q of F.cards){const fall=q.t<.6?(1-q.t/.6):0,bob=Math.sin(time*5+q.x)*3;glow(q.x,q.y,30,FZC[q.k].col,.6);cartaIcone(q.k,q.x,q.y-fall*220+bob,48)}
   for(const f of FLOATS){ctx.globalAlpha=Math.min(1,f.t*3);txtG(f.s,f.x,f.y,f.sz,f.col,'center',1);ctx.globalAlpha=1}
   ctx.restore();
   /* seta para carta fora da tela */
-  for(const q of F.cards){const X=(q.x-c.x)*ZM,Y=(q.y-c.y)*ZM;if(X<0||Y<0||X>VIEW||Y>VIEW){const cx=clamp(X,10,VIEW-10),cy=clamp(Y,10,VIEW-10);ctx.fillStyle=FZC[q.k].col;ctx.beginPath();ctx.arc(cx,cy,6+Math.sin(time*8)*1.5,0,TAU);ctx.fill()}}
-  ctx.lineWidth=3;ctx.strokeStyle=F.fr>0?['#ff4adf','#3fc8ff','#ffd24a','#6aff5a'][Math.floor(time*10)%4]:L.col;ctx.strokeRect(0,0,VIEW,VIEW);
-  TOASTS.forEach((t,i)=>{ctx.globalAlpha=Math.min(1,t.t*2);txt(t.s,VIEW/2,22+i*13,6,t.col);ctx.globalAlpha=1});
-  if(RUN.combo>=5)txtG('COMBO x'+RUN.combo,VIEW-6,VIEW-8,8,'#ff8a1f','right',1+Math.min(.6,RUN.combo/120));
-  if(BAN){const k=BAN.t,d=BAN.d,a=k<.2?k/.2:k>d-.3?(d-k)/.3:1;ctx.globalAlpha=a*.6;ctx.fillStyle='#000';ctx.fillRect(0,52,VIEW,42);ctx.globalAlpha=a;txtG(BAN.title,VIEW/2,76,12,BAN.col,'center',1);if(BAN.sub)txt(BAN.sub,VIEW/2,89,6,'#ffffff');ctx.globalAlpha=1}
+  for(const q of F.cards){const X=(q.x-c.x)*ZM,Y=(q.y-c.y)*ZM;if(X<0||Y<0||X>SW||Y>SH){const cx=clamp(X,10,SW-10),cy=clamp(Y,10,SH-10);ctx.fillStyle=FZC[q.k].col;ctx.beginPath();ctx.arc(cx,cy,6+Math.sin(time*8)*1.5,0,TAU);ctx.fill()}}
+  ctx.lineWidth=3;ctx.strokeStyle=F.fr>0?['#ff4adf','#3fc8ff','#ffd24a','#6aff5a'][Math.floor(time*10)%4]:L.col;if(!WIDE)ctx.strokeRect(0,0,SW,SH);
+  TOASTS.forEach((t,i)=>{ctx.globalAlpha=Math.min(1,t.t*2);txt(t.s,SW/2,(WIDE?64:22)+i*13,6,t.col);ctx.globalAlpha=1});
+  if(RUN.combo>=5)txtG('COMBO x'+RUN.combo,SW-6,WIDE?66:SH-8,8,'#ff8a1f','right',1+Math.min(.6,RUN.combo/120));
+  if(BAN){const k=BAN.t,d=BAN.d,a=k<.2?k/.2:k>d-.3?(d-k)/.3:1;ctx.globalAlpha=a*.6;ctx.fillStyle='#000';const by=WIDE?98:52;ctx.fillRect(0,by,SW,42);ctx.globalAlpha=a;txtG(BAN.title,SW/2,by+24,12,BAN.col,'center',1);if(BAN.sub)txt(BAN.sub,SW/2,by+37,6,'#ffffff');ctx.globalAlpha=1}
   ctx.restore()}}
 {const o=hud;hud=function(){if(!on())return o.apply(this,arguments);const F=RUN.fren,L=LVS[F.L],pct=p.hp/p.maxhp*100;
   uic('ic_heart',3,4,24,24);bar(32,11,190,11,pct,p.gh,'#ff2a1f');txtG(Math.ceil(p.hp)+'/'+Math.round(p.maxhp),228,22,6,'#ffffff','left');
-  txt('NÍVEL '+(F.L+1)+'/3',354,12,5,L.col,'right');const s=Math.max(0,Math.ceil(DUR-F.t));txtG('0:'+(s<10?'0':'')+s,354,32,10,s<=10?'#ff5a3a':'#ffd01a','right');
-  txtG(RUN.kills+' KO',354,52,8,'#ffffff','right',1);
+  const s=Math.max(0,Math.ceil(DUR-F.t)),hx=WIDE?SW/2:354,al=WIDE?'center':'right';
+  txt('NÍVEL '+(F.L+1)+'/3',hx,12,5,L.col,al);txtG('0:'+(s<10?'0':'')+s,hx,32,10,s<=10?'#ff5a3a':'#ffd01a',al);txtG(RUN.kills+' KO',hx,52,8,'#ffffff',al,1);
   txt('FRENESI',4,44,5,'#ff9af0','left');bar(52,37,170,9,F.fr>0?F.fr/7*100:F.bar,0,F.fr>0?['#ff4adf','#ffd24a','#3fc8ff'][Math.floor(time*12)%3]:'#ff4adf');
   txt('ULT',4,62,5,'#fdebc8','left');meter3(32,56,190,p.ult);
   let x=4;for(const k in F.lv){cartaIcone(k,x+9,76,20);txt(''+F.lv[k],x+17,87,4,'#ffffff','left');x+=24}
   if(x===4)txt('PEGUE AS CARTAS NO CHÃO!',4,79,5,'#ffe066','left');
-  txt(p.h.n+' · RECORDE '+save.fz.best,W/2,H-3,4,'#fdebc8')}}
+  txt(p.h.n+' · RECORDE '+save.fz.best,WIDE?SW/2:W/2,WIDE?SH-4:H-3,4,'#fdebc8')}}
 
 /* ---------- fim de partida ---------- */
 {const o=finishRun;finishRun=function(v){if(!on())return o.apply(this,arguments);
@@ -5609,6 +5618,13 @@ function raio(x1,y1,x2,y2,col,w){ctx.lineCap='round';ctx.globalCompositeOperatio
    (up?'<b style="color:#8aff6a">BUFF PERMANENTE '+tier+'/4: +'+tier*3+'% DE DANO E +'+tier*5+' DE VIDA NO JOGO TODO!</b>':tier<4?'PRÓXIMO BUFF PERMANENTE: '+TIERK[tier]+' ABATES NUMA PARTIDA':'TODOS OS BUFFS CONQUISTADOS')+'</div></div>'+
    '<button class="y" data-e="again">JOGAR DE NOVO</button><button class="b2" data-e="menu">MENU</button>';
   countUp();if(v)confetti();setTimeout(()=>{if(state==='end')$('end').style.display='flex'},300)}}
+/* deitado: desenha a partida na tela toda, sem o fundo de madeira */
+{const o=draw;draw=function(){medir();if(!WIDE)return o.apply(this,arguments);
+  ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  drawWorld();hud();
+  if(hurtF>0){ctx.globalAlpha=hurtF;ctx.drawImage(VIGR,0,0,SW,SH)}
+  if(flash>0){ctx.globalAlpha=Math.min(1,flash);ctx.fillStyle=flashC;ctx.fillRect(0,0,SW,SH)}
+  ctx.globalAlpha=1;gluUI()}}
 window.FZTEST={usa:k=>usa(k),solta:soltaCarta};
 })();
 </script>
