@@ -5533,7 +5533,12 @@ function chao(F,L){const c=F.cam,im=art('piso'+(F.L+1));
   if(F.fr>0&&!LQ){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.13;const cols=['#ff4adf','#3fc8ff','#ffd24a','#6aff5a'];
     for(let i=0;i<4;i++){const a=time*2.2+i*TAU/4;ctx.fillStyle=cols[i];ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,360,a,a+.35);ctx.fill()}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
 function cartaIcone(k,x,y,s){const im=art(k),C=FZC[k];if(im){ctx.imageSmoothingEnabled=true;ctx.drawImage(im,x-s/2,y-s/2,s,s);ctx.imageSmoothingEnabled=false;return}
-  ctx.fillStyle='#3a1608';ctx.fillRect(x-s*.38,y-s/2,s*.76,s);ctx.fillStyle=C.col;ctx.fillRect(x-s*.38+2,y-s/2+2,s*.76-4,s-4);ctx.fillStyle='#fdebc8';ctx.fillRect(x-s*.38+4,y-s/2+4,s*.76-8,s-8);
+  /* moldura FRENESI: escura, cantos cortados e neon pulsando */
+  const w=s*.78,h=s,x0=x-w/2,y0=y-h/2,c=s*.16,neon=['#ff4adf','#a24bff','#3fc8ff','#a24bff'][Math.floor(time*6)%4];
+  const forma=m=>{ctx.beginPath();ctx.moveTo(x0+c,y0+m);ctx.lineTo(x0+w-c,y0+m);ctx.lineTo(x0+w-m,y0+c);ctx.lineTo(x0+w-m,y0+h-c);ctx.lineTo(x0+w-c,y0+h-m);ctx.lineTo(x0+c,y0+h-m);ctx.lineTo(x0+m,y0+h-c);ctx.lineTo(x0+m,y0+c);ctx.closePath()};
+  forma(0);ctx.fillStyle='#0b0414';ctx.fill();ctx.strokeStyle=neon;ctx.lineWidth=Math.max(1.5,s*.07);ctx.stroke();
+  forma(s*.12);ctx.fillStyle='#1d0b33';ctx.fill();ctx.strokeStyle=C.col;ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle=neon;ctx.fillRect(x-s*.05,y0-s*.07,s*.1,s*.12);ctx.fillRect(x-s*.05,y0+h-s*.05,s*.1,s*.12);
   ctx.font=(s*.46|0)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000';ctx.fillText(C.ic,x,y+1);ctx.textBaseline='alphabetic'}
 function raio(x1,y1,x2,y2,col,w){ctx.lineCap='round';ctx.globalCompositeOperation='lighter';ctx.strokeStyle=col;ctx.globalAlpha=.35;ctx.lineWidth=w*2.4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
   ctx.globalAlpha=1;ctx.lineWidth=w;ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=w*.35;ctx.stroke();ctx.globalCompositeOperation='source-over';ctx.lineCap='butt'}
@@ -5554,7 +5559,7 @@ function raio(x1,y1,x2,y2,col,w){ctx.lineCap='round';ctx.globalCompositeOperatio
   if(F.laser){const z=F.laser;for(let i=0;i<z.n;i++){const a=z.a+i*Math.PI;raio(p.x,p.y,p.x+Math.cos(a)*420,p.y+Math.sin(a)*420,'#6aff5a',z.w)}}
   for(const m of F.ms||[]){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.a);ctx.fillStyle='#000';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#ff3a3a';ctx.fillRect(-5,-2,10,4);ctx.fillStyle='#fff';ctx.fillRect(3,-2,3,4);ctx.restore()}
   for(const b of F.balls){ctx.fillStyle='#000';ctx.beginPath();ctx.arc(b.x,b.y,b.r+2,0,TAU);ctx.fill();ctx.fillStyle='#e8e8ff';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.fillStyle='#3a1a6a';for(let i=0;i<3;i++){const a=time*12+i*.8;ctx.beginPath();ctx.arc(b.x+Math.cos(a)*b.r*.45,b.y+Math.sin(a)*b.r*.45,b.r*.16,0,TAU);ctx.fill()}}
-  for(const q of F.cards){const fall=q.t<.6?(1-q.t/.6):0,bob=Math.sin(time*5+q.x)*3;glow(q.x,q.y,30,FZC[q.k].col,.6);cartaIcone(q.k,q.x,q.y-fall*220+bob,34)}
+  for(const q of F.cards){const fall=q.t<.6?(1-q.t/.6):0,bob=Math.sin(time*5+q.x)*3;glow(q.x,q.y,30,FZC[q.k].col,.6);cartaIcone(q.k,q.x,q.y-fall*220+bob,48)}
   for(const f of FLOATS){ctx.globalAlpha=Math.min(1,f.t*3);txtG(f.s,f.x,f.y,f.sz,f.col,'center',1);ctx.globalAlpha=1}
   ctx.restore();
   /* seta para carta fora da tela */
