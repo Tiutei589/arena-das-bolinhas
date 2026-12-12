@@ -5826,9 +5826,9 @@ function golpeMundo(){RUN.mundo=null;flash=.8;flashC='#ff2a5a';shake=18;sfx(50,.
   SCHED.push({t:.2,f:()=>toast('ATELIÊ VODU: VOCÊ COMEÇA COM 8 CARTAS','#ff2a5a')});return r}}
 
 /* ilha no mapa */
-ISL.push({id:'vd',im:'is_vodu',x:.80,y:.66,w:.34});{const o=isleName;isleName=function(i){return i.id==='vd'?'ATELIÊ VODU':o.apply(this,arguments)}}
-{const o=isleCard;isleCard=function(i){o.apply(this,arguments);if(i.id!=='vd')return;const s=isleState(i),c=$('icard');
-  c.innerHTML='<b class="icn">ATELIÊ VODU</b><small>3 SEMI-CHEFES E O REI AGULHA · DIFICULDADE '+DIFS[save.dif].n+'</small><small>PODE CAIR: AMULETO DE ALHO</small><small style="color:#ff8aa8">VÁ COM ANEL: SEM ELE QUASE NÃO SE FAZ DANO</small>'+(s.lock?'<small class="ilkt">VENÇA A ÁREA 1 PARA LIBERAR</small>':'<button class="g" data-ia="go">ENTRAR</button>')+'<button class="ix" data-ia="x">✕</button>'}}
+ISL2.push({id:'vodu',im:'is_vodu',x:.83,y:1.23,w:.31});{const o=isleName;isleName=function(i){return i.id==='vodu'?'ATELIÊ VODU':o.apply(this,arguments)}}
+{const o=isleCard;isleCard=function(i){o.apply(this,arguments);if(i.id!=='vodu')return;const s=isleState(i),c=$('icard');
+  c.innerHTML='<b class="icn">ATELIÊ VODU</b>'+(s.lock?'<small class="ilkt">BLOQUEADO</small>':'<button class="g" data-ia="go">ENTRAR</button>')+'<button class="ix" data-ia="x">✕</button>'}}
 /* celular deitado: a tela de fim rola inteira, sem cortar o título */
 document.head.insertAdjacentHTML('beforeend','<style>@media (orientation:landscape) and (max-height:600px){#end{justify-content:flex-start!important;overflow-y:auto!important;padding-top:8px}#end>*{flex:none!important}#end .endbox{flex:none!important;overflow:visible!important;min-height:auto}#end h2{font-size:28px}}</style>');
 window.VODUT={BOSS,ANELF,golpeMundo,PAT};
@@ -5894,8 +5894,8 @@ function aura(){const C=p.alho;if(!C||p.hp<=0)return;const col=SIN[C.r][1],R=46*
   if(save.inv.some(i=>i.alho)){RUN.gold+=3000;toast('VOCÊ JÁ TEM O AMULETO: +$3000','#ffd24a')}
   else if(Math.random()<[.2,.4,.7,1][save.dif]){RUN.items.push(mkAlho());toast('O REI DEIXOU CAIR O AMULETO DE ALHO!','#f6efd8')}}}
 /* a ilha já avisa que ali é perigoso */
-document.head.insertAdjacentHTML('beforeend','<style>.isl[data-isl="vd"]::before{content:"";position:absolute;left:-14%;right:-14%;top:-18%;bottom:-6%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,0,12,.85),rgba(120,0,28,.45) 60%,transparent);animation:vdsombra 1.8s ease-in-out infinite alternate;z-index:-1}'+
- '.isl[data-isl="vd"] .isi{animation:vdraio 2.7s steps(1) infinite}@keyframes vdsombra{from{opacity:.65;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}'+
+document.head.insertAdjacentHTML('beforeend','<style>.isl[data-isl="vodu"]::before{content:"";position:absolute;left:-14%;right:-14%;top:-18%;bottom:-6%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,0,12,.85),rgba(120,0,28,.45) 60%,transparent);animation:vdsombra 1.8s ease-in-out infinite alternate;z-index:-1}'+
+ '.isl[data-isl="vodu"] .isi{animation:vdraio 2.7s steps(1) infinite}@keyframes vdsombra{from{opacity:.65;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}'+
  '@keyframes vdraio{0%,100%{filter:brightness(.82) drop-shadow(0 0 7px #ff1236)}46%{filter:brightness(.82) drop-shadow(0 0 7px #ff1236)}48%{filter:brightness(1.7) drop-shadow(0 0 16px #ff4a68)}50%{filter:brightness(.6) drop-shadow(0 0 4px #000)}53%{filter:brightness(1.4) drop-shadow(0 0 14px #ff1236)}56%{filter:brightness(.82) drop-shadow(0 0 7px #ff1236)}}</style>');
 window.VODU2={mkAlho,combo,onda};
 })();
