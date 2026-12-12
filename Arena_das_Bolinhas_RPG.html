@@ -5707,5 +5707,110 @@ function raio(x1,y1,x2,y2,col,w){ctx.lineCap='round';ctx.globalCompositeOperatio
   ctx.globalAlpha=1;gluUI()}}
 window.FZTEST={usa:k=>usa(k),solta:soltaCarta};
 })();
+
+/* ====== ATELIÊ VODU: só chefes (3 semi-chefes + REI AGULHA). Feito para exigir anel ====== */
+(function(){
+const VMUL=[.5,1,2.2,4.5];                                   // vida dos chefes por dificuldade
+const ANELF={rei:{'':.25,gelo:.55,osso:.65,vazio:.85,trovao:.75,dragao:1.15},semi:{'':.6,gelo:.85,osso:.9,vazio:1,trovao:.95,dragao:1.2}};
+Object.assign(DIFS[2],{hp:2.2,dmg:1.9,def:.15});Object.assign(DIFS[3],{hp:8,dmg:5,def:.3});   // DIFÍCIL e IMPOSSÍVEL mais brutos
+RINGS_A.vazio.c.g=300000;RINGS_A.dragao.c.g=500000;
+Object.assign(BOSS,{
+ retalhao:{n:'RETALHÃO',r:24,hp:18000,sp:42,dmg:65,m:40,armor:4,pats:['slam','jump','vagulha','summon','slam'],min:'golem',col:'#b05ae0',mini:1,vd:'semi',base:'golem'},
+ carretel:{n:'CARRETEL',r:20,hp:22000,sp:58,dmg:60,m:30,armor:4,pats:['fan','vchuva','spiral','summon','fan','vchuva'],min:'bat',col:'#e0453a',mini:1,vd:'semi',base:'aranha'},
+ tesourao:{n:'TESOURÃO',r:21,hp:28000,sp:66,dmg:68,m:35,armor:5,pats:['vagulha','fan','vagulha','ring','summon'],min:'bomb',col:'#e8c040',mini:1,vd:'semi',base:'knight'},
+ reiagulha:{n:'REI AGULHA',r:28,hp:120000,sp:80,dmg:90,m:60,armor:8,pats:['vagulha','vchuva','vgira','vagulha','summon','vmundo','vchuva','vagulha','vgira','vmundo'],min:'ghost',col:'#ff2a5a',vd:'rei',enrT:'COSTURA FINAL!'}});
+const VST={k:'castle',n:'ATELIÊ VODU',boss:'reiagulha',bosses:{1:'retalhao',2:'carretel',3:'tesourao',4:'reiagulha'},waves:4,rec:25,acc:'#ff2a5a',dark:.2,dcol:'20,2,10',amb:'mote',candles:0,lava:0,slip:0,border:['#14040a','#5a1430','#ff2a5a'],pool:[['ghost',1,1]]};
+const vd=()=>RUN&&RUN.si==='vodu';
+
+/* desenhos provisórios (até chegarem as folhas do Marcelo) */
+function prov(k){if(SP[k])return;const B=BOSS[k],fr=[],wh=[];
+  if(k==='reiagulha'){for(let f=0;f<2;f++){const c=mk(200,210,g=>{g.lineJoin='round';g.lineCap='round';const y=f?4:0;
+      const forma=(fill,path)=>{g.beginPath();path();g.fillStyle=fill;g.fill();g.lineWidth=5;g.strokeStyle='#1a0610';g.stroke()},linha=(x1,y1,x2,y2,w,col)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineWidth=w+4;g.strokeStyle='#1a0610';g.stroke();g.lineWidth=w;g.strokeStyle=col;g.stroke()};
+      for(const x of[70,92,114])linha(x,182,x+(f?-12:12),204,4,'#b8905a');                                           // raízes
+      forma('#5a1a70',()=>{g.moveTo(55,100+y);g.lineTo(12,190);g.lineTo(34,176);g.lineTo(44,196);g.lineTo(72,160)});    // capa
+      forma('#f2ead2',()=>{g.moveTo(96,30+y);g.bezierCurveTo(100,62,178,78+y,172,135+y);g.bezierCurveTo(168,200,30,200,26,135+y);g.bezierCurveTo(22,78+y,90,66,96,30+y)});
+      g.lineWidth=4;g.strokeStyle='#a878b0';for(const x of[52,148,74,128]){g.beginPath();g.moveTo(96,45+y);g.quadraticCurveTo(x,95,x,178-Math.abs(x-100)*.3);g.stroke()}
+      for(const [x1,y1,x2,y2,col] of[[46,108,14,78,'#ffd24a'],[60,80,42,46,'#5fd0ff'],[138,82,164,50,'#ff4a6a'],[40,150,8,146,'#8aff6a']]){linha(x1,y1+y,x2,y2+y,3,'#d8dee8');forma(col,()=>g.arc(x2,y2+y,8,0,TAU))}
+      forma('#b8862a',()=>{g.moveTo(68,52+y);g.lineTo(66,18+y);g.lineTo(82,34+y);g.lineTo(96,8+y);g.lineTo(110,34+y);g.lineTo(128,18+y);g.lineTo(124,52+y)}); // coroa
+      forma('#d8203a',()=>g.arc(84,118+y,15,0,TAU));g.fillStyle='#1a0610';for(const d of[-5,5])g.fillRect(84+d-2,116+y,4,4);
+      for(const d of[-1,1])linha(126-11,118+y-11*d,126+11,118+y+11*d,4,'#3a0a18');                                   // olho em X
+      linha(78,152+y,134,150+y,3,'#3a0a18');for(let x=86;x<132;x+=11)linha(x,144+y,x,160+y,2,'#3a0a18');
+      linha(150,192,194,26+y,7,'#dfe6f0');g.beginPath();g.moveTo(190,42+y);g.bezierCurveTo(150,20,178,110,140,140);g.lineWidth=4;g.strokeStyle='#e0203a';g.stroke()});
+      fr.push(c);wh.push(silo(c,'#fff'))}SP[k]={fr,wh,toy:1,os:2,fps:8};return}
+  const S=SP[B.base]||SP.golem||SP.slime;if(!S)return;const os=S.os||1,z=Math.max(1.6,B.r/12);
+  for(const a of S.fr){const c=mk(Math.ceil(a.width*z),Math.ceil(a.height*z),g=>{g.imageSmoothingEnabled=false;g.filter=k==='retalhao'?'hue-rotate(230deg) saturate(1.8) brightness(.9)':k==='carretel'?'sepia(1) saturate(4) hue-rotate(-40deg)':'sepia(1) saturate(3) hue-rotate(5deg)';g.drawImage(a,0,0,Math.ceil(a.width*z),Math.ceil(a.height*z))});fr.push(c);wh.push(silo(c,'#fff'))}
+  SP[k]={fr,wh,toy:1,os,fps:S.fps||7}}
+
+/* golpes novos */
+const fim=(e,t)=>{patEnd(e);e.stT=e.boss.vd==='rei'?(e.enr?.3:.55):.9};
+Object.assign(PAT,{
+ /* estocadas de agulha: avisa a linha e atravessa (3 seguidas) */
+ vagulha(e){const rei=e.boss.vd==='rei',W=rei?.36:.55,V=rei?470:360;
+  if(e.step===0){e.step=1;e.t2=0;e.vn=e.vn||(rei?(e.enr?4:3):2);e.da=a2p(e);hazL(e.x,e.y,e.x+Math.cos(e.da)*420,e.y+Math.sin(e.da)*420,e.r*1.4,W,.12,e.dmg,'#ff2a5a','');return}
+  if(e.step===1){if(e.t2>=W){e.step=2;e.t2=0;sfx(700,.18,'sawtooth',.05,120)}return}
+  e.vx=Math.cos(e.da)*V;e.vy=Math.sin(e.da)*V;if(Math.random()<.7)part(e.x,e.y,rnd(-20,20),rnd(-20,20),.35,e.boss.col,3,{add:1});
+  if(e.t2>.3){e.step=0;if(--e.vn<=0){e.vn=0;fim(e)}}},
+ /* chuva de agulhas: linhas cruzando a arena, uma delas sempre em você */
+ vchuva(e){const n=e.boss.vd==='rei'?(e.enr?5:4):2;
+  if(e.step<n&&e.t2>=e.step*.42){const a=rnd(Math.PI),cx=e.step%2?rnd(50,A-50):p.x,cy=e.step%2?rnd(50,A-50):p.y,c=Math.cos(a),s=Math.sin(a);hazL(cx-c*400,cy-s*400,cx+c*400,cy+s*400,18,.65,.16,e.dmg*.8,'#ffd0d8','');sfx(1400,.08,'triangle',.03,2200);e.step++}
+  if(e.t2>n*.42+.9)fim(e)},
+ /* o chão gira: arrasta você enquanto ele solta agulhas */
+ vgira(e){if(e.step===0){e.step=1;RUN.spin={t:-.7,d:4.2,dir:Math.random()<.5?1:-1,a:0};showBanner('O CHÃO VAI GIRAR!','',e.boss.col,1);sfx(120,1,'sawtooth',.06,300);e.sa=0}
+  if(e.t2>.7){e.sa+=.11;if(e.t2-e.lst>=.2){e.lst=e.t2;for(let k=0;k<(e.enr?5:4);k++){const a=e.sa+k*TAU/(e.enr?5:4);fireEB(e.x,e.y,a,105,4,e.dmg*.45,'#ffd0d8')}}}
+  if(e.t2>4.6)fim(e)},
+ /* golpe mundial: tela toda; só o dash bem na hora escapa */
+ vmundo(e){if(e.step===0){e.step=1;RUN.mundo={t:0,d:e.enr?1.45:1.75};showBanner('COSTURA DO MUNDO','USE O DASH NA HORA CERTA!','#ff2a5a',1.2);sfx(80,1.6,'sawtooth',.07,500);EB=[]}
+  if(!RUN.mundo&&e.t2>.3)fim(e)}
+});
+function golpeMundo(){RUN.mundo=null;flash=.8;flashC='#ff2a5a';shake=18;sfx(50,.8,'square',.09,30);noise(.5,.15,500);
+  if(time-(p.dashAt===undefined?-9:p.dashAt)<=.3){floatTxt(p.x,p.y-34,'ESCAPOU!','#9fe8ff',11);p.inv=Math.max(p.inv,.6);slowT=.4;return}
+  const frac=[.25,.35,.5,.7][save.dif],red=p.armor/(p.armor+60);p.inv=0;p.dashT=0;p.dashAt=-9;p.bubS=0;p.shS=0;hurtPlayer(p.maxhp*frac/(1-red),p.x,p.y-1)}
+
+/* dano: o selo do vodu (anel), a defesa e a resistência à bolha */
+{const o=dmgEnemy;dmgEnemy=function(e,base,q){const B=e&&e.boss;
+  if(B&&B.vd){const F=ANELF[B.vd],r=(p&&p.ring)||'';base*=(F[r]===undefined?F['']:F[r])*(p.id==='bolha'?.55:1)*(B.vd==='rei'?.7:.8)}
+  else if(!vd()&&!(RUN&&RUN.inf)){const d=DIFS[save.dif].def;if(d)base*=1-d}
+  return o.call(this,e,base,q)}}
+{const o=hurtPlayer;hurtPlayer=function(){if(vd()&&RUN.boss&&p.bubS>0&&p.inv<=0&&p.dashT<=0){p.bubS=Math.max(0,p.bubS-p.maxhp*.2);sparks(p.x,p.y,8,'#ff2a5a',110)}return o.apply(this,arguments)}}
+{const o=bossAI;bossAI=function(e,dt,m){if(e.boss.vd){e.bub=0;e.stun=0;if(e.slowF<.8)e.slowF=.8}return o.apply(this,arguments)}}
+{const o=startBoss;startBoss=function(k){if(vd())prov(k||RUN.st.boss);o.apply(this,arguments);const e=RUN.boss;
+  if(e&&e.boss.vd){e.hp=e.mhp=e.boss.hp*VMUL[save.dif];e.dmg=e.boss.dmg*DIFS[save.dif].dmg;
+    if(e.boss.vd==='rei'){RUN.prazo=240;SCHED.push({t:2.6,f:()=>toast((p.ring?'O ANEL ROMPE O SELO DO VODU!':'SEM ANEL O SELO SEGURA QUASE TODO SEU DANO'),p.ring?'#8aff6a':'#ff5a5a')})}}}}
+{const o=bossDeath;bossDeath=function(e){const v=e.boss.vd;o.apply(this,arguments);if(!v)return;RUN.spin=RUN.mundo=null;RUN.prazo=0;
+  if(v==='semi'){RUN.gold+=600;RUN.pending+=4;toast('+$600 · 4 CARTAS','#ffd24a')}else{RUN.gold+=6000;toast('O REI AGULHA DESCOSTUROU! +$6000','#ffd24a')}}}
+
+/* relógio, giro e golpe mundial */
+{const o=updateWaves;updateWaves=function(dt){o.apply(this,arguments);if(!vd()||state!=='play')return;
+  const S=RUN.spin;if(S){S.t+=dt;if(S.t>0){const k=Math.min(1,S.t/S.d),ang=S.dir*TAU*(k*k*(3-2*k)),da=ang-S.a;S.a=ang;
+      if(!(p.dashT>0)){const dx=p.x-A/2,dy=p.y-A/2,c=Math.cos(da*.8),s=Math.sin(da*.8);p.x=clamp(A/2+dx*c-dy*s,p.r,A-p.r);p.y=clamp(A/2+dx*s+dy*c,p.r,A-p.r)}
+      if(k>=1)RUN.spin=null}}
+  const M=RUN.mundo;if(M){M.t+=dt;if(M.t>=M.d)golpeMundo()}
+  if(RUN.prazo>0&&RUN.boss&&RUN.intro<=0){RUN.prazo-=dt;if(RUN.prazo<=0){toast('O TEMPO ACABOU: VOCÊ FOI COSTURADO','#ff2a5a');p.revive=0;p.inv=0;p.dashT=0;p.dashAt=-9;p.bubS=p.shS=0;hurtPlayer(1e9)}}}}
+{const o=drawHaz;drawHaz=function(){
+  if(vd()&&RUN.spin){const S=RUN.spin,f=floorOf(RUN.st.k);ctx.save();ctx.beginPath();ctx.rect(0,0,A,A);ctx.clip();ctx.translate(A/2,A/2);ctx.rotate(S.a);ctx.scale(1.42,1.42);ctx.drawImage(f,-A/2,-A/2,A,A);ctx.restore();
+    ctx.strokeStyle='#ff2a5a';ctx.lineWidth=3;ctx.globalAlpha=.55;for(let i=0;i<3;i++){const r=50+i*55,a=S.a*1.5+i*2+(S.t<0?time*4*S.dir:0);ctx.beginPath();ctx.arc(A/2,A/2,r,a,a+2.2);ctx.stroke()}ctx.globalAlpha=1}
+  o.apply(this,arguments);
+  if(!vd())return;const M=RUN.mundo;
+  if(M){const k=M.t/M.d;ctx.globalAlpha=.18+.32*k;ctx.fillStyle='#3a0014';ctx.fillRect(0,0,A,A);ctx.globalAlpha=1;ringPx(p.x,p.y,15,'#ffffff',2);ringPx(p.x,p.y,15+(1-k)*230,'#ff2a5a',4);ringPx(p.x,p.y,15+(1-k)*300,'#ff2a5a',2)}
+  if(RUN.prazo>0&&RUN.boss){const s=Math.ceil(RUN.prazo);txtG('PRAZO '+(s/60|0)+':'+String(s%60).padStart(2,'0'),A/2,A-9,6,s<30?'#ff5a5a':'#ffd0d8','center')}}}
+
+/* entrada */
+{const o=startRun;startRun=function(si){
+  if(si!=='vodu')return o.apply(this,arguments);
+  const tut=save.tut;save.tut=1;const r=o.call(this,0);save.tut=tut;const cartas=RUN.pending;
+  clearWorld();RUN.si='vodu';setBiome(Object.assign({},VST));RUN.obst=[];RUN.pk=[];RUN.queue=[];RUN.wave=0;RUN.wi=0;RUN.tier=3;RUN.waveDone=true;RUN.breath=1.2;RUN.boss=null;RUN.bossWave=false;RUN.cleared=false;RUN.spin=RUN.mundo=null;RUN.prazo=0;
+  RUN.pending=cartas+8;$('game').style.backgroundImage='';for(const k in VST.bosses)prov(VST.bosses[k]);
+  SCHED.push({t:.2,f:()=>toast('ATELIÊ VODU: VOCÊ COMEÇA COM 8 CARTAS','#ff2a5a')});return r}}
+
+/* ilha no mapa */
+ISL.push({id:'vd',im:'is_vodu',x:.80,y:.66,w:.34});UIJ.is_vodu=UIJ.is4;
+{const im=uimg('is4'),go=()=>{const c=mk(im.width,im.height,g=>{g.filter='hue-rotate(75deg) saturate(1.8) brightness(.75)';g.drawImage(im,0,0)});UIJ.is_vodu=c.toDataURL()};if(im.complete&&im.naturalWidth)go();else im.addEventListener('load',go)}
+{const o=isleName;isleName=function(i){return i.id==='vd'?'ATELIÊ VODU':o.apply(this,arguments)}}
+{const o=isleCard;isleCard=function(i){o.apply(this,arguments);if(i.id!=='vd')return;const s=isleState(i),c=$('icard');
+  c.innerHTML='<b class="icn">ATELIÊ VODU</b><small>3 SEMI-CHEFES E O REI AGULHA · DIFICULDADE '+DIFS[save.dif].n+'</small><small style="color:#ff8aa8">VÁ COM ANEL: SEM ELE QUASE NÃO SE FAZ DANO</small>'+(s.lock?'<small class="ilkt">VENÇA A ÁREA 1 PARA LIBERAR</small>':'<button class="g" data-ia="go">ENTRAR</button>')+'<button class="ix" data-ia="x">✕</button>'}}
+/* celular deitado: a tela de fim rola inteira, sem cortar o título */
+document.head.insertAdjacentHTML('beforeend','<style>@media (orientation:landscape) and (max-height:600px){#end{justify-content:flex-start!important;overflow-y:auto!important;padding-top:8px}#end>*{flex:none!important}#end .endbox{flex:none!important;overflow:visible!important;min-height:auto}#end h2{font-size:28px}}</style>');
+window.VODUT={BOSS,ANELF,golpeMundo,PAT};
+})();
 </script>
 </body></html>
