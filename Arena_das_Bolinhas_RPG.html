@@ -5411,7 +5411,7 @@ function slotDraw(){const S=RUN&&RUN.slot;if(!S||S.t<0)return;const maq=uimg('sl
    ARTE (opcional): se existir UIJ['fz_<nome>'] o jogo usa a imagem; senão desenha sozinho.
    nomes: fz_redemoinho fz_laser fz_bomba fz_misseis fz_linha fz_boliche fz_gelo (cartas) · fz_piso1 fz_piso2 fz_piso3 (chão) */
 (function(){
-const RAIO=72,FZA=1000,VIEW=336,DUR=60;
+const FRD=1.35,RAIO=60,FZA=1000,VIEW=336,DUR=60;
 /* janela do Frenesi: em pé é o quadrado de sempre; deitado ocupa a tela inteira (SW x SH na tela, VW x VH no mundo) */
 let SW=VIEW,SH=VIEW,VW=470,VH=470,ZM=VIEW/470,WIDE=0,mudou=0,K=2;
 function medir(){WIDE=on()&&window.LSF&&state!=='menu'?1:0;$('game').classList.toggle('fzw',!!WIDE);
@@ -5429,15 +5429,15 @@ const FZC={
  gelo:{n:'CONGELA GERAL',col:'#bff0ff',ic:'❄️'},
  laser:{n:'LASER GIRATÓRIO',col:'#6aff5a',ic:'🔆'}};
 const LVS=[
- {n:'AQUECIMENTO',col:'#c86cff',bg:'#15121a',grid:'#2c2636',hp:.7,dmg:.65,every:8,burst:80,cards:['redemoinho','bomba','linha','boliche'],
-  pool:[['slime',5],['bat',3],['mini',3]]},
- {n:'BAGUNÇA',col:'#3fe0c8',bg:'#0c1719',grid:'#1d3438',hp:1.5,dmg:1.05,every:8,burst:90,cards:['redemoinho','bomba','linha','boliche','misseis','laser'],
+ {n:'AQUECIMENTO',col:'#c86cff',bg:'#2a2436',grid:'#4d4462',hp:1.2,dmg:.9,spd:1.05,every:9,burst:35,cards:['redemoinho','bomba','linha','boliche'],
+  pool:[['slime',5],['bat',3],['mini',2],['charger',1],['archer',.6]]},
+ {n:'BAGUNÇA',col:'#3fe0c8',bg:'#183236',grid:'#2f5a60',hp:2,dmg:1.25,spd:1.15,every:9,burst:45,cards:['redemoinho','bomba','linha','boliche','misseis','laser'],
   pool:[['slime',3],['bat',2],['charger',2],['bomb',1.2],['ghost',2],['splitter',1.2]]},
- {n:'LOUCURA TOTAL',col:'#ff4a3a',bg:'#190c0c',grid:'#3a1a18',hp:2.5,dmg:1.6,every:7,burst:100,cards:['redemoinho','bomba','linha','boliche','misseis','laser','gelo'],
+ {n:'LOUCURA TOTAL',col:'#ff4a3a',bg:'#331a18',grid:'#62302c',hp:2.9,dmg:1.6,spd:1.25,every:8,burst:55,cards:['redemoinho','bomba','linha','boliche','misseis','laser','gelo'],
   pool:[['ghost',2],['knight',2],['golem',1],['archer',1],['summoner',.3],['charger',2],['bomb',1.2]]}];
 const MARCOS=[[25,'ESQUENTOU!'],[60,'MASSACRE!'],[120,'INSANO!'],[200,'IMPARÁVEL!'],[300,'MONSTRO!'],[450,'LENDA!'],[600,'DEUS DO CAOS!'],[800,'APOCALIPSE!'],[1000,'MIL! ABSURDO!'],[1300,'NÃO É HUMANO!']];
 /* buffs permanentes pequenos, por recorde de abates numa partida (valem no jogo todo) */
-const TIERK=[900,2200,3600,5000];
+const TIERK=[500,1200,2000,3000];
 save.fz=Object.assign({best:0,lv:0,tier:0},save.fz||{});
 const on=()=>!!(RUN&&RUN.fren);
 const art=k=>{if(!UIJ['fz_'+k])return null;const im=uimg('fz_'+k);return im.complete&&im.naturalWidth?im:null};
@@ -5455,18 +5455,25 @@ const cap=()=>LQ?90:170;
   RUN.fren={L:0,t:0,spawn:0,burstT:1.2,todo:0,cardT:2,cards:[],lv:{},bar:0,fr:0,marco:0,brk:0,line:null,vort:[],laser:null,mis:0,misT:0,balls:[],frz:0,cam:{x:A/2-VW/2,y:A/2-VH/2}};
   music('boss');nivel(0);return r}}
 
-function nivel(i){const F=RUN.fren,L=LVS[i];F.L=i;F.t=0;F.burstT=1.2;F.todo=0;F.spawn=0;F.cardT=1.5;RUN.wi=i+1;
+function nivel(i){const F=RUN.fren,L=LVS[i];F.L=i;F.t=0;F.burstT=1.2;F.todo=0;F.spawn=0;F.cardT=4;RUN.wi=i+1;
   showBanner('NÍVEL '+(i+1)+': '+L.n,'SOBREVIVA 1 MINUTO!',L.col,2.2);jingle([60,67,72,79],.08)}
 
 /* ---------- inimigos ---------- */
 function nasce(){const L=LVS[RUN.fren.L],t=wpick(L.pool.map(q=>({t:q[0],w:q[1]}))).t;let x,y,n=0;
   do{const a=rnd(TAU),d=rnd(250,360);x=clamp(p.x+Math.cos(a)*d*Math.max(1,VW/470),14,A-14);y=clamp(p.y+Math.sin(a)*d,14,A-14)}while(Math.hypot(x-p.x,y-p.y)<170&&++n<12);
-  const e=spawnEnemy(t,x,y,0,.35),d=e.d;e.hp=e.mhp=d.hp*L.hp;e.dmg=d.dmg*L.dmg;e.xp=0;e.gold=0;if(e.smax)e.smax=e.shield=e.mhp*d.shield}
+  return forja(spawnEnemy(t,x,y,0,.35))}
+/* a horda acompanha a SUA força: vida pelo seu dano, golpe pela sua vida e armadura (tira o bônus do próprio Frenesi) */
+function forja(e){const F=RUN.fren,L=LVS[F.L],d=e.d,forca=Math.max(1,p.dmg/(F.fr>0?FRD:1)),def=Math.max(1,p.maxhp/100)/(1-p.armor/(p.armor+60));
+  e.hp=e.mhp=d.hp*L.hp*forca;e.dmg=d.dmg*L.dmg*def;e.sp*=L.spd;e.xp=0;e.gold=0;if(e.smax)e.smax=e.shield=e.mhp*d.shield;return e}
+/* brutamontes: grande, aguenta muito, quase não é empurrado. Guarda as cartas. */
+function bruto(x,y){const e=spawnEnemy(rpick(['golem','charger','knight']),clamp(x,20,A-20),clamp(y,20,A-20),0,.8);forja(e);e.hp=e.mhp*=4;if(e.smax)e.smax=e.shield=e.mhp*e.d.shield;e.sc=1.6;e.r=e.d.r*1.6;e.m=e.d.m*5;e.dmg*=1.3;e.bruto=1;return e}
 
 /* ---------- cartas no campo ---------- */
-function soltaCarta(){const F=RUN.fren;if(F.cards.length>=4)return;const L=LVS[F.L],a=rnd(TAU),d=rnd(60,130);
+function soltaCarta(){const F=RUN.fren;if(F.cards.length>=2)return;const L=LVS[F.L];
   const k=F.L>0&&!F.lv.laser&&Math.random()<.3?'laser':rpick(L.cards);
-  F.cards.push({k,x:clamp(p.x+Math.cos(a)*d,24,A-24),y:clamp(p.y+Math.sin(a)*d,24,A-24),t:0})}
+  let x,y,n=0;do{const a=rnd(TAU),d=rnd(300,430);x=clamp(p.x+Math.cos(a)*d,40,A-40);y=clamp(p.y+Math.sin(a)*d,40,A-40)}
+  while((Math.hypot(x-p.x,y-p.y)<260||F.cards.some(c=>Math.hypot(c.x-x,c.y-y)<320))&&++n<30);
+  F.cards.push({k,x,y,t:0});bruto(x+30,y);if(F.L>0)bruto(x-30,y+10);toast('CARTA NO CAMPO: VÁ BUSCAR!',FZC[k].col)}
 function densest(){let b=null,bn=-1;for(let i=0;i<EN.length;i+=3){const e=EN[i];if(e.dead||Math.hypot(e.x-p.x,e.y-p.y)>260)continue;let n=0;for(const o of EN)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<80)n++;if(n>bn){bn=n;b=e}}return b||{x:p.x+p.fx*90,y:p.y+p.fy*90}}
 function usa(k){const F=RUN.fren,C=FZC[k],l=F.lv[k]=Math.min(5,(F.lv[k]||0)+1);
   showBanner(C.n+(l>1?' NV '+l:''),'',C.col,1.1);flash=Math.max(flash,.25);flashC=C.col;shake=Math.max(shake,6);jingle([72,79,84,88],.05);
@@ -5479,11 +5486,12 @@ function usa(k){const F=RUN.fren,C=FZC[k],l=F.lv[k]=Math.min(5,(F.lv[k]||0)+1);
   else if(k==='laser')F.laser={t:0,d:2.6+l*.3,a:rnd(TAU),n:l>=3?2:1,w:12+l*3,l}}
 
 function efeitos(dt){const F=RUN.fren;
-  if(F.fr>.01)for(const e of EN){if(e.dead||e.warm>0)continue;if(Math.hypot(e.x-p.x,e.y-p.y)<RAIO+e.r+4)dmgEnemy(e,22+F.L*14,{key:'anel',cd:.3,col:'#ffb020',quiet:1,kb:260,kx:e.x-p.x,ky:e.y-p.y})}
+  if(F.fr>.01)for(const e of EN){if(e.dead||e.warm>0)continue;if(Math.hypot(e.x-p.x,e.y-p.y)<RAIO+e.r+4)dmgEnemy(e,7+F.L*3,{key:'anel',cd:.4,col:'#ffb020',quiet:1,kb:e.bruto?0:120,kx:e.x-p.x,ky:e.y-p.y})}
   for(const v of F.vort){v.t+=dt;for(const e of EN){if(e.dead||e.warm>0)continue;const dx=v.x-e.x,dy=v.y-e.y,d=Math.hypot(dx,dy)||1;if(d>v.r)continue;
       e.x+=(dx/d*130-dy/d*170)*dt;e.y+=(dy/d*130+dx/d*170)*dt;dmgEnemy(e,5+v.l*1.5,{key:'vort',cd:.35,col:'#5fd0ff',quiet:1,kb:0})}
     if(v.t>=v.d){explode(v.x,v.y,v.r*.7,18+v.l*7,'#5fd0ff')}}
   F.vort=F.vort.filter(v=>v.t<v.d);
+  if(F.line&&(F.line.t+=dt)>9+F.line.l)F.line=null;
   if(F.line){const q=F.line;q.pts=[{x:p.x,y:p.y}];const used=new Set();let from=p;
     for(let i=0;i<q.n;i++){const e=nearest(from.x,from.y,i?120:200,used);if(!e)break;used.add(e);q.pts.push({x:e.x,y:e.y});from=e;dmgEnemy(e,4+q.l*2,{key:'linha',cd:.3,col:'#ff9af0',quiet:1,kb:30,kx:e.x-p.x,ky:e.y-p.y})}
     for(let i=1;i<q.pts.length;i++){const a=q.pts[i-1],b=q.pts[i];for(const e of EN)if(!e.dead&&!used.has(e)&&segDist(e.x,e.y,a.x,a.y,b.x,b.y)<e.r+3)dmgEnemy(e,2+q.l,{key:'linha',cd:.3,col:'#ff9af0',quiet:1,kb:0})}}
@@ -5500,14 +5508,14 @@ function efeitos(dt){const F=RUN.fren;
   F.balls=F.balls.filter(b=>b.t>0);if(F.frz>0)F.frz-=dt}
 
 /* ---------- barra de frenesi ---------- */
-function liga(){const F=RUN.fren;F.fr=7;p.dmg*=1.6;p.spd*=1.35;showBanner('FRENESI!!!','NADA TE SEGURA','#ff4adf',1.5);flash=.6;flashC='#ff4adf';shake=14;jingle([72,76,79,84,88,91,96],.05);
-  explode(p.x,p.y,170,40,'#ff4adf')}
-function desliga(){const F=RUN.fren;if(F.fr>0){F.fr=0;p.dmg/=1.6;p.spd/=1.35}}
-{const o=hurtPlayer;hurtPlayer=function(){if(!on())return o.apply(this,arguments);const h=p.hurtT;o.apply(this,arguments);
-  if(p&&p.hurtT>h){const F=RUN.fren;if(F.bar>5||F.fr>0)toast('LEVOU GOLPE: FRENESI ZERADO','#ff5a5a');F.bar=0;desliga()}}}
+function liga(){const F=RUN.fren;F.fr=5;p.dmg*=FRD;p.spd*=1.35;showBanner('FRENESI!!!','NADA TE SEGURA','#ff4adf',1.5);flash=.6;flashC='#ff4adf';shake=14;jingle([72,76,79,84,88,91,96],.05);
+  explode(p.x,p.y,120,20,'#ff4adf')}
+function desliga(){const F=RUN.fren;if(F.fr>0){F.fr=0;p.dmg/=FRD;p.spd/=1.35}}
+{const o=hurtPlayer;hurtPlayer=function(){if(!on())return o.apply(this,arguments);const h=p.hurtT,cb=RUN.combo;o.apply(this,arguments);
+  if(p&&p.hurtT>h){const F=RUN.fren;if(F.bar>5||F.fr>0)toast(cb>=10?'COMBO x'+cb+' QUEBRADO!':'LEVOU GOLPE: FRENESI ZERADO','#ff5a5a');F.bar=0;desliga()}}}
 {const o=killEnemy;killEnemy=function(e){const fresh=e&&!e.dead;const r=o.apply(this,arguments);
-  if(on()&&fresh&&e.dead){const F=RUN.fren;if(F.fr<=0){F.bar=Math.min(100,F.bar+1)}
-    const M=MARCOS[F.marco];if(M&&RUN.kills>=M[0]){F.marco++;showBanner(M[1],M[0]+' ABATES',LVS[F.L].col,1.4);RINGS.push({x:p.x,y:p.y,r0:10,r1:240,t:0,d:.6,col:'#ffd24a'});flash=.35;flashC='#ffd24a';jingle([76,81,88],.06);if(F.marco%2)soltaCarta()}}
+  if(on()&&fresh&&e.dead){const F=RUN.fren;if(F.fr<=0){F.bar=Math.min(100,F.bar+.7)}
+    const M=MARCOS[F.marco];if(M&&RUN.kills>=M[0]){F.marco++;showBanner(M[1],M[0]+' ABATES',LVS[F.L].col,1.4);RINGS.push({x:p.x,y:p.y,r0:10,r1:240,t:0,d:.6,col:'#ffd24a'});flash=.35;flashC='#ffd24a';jingle([76,81,88],.06);}}
   return r}}
 /* a onda de choque do combo limpava a tela: no Frenesi quem limpa são as cartas */
 {const o=comboWave;comboWave=function(){if(!on())return o.apply(this,arguments)}}
@@ -5524,10 +5532,10 @@ function desliga(){const F=RUN.fren;if(F.fr>0){F.fr=0;p.dmg/=1.6;p.spd/=1.35}}
   if(F.brk>0){F.brk-=dt;if(F.brk<=0){if(F.L>=2){finishRun(true)}else nivel(F.L+1)}return}
   F.t+=dt;
   if(F.t>=DUR){F.brk=2.8;for(const e of EN)if(!e.dead){sparks(e.x,e.y,4,e.d.col,120);e.dead=true}EN.length=0;EB.length=0;save.fz.lv=Math.max(save.fz.lv,F.L+1);persist();
-    showBanner('NÍVEL '+(F.L+1)+' VENCIDO!',F.L<2?'PREPARE-SE: VEM COISA PIOR':'VOCÊ DOMINOU O FRENESI!','#6aff5a',2.6);flash=.6;flashC='#ffffff';shake=14;p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.4);jingle([67,72,76,79,84,88],.09);return}
+    showBanner('NÍVEL '+(F.L+1)+' VENCIDO!',F.L<2?'PREPARE-SE: VEM COISA PIOR':'VOCÊ DOMINOU O FRENESI!','#6aff5a',2.6);flash=.6;flashC='#ffffff';shake=14;p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.3);jingle([67,72,76,79,84,88],.09);return}
   F.burstT-=dt;if(F.burstT<=0){F.burstT=L.every;F.todo+=L.burst}
-  F.spawn-=dt;if(F.spawn<=0){F.spawn=.1;const n=F.todo>0?7:(Math.random()<.5?3:2);for(let i=0;i<n&&EN.length<cap();i++){nasce();if(F.todo>0)F.todo--}}
-  F.cardT-=dt;if(F.cardT<=0){F.cardT=9;soltaCarta()}
+  F.spawn-=dt;if(F.spawn<=0){F.spawn=.1;const n=F.todo>0?5:(Math.random()<.5?2:1);for(let i=0;i<n&&EN.length<cap();i++){nasce();if(F.todo>0)F.todo--}}
+  F.cardT-=dt;if(F.cardT<=0){F.cardT=18;soltaCarta()}
   for(const c of F.cards){c.t+=dt;if(c.t>.6&&Math.hypot(c.x-p.x,c.y-p.y)<p.r+16){c.got=1;usa(c.k)}}F.cards=F.cards.filter(c=>!c.got);
   efeitos(dt);
   if(F.bar>=100&&F.fr<=0){F.bar=0;liga()}
@@ -5550,7 +5558,7 @@ function chao(F,L){const c=F.cam,im=art('piso'+(F.L+1));
   if(F.fr>0&&!LQ){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.13;const cols=['#ff4adf','#3fc8ff','#ffd24a','#6aff5a'];
     for(let i=0;i<4;i++){const a=time*2.2+i*TAU/4;ctx.fillStyle=cols[i];ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,360,a,a+.35);ctx.fill()}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
 /* escuridão em volta: só a luz do herói (os poderes são desenhados por cima e brilham) */
-function breu(){const g=ctx.createRadialGradient(p.x,p.y,60,p.x,p.y,WIDE?380:270);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(2,1,6,.45)');g.addColorStop(1,'rgba(2,1,6,.86)');
+function breu(){const g=ctx.createRadialGradient(p.x,p.y,150,p.x,p.y,WIDE?600:420);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(2,1,6,.12)');g.addColorStop(1,'rgba(2,1,6,.38)');
   ctx.fillStyle=g;ctx.fillRect(RUN.fren.cam.x-8,RUN.fren.cam.y-8,VW+16,VH+16)}
 function anelFogo(){const F=RUN.fren;if(F.fr<=.01)return;const n=LQ?22:40;glow(p.x,p.y,RAIO+45,'#ff8a1f',.45);ctx.globalCompositeOperation='lighter';
   for(const [R,dir,al] of [[RAIO,1,1],[RAIO-17,-1,.7]]){
@@ -5578,6 +5586,7 @@ function raio(x1,y1,x2,y2,col,w){ctx.lineCap='round';ctx.globalCompositeOperatio
   const Ls=[];for(const e of EN)if(vis(e))Ls.push(e);Ls.push(p);for(const q of CLONES)Ls.push(q);Ls.sort((a,b)=>a.y-b.y);
   for(const q of Ls){if(q===p)shadowAt(p.x,p.y+12,9);else if(!q.isClone&&q.warm<=0&&!LQ)shadowAt(q.x,q.y+q.r,q.r*.85,.3)}
   if(RUN.techs.gelo){ctx.globalAlpha=.12;ctx.fillStyle='#9fdcff';ctx.beginPath();ctx.arc(p.x,p.y,34+RUN.techs.gelo*8,0,TAU);ctx.fill();ctx.globalAlpha=1}
+  for(const q of Ls)if(q.bruto&&!q.dead)glow(q.x,q.y,q.r*2.4,'#ff2a1f',.5);
   for(const q of Ls){if(q===p)drawHero();else if(q.isClone){drawSpr(ctx,p.id,'walk',q.at*12,q.x,q.y+12,q.face,30,.55)}else{drawEnemy(q);if(F.frz>0&&!q.dead){ctx.globalAlpha=.4;ctx.fillStyle='#bff0ff';ctx.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2);ctx.globalAlpha=1}}}
   breu();anelFogo();
   for(const v of F.vort){ctx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){ctx.strokeStyle=i%2?'#5fd0ff':'#ffffff';ctx.globalAlpha=.5;ctx.lineWidth=5;const a=time*9+i*1.25,r=v.r*(.25+i*.17);ctx.beginPath();ctx.arc(v.x,v.y,r,a,a+2.6);ctx.stroke()}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
@@ -5600,7 +5609,7 @@ function raio(x1,y1,x2,y2,col,w){ctx.lineCap='round';ctx.globalCompositeOperatio
   uic('ic_heart',3,4,24,24);bar(32,11,190,11,pct,p.gh,'#ff2a1f');txtG(Math.ceil(p.hp)+'/'+Math.round(p.maxhp),228,22,6,'#ffffff','left');
   const s=Math.max(0,Math.ceil(DUR-F.t)),hx=WIDE?SW/2:354,al=WIDE?'center':'right';
   txt('NÍVEL '+(F.L+1)+'/3',hx,12,5,L.col,al);txtG('0:'+(s<10?'0':'')+s,hx,32,10,s<=10?'#ff5a3a':'#ffd01a',al);txtG(RUN.kills+' KO',hx,52,8,'#ffffff',al,1);
-  txt('FRENESI',4,44,5,'#ff9af0','left');bar(52,37,170,9,F.fr>0?F.fr/7*100:F.bar,0,F.fr>0?['#ff4adf','#ffd24a','#3fc8ff'][Math.floor(time*12)%3]:'#ff4adf');
+  txt('FRENESI',4,44,5,'#ff9af0','left');bar(52,37,170,9,F.fr>0?F.fr/5*100:F.bar,0,F.fr>0?['#ff4adf','#ffd24a','#3fc8ff'][Math.floor(time*12)%3]:'#ff4adf');
   txt('ULT',4,62,5,'#fdebc8','left');meter3(32,56,190,p.ult);
   let x=4;for(const k in F.lv){cartaIcone(k,x+9,76,20);txt(''+F.lv[k],x+17,87,4,'#ffffff','left');x+=24}
   if(x===4)txt('PEGUE AS CARTAS NO CHÃO!',4,79,5,'#ffe066','left');
