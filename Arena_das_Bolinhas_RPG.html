@@ -178,6 +178,23 @@ button.g{border-image-source:var(--u-btn_g)}button.b2{border-image-source:var(--
 #tutBox button{font-size:12px;min-height:36px;border-width:9px 13px 13px;border-image-width:9px 13px 13px;margin-top:3px;align-self:flex-end}
 .hint{animation:hint .7s ease-in-out infinite alternate!important}
 @keyframes hint{from{filter:drop-shadow(0 4px 0 rgba(58,22,8,.55)) drop-shadow(0 0 4px #fff)}to{filter:drop-shadow(0 4px 0 rgba(58,22,8,.55)) drop-shadow(0 0 18px #fff) drop-shadow(0 0 8px #ffd01a);transform:scale(1.1)}}
+/* ---------- sistema de tutorial em painéis (TV) ---------- */
+#tv{position:fixed;inset:0;z-index:9999;display:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#tv .tvdim{position:absolute;inset:0;background:rgba(20,6,0,.8)}
+#tv .tvhole{position:absolute;display:none;border-radius:14px;pointer-events:none;box-shadow:0 0 0 9999px rgba(20,6,0,.8),0 0 0 4px #ffd01a,0 0 20px 6px rgba(255,208,26,.75);animation:tvpulse .9s ease-in-out infinite alternate}
+@keyframes tvpulse{to{box-shadow:0 0 0 9999px rgba(20,6,0,.8),0 0 0 4px #fff,0 0 30px 10px rgba(255,208,26,.95)}}
+#tvBox{position:absolute;left:50%;width:min(92vw,420px);max-height:72vh;max-height:72dvh;overflow-y:auto;padding:2px 6px 8px;color:#fff;text-align:center;border-width:20px;z-index:0;animation:tvin .25s ease-out;-webkit-overflow-scrolling:touch}
+@keyframes tvin{from{opacity:0;scale:.9}to{opacity:1;scale:1}}
+#tvBox small{display:block;font-size:11px;font-weight:800;color:#f3d9a8;letter-spacing:1px}
+#tvBox.novo small{color:#ff9ad0}
+#tvBox h3{margin:2px 0 6px;color:var(--yellow);font-size:23px;line-height:1.05;text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+#tvBox p{margin:4px 0 8px;font-size:15px;line-height:1.35;text-transform:uppercase}
+#tvBox p b{color:#ffd01a}
+#tvBox p i{display:block;margin-top:5px;font-style:normal;font-size:12px;color:#f3d9a8}
+#tvBox canvas{width:104px;height:104px;display:block;margin:0 auto;image-rendering:pixelated}
+#tvBox .tvb{display:flex;gap:6px}
+#tvBox .tvb button{flex:1;min-height:48px;font-size:15px}
+@media (max-height:520px){#tvBox{max-height:90vh;max-height:90dvh}#tvBox canvas{width:62px;height:62px}#tvBox h3{font-size:19px;margin-bottom:3px}#tvBox p{font-size:13px;line-height:1.28;margin:2px 0 6px}#tvBox .tvb button{min-height:40px;font-size:14px}}
 /* ---------- loja e raros ---------- */
 #modes .mode{font-size:13px;padding:0}
 .rtag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(#e6a8ff,#b03aff);border:3px solid var(--ink);border-radius:10px;color:#fff;font-style:normal;font-size:11px;font-weight:800;padding:0 8px;text-shadow:0 1px 0 var(--ink);white-space:nowrap;z-index:2}
@@ -2843,7 +2860,7 @@ function drawFields(){
 function borrJump(x1,y1,d){p.bj={t:0,d,x0:p.x,y0:p.y,x1:clamp(x1,p.r,A-p.r),y1:clamp(y1,p.r,A-p.r),dr:0};p.inv=Math.max(p.inv,d+.1);sfx(240,.2,'square',.04,700)}
 /* todo herói bloqueado também pode ser COMPRADO com ouro (o desafio continua liberando de graça) */
 function heroPrice(id){const h=HEROES[id];if(h.price!==undefined)return h.price;const k=tierKey(h.rare);return k==='lendario'?30000:k==='epico'?12000:5000}
-function rareCheck(){const got=[];for(const id in HEROES){const h=HEROES[id];if(h.unlock&&!save.un[id]&&h.unlock()){save.un[id]=1;got.push(h.n)}}if(got.length){persist();setTimeout(()=>toastMenu('NOVO HERÓI: '+got.join(', ')+'!'),400)}}
+function rareCheck(){const got=[],gid=[];for(const id in HEROES){const h=HEROES[id];if(h.unlock&&!save.un[id]&&h.unlock()){save.un[id]=1;got.push(h.n);gid.push(id)}}if(got.length){persist();setTimeout(()=>toastMenu('NOVO HERÓI: '+got.join(', ')+'!'),400);setTimeout(()=>gid.forEach(tvNovoHero),1500)}}
 function boingHit(e){if(p.id!=='boing'||!p.springs)return 1;const k=1+.8*p.springs;RINGS.push({x:e.x,y:e.y,r0:6,r1:30+p.springs*9,t:0,d:.3,col:'#ff3a2a'});floatTxt(e.x,e.y-e.r-12,'MOLA x'+p.springs,'#ff3a2a',7);
   if(p.springs>=3)explode(e.x,e.y,22+p.springs*6,10*p.springs,'#ff3a2a');shake=Math.max(shake,3+p.springs);sfx(180,.18,'square',.05,520);p.springs=0;return k}
 function rollDie(){return 1+Math.floor(Math.random()*6)}
@@ -3515,7 +3532,7 @@ $('cards').addEventListener('scroll',()=>{clearTimeout(stT);stT=setTimeout(()=>{
   [].forEach.call(box.children,c=>{const q=c.getBoundingClientRect(),d=Math.abs(q.left+q.width/2-cx);if(d<bd){bd=d;best=c}});if(best&&best.dataset.id!==sel)setSel(best.dataset.id)},90)});
 function stepSel(n){const i=clamp(ids.indexOf(sel)+n,0,ids.length-1),c=$('cards').children[i];if(c){try{c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}catch(e){}setSel(ids[i])}}
 $('pv').onclick=()=>stepSel(-1);$('nx').onclick=()=>stepSel(1);
-$('go').onclick=()=>{if(Date.now()-bootAt<800)return;const h=HEROES[sel];if(save.un[sel]){save.sel=sel;persist();openMap()}
+$('go').onclick=()=>{if(Date.now()-bootAt<800)return;const h=HEROES[sel];if(save.un[sel]){save.sel=sel;persist();tvHero(sel,()=>openMap())}
   else if(!h.nobuy&&!(h.buyOk&&!h.buyOk())&&save.gold>=heroPrice(sel)){save.gold-=heroPrice(sel);save.un[sel]=1;toastMenu(HEROES[sel].n+' LIBERADO!');save.sel=sel;persist();buildCards();setSel(sel);wallet();scrollToSel(true);jingle([72,76,79,84],.08)}};
 $('dif').onclick=()=>{do{save.dif=(save.dif+1)%DIFS.length}while(!difOk(save.dif));persist();$('dif').textContent=DIFS[save.dif].n};
 document.querySelectorAll('#modes .mode,#optB').forEach(b=>b.onclick=()=>{const k=b.dataset.p;if(k==='bag')openBag();else if(k==='altar')openAltar();else if(k==='mis')openMissions();else if(k==='shop')openShop();else openOpt()});
@@ -3623,7 +3640,7 @@ function openOpt(){const on=v=>v?'LIGADO':'DESLIGADO';
    '<div class="optrow">FPS<button class="'+(save.fps?'y':'g')+'" data-a="fps">'+(save.fps?save.fps+' FPS':'AUTOMÁTICO')+'</button></div>'+
    '<div class="optrow">JOGAR DEITADO<button class="'+(save.land?'y':'g')+'" data-a="land">'+(save.land?'LIGADO':'DESLIGADO')+'</button></div>'+
    '<div class="optrow">GRÁFICOS<button class="'+['g','b2','y'][save.gfx]+'" data-a="gfx">'+['AUTOMÁTICO','BONITO','LEVE'][save.gfx]+'</button></div>'+
-   '<div class="optrow">TUTORIAL<button class="g" data-a="tut">REFAZER</button></div><div class="optrow">SALVAR PROGRESSO EM ARQUIVO<button class="g" data-a="exp">EXPORTAR</button></div><div class="optrow">CARREGAR SAVE DE ARQUIVO<button class="b2" data-a="imp">IMPORTAR</button></div>'+(NAT?'<div class="sub" style="font-size:11px;color:#f3d9a8">CÓPIA AUTOMÁTICA EM DOWNLOAD/ARENADASBOLINHAS/ARENA_SAVE.JSON: SE DESINSTALAR, É SÓ IMPORTAR ESSE ARQUIVO.</div>':'')+'<div class="optrow">MODO DEV<button class="p" data-d="open">ABRIR</button></div><div class="optrow">APAGAR PROGRESSO<button class="r" data-a="reset">APAGAR</button></div>')}
+   '<div class="optrow">AJUDA E TUTORIAIS<button class="y" data-a="help">?</button></div><div class="optrow">SALVAR PROGRESSO EM ARQUIVO<button class="g" data-a="exp">EXPORTAR</button></div><div class="optrow">CARREGAR SAVE DE ARQUIVO<button class="b2" data-a="imp">IMPORTAR</button></div>'+(NAT?'<div class="sub" style="font-size:11px;color:#f3d9a8">CÓPIA AUTOMÁTICA EM DOWNLOAD/ARENADASBOLINHAS/ARENA_SAVE.JSON: SE DESINSTALAR, É SÓ IMPORTAR ESSE ARQUIVO.</div>':'')+'<div class="optrow">MODO DEV<button class="p" data-d="open">ABRIR</button></div><div class="optrow">APAGAR PROGRESSO<button class="r" data-a="reset">APAGAR</button></div>')}
 let resetArm=0;
 /* ============ MODO DEV (Opções > MODO DEV): libera ouro, almas, heróis, áreas, itens e missões ============ */
 function openDev(){
@@ -3675,6 +3692,7 @@ $('panelBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]'
   if(a==='fps'){const L=[0,60,40,30];save.fps=L[(L.indexOf(save.fps||0)+1)%L.length];autoCap=0;persist();openOpt();return}
   if(a==='land'){save.land=save.land?0:1;persist();openOpt();toastMenu(save.land?'DEITADO: A TELA GIRA AO COMEÇAR A PARTIDA':'JOGANDO EM PÉ');return}
   if(a==='gfx'){save.gfx=(save.gfx+1)%3;LQ=save.gfx===2?1:0;setRes(wantSC());persist();openOpt();return}
+  if(a==='help'){openHelp();return}if(a==='helpgo'){helpGo(b.dataset.k);return}
   if(a==='tut'){save.tut=0;persist();closePanel();toastMenu('TUTORIAL NA PRÓXIMA PARTIDA DA ÁREA 1');return}
   if(a==='abyAlt'){openAbyAltar();return}if(a==='ring'){craftRing(b.dataset.k);return}
   if(a==='exp'){saveExport();return}if(a==='imp'){saveImport();return}if(a==='svok'){saveImpOk();return}
@@ -6315,5 +6333,97 @@ const o=draw;draw=function(){
   if(flash>0){ctx.globalAlpha=Math.min(1,flash);ctx.fillStyle=flashC;ctx.fillRect(0,0,SW,SH)}
   ctx.globalAlpha=1;gluUI()};
 })();
+/* ============ SISTEMA DE TUTORIAL EM PAINÉIS (14/12) ============
+   Uma função só (tvShow) mostra qualquer lista de passos: fundo escurecido, destaque no elemento explicado, botão PULAR sempre à mão.
+   Cada tutorial tem uma chave guardada em save.tv (campo novo, começa vazio) e só aparece uma vez, a menos que seja revisto em OPÇÕES > ?.
+   Chaves: entrada · ilhas · novo_modos · novo_<herói> · heroi_<herói>. O treino jogável antigo (save.tut) continua como estava. */
+const TV={on:null,q:[],pend:[],iv:0};
+function tvSeen(k){return !!(save.tv&&save.tv[k])}
+function tvMark(k){if(!save.tv||typeof save.tv!=='object')save.tv={};save.tv[k]=1;persist()}
+function tvBoxEl(){let o=$('tv');if(o)return o;o=document.createElement('div');o.id='tv';
+  o.innerHTML='<div class="tvdim"></div><div class="tvhole"></div><div id="tvBox" class="pan"></div>';document.body.appendChild(o);
+  addEventListener('resize',()=>{if(TV.on)setTimeout(tvRender,60)});return o}
+/* steps: [{t:título, s:texto (aceita <b>), el:seletor ou função do elemento a destacar, hero:id do herói a desenhar, tag:etiqueta}] */
+function tvShow(key,steps,o){o=o||{};
+  if(!o.force&&tvSeen(key))return false;
+  if(state!=='menu'){TV.pend.push([key,steps,o]);return true}
+  if(TV.on){if(TV.on.key!==key&&!TV.q.some(x=>x[0]===key))TV.q.push([key,steps,o]);return true}
+  TV.on={key,steps,o,i:0};tvBoxEl().style.display='block';tvRender();if(o.novo)jingle([72,76,79,84],.07);return true}
+function tvRender(){const T=TV.on;if(!T)return;
+  const S=T.steps[T.i],n=T.steps.length,last=T.i>=n-1,o=tvBoxEl(),B=$('tvBox'),H=o.querySelector('.tvhole'),D=o.querySelector('.tvdim');
+  let el=null;try{el=typeof S.el==='function'?S.el():S.el?document.querySelector(S.el):null}catch(e){}
+  let r=null;if(el){try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}const q=el.getBoundingClientRect();if(q.width>4&&q.height>4)r=q}
+  if(r){H.style.display='block';D.style.display='none';H.style.left=(r.left-6)+'px';H.style.top=(r.top-6)+'px';H.style.width=(r.width+12)+'px';H.style.height=(r.height+12)+'px'}
+  else{H.style.display='none';D.style.display='block'}
+  B.className='pan'+(T.o.novo?' novo':'');B.style.animation='none';void B.offsetWidth;B.style.animation='';
+  B.innerHTML='<small>'+(S.tag||(T.o.novo?'NOVO!':'TUTORIAL'))+(n>1?' · '+(T.i+1)+'/'+n:'')+'</small><h3>'+S.t+'</h3>'+(S.hero?'<canvas id="tvCv" width="288" height="288"></canvas>':'')+'<p>'+S.s+'</p>'+
+    '<div class="tvb">'+(n>1&&!last?'<button class="g" id="tvSkip">PULAR</button>':'')+'<button class="y" id="tvNext">'+(last?'ENTENDI!':'PRÓXIMO')+'</button></div>';
+  if(r){const cy=r.top+r.height/2,up=cy>=innerHeight*.5;B.style.transform='translateX(-50%)';B.style.top=up?'calc(env(safe-area-inset-top,0px) + 10px)':'auto';B.style.bottom=up?'auto':'calc(env(safe-area-inset-bottom,0px) + 10px)'}
+  else{B.style.transform='translate(-50%,-50%)';B.style.top='50%';B.style.bottom='auto'}
+  B.scrollTop=0;$('tvNext').onclick=tvNext;if($('tvSkip'))$('tvSkip').onclick=()=>{sfx(500,.05,'square',.03);tvEnd()};
+  clearInterval(TV.iv);if(S.hero){tvDraw(S.hero);TV.iv=setInterval(()=>tvDraw(S.hero),80)}}
+function tvDraw(id){const c=$('tvCv');if(!c)return;const g=c.getContext('2d');g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,96,96);g.imageSmoothingEnabled=false;
+  try{if(id==='fada')drawSpr(g,'fadasel','card',Date.now()/1000*8,48,80,1,80,undefined,1);
+    else if(IM[id]){const an=id==='glutao'?'talk':'idle';drawSpr(g,id,an,Date.now()/150,48,90,1,cardVh(id,an))}}catch(e){}}
+function tvNext(){const T=TV.on;if(!T)return;sfx(700,.05,'square',.03);if(T.i>=T.steps.length-1)return tvEnd();T.i++;tvRender()}
+function tvEnd(){const T=TV.on;if(!T)return;TV.on=null;clearInterval(TV.iv);const o=$('tv');if(o)o.style.display='none';tvMark(T.key);
+  try{if(T.o.done)T.o.done()}catch(e){}
+  const n=TV.q.shift();if(n)setTimeout(()=>tvShow(n[0],n[1],n[2]),250)}
+
+/* ---------- os textos ---------- */
+const TVD={
+ entrada:[
+  {t:'BEM-VINDO À ARENA!',s:'Você é uma <b>bolinha de brinquedo</b> numa arena de borracha. Derrote as ondas de inimigos e o chefe de cada ilha. Vamos ver o básico rapidinho.'},
+  {t:'ESCOLHA SEU HERÓI',el:'#cards',s:'Deslize para os lados para ver os heróis. Cada um luta de um jeito. Você começa com a <b>KAZE</b>. Os outros se compram com ouro ou se liberam jogando.'},
+  {t:'ANDE E ATAQUE',s:'Na partida, <b>arraste o dedo no joystick</b> para andar. Sua arma <b>ataca sozinha</b>: é só ficar perto dos inimigos. A borda da arena é de borracha: inimigo jogado nela quica e leva dano.'},
+  {t:'XP E CARTAS',s:'Inimigos derrotados soltam <b>gemas</b>. Pegue as gemas para encher a barra de XP. Ao subir de nível aparecem cartas: <b>escolha 1</b>. Cada carta dá um bônus ou melhora um poder seu.'},
+  {t:'DASH, SKILL E ULT',s:'<b>DASH</b>: corrida rápida que desvia dos golpes e serve de tacada nos inimigos.<br><b>SKILL</b>: golpe especial do herói, recarrega com o tempo.<br><b>ULT</b>: golpe gigante. A barra enche derrotando inimigos.'},
+  {t:'PRONTO PARA JOGAR?',el:'#go',s:'Toque em <b>JOGAR</b>, escolha uma ilha e comece. Na primeira partida tem um treino rápido. Para rever tudo isso depois: <b>Opções &gt; ?</b>'}],
+ ilhas:[
+  {t:'MAPA DO MUNDO',tag:'ILHAS',s:'Cada ilha é uma área do jogo. <b>Toque numa ilha</b> para abrir o cartão dela e depois em <b>JOGAR</b>. Arraste a tela para cima e para baixo para ver todas.'},
+  {t:'VENCER ABRE A PRÓXIMA',tag:'ILHAS',el:()=>{const a=document.querySelector('#isle .isl .iarr');return a?a.parentElement:null},s:'A <b>seta amarela</b> marca a ilha que você deve jogar agora. Vença o chefe dela para liberar a seguinte. Ilha com <b>cadeado</b> ainda está trancada: o cartão diz o que falta.'},
+  {t:'DIFICULDADE',tag:'ILHAS',el:'#isle .idif',s:'Aqui você troca entre <b>FÁCIL, NORMAL, DIFÍCIL e IMPOSSÍVEL</b>. Quanto mais difícil, melhores os prêmios e mais fortes os inimigos. Cada uma abre ao vencer as 6 primeiras áreas da anterior. O IMPOSSÍVEL abre ao vencer o Colosso.'},
+  {t:'ILHAS ESPECIAIS',tag:'ILHAS',s:'<b>COLOSSO DE BLOCOS</b>: chefe semanal, reinicia toda semana e dá equipamento lendário.<br><b>ABISMO</b>: ondas sem fim (2 descidas por dia), só do Normal para cima.<br><b>FRENESI</b>: corrida contra o relógio.<br>Os três abrem ao vencer a área 1.'},
+  {t:'MAPA 2 E LISTA',tag:'ILHAS',el:'#isle .iws',s:'Em <b>MAPA 2</b> ficam as áreas novas. Ele abre ao vencer um chefe semanal no Normal ou mais. O botão <b>LISTA</b> (no alto) mostra as mesmas áreas em formato de lista.'}],
+ novo_modos:[
+  {t:'NOVOS MODOS LIBERADOS!',s:'Você venceu a área 1! No mapa agora existem:<br><b>COLOSSO DE BLOCOS</b>: chefe semanal com equipamento lendário.<br><b>ABISMO</b>: ondas sem fim (Normal ou mais).<br><b>FRENESI</b>: bata a meta e derrube o chefe contra o relógio.'}]};
+/* dica extra, escrita à mão, só para quem tem um jeito de jogar diferente */
+const TVHERO={
+ glutao:'A skill <b>ENGOLIR</b> guarda o inimigo na aba (cabem 2). Cada um dá um poder: ATIRADOR, BOMBA, VOO, PESADO, INVESTIDA, CURA ou MORDIDA DUPLA. Dois iguais viram cuspe gigante. <b>Toque na aba</b> e o inimigo vira um pet que luta por você (até 3).',
+ fada:'Pegue as <b>penas douradas</b> que aparecem: cada uma deixa a Flecha Celestial (a ULT) mais forte. Uma vez por partida ela vira luz e volta à vida (não vale no Abismo).'};
+function tvHeroSteps(id){const h=HEROES[id];if(!h)return [];
+  const st=[{t:h.n+(h.rare?' · '+h.rare:''),tag:'DICA DO HERÓI',hero:id,s:'<b>ARMA: '+h.w+'</b><br>'+h.pas},
+   {t:'SKILL E ULT',tag:'DICA DO HERÓI',hero:id,s:'<b>SKILL · '+h.sk+'</b><br>'+h.skd+(h.cd?'<i>RECARREGA EM '+h.cd+' S</i>':'')+'<br><b>ULT · '+h.ult+'</b><br>'+h.ultd+'<i>A BARRA DA ULT ENCHE DERROTANDO INIMIGOS</i>'}];
+  if(TVHERO[id])st.push({t:'COMO USAR',tag:'DICA DO HERÓI',hero:id,s:TVHERO[id]});return st}
+function tvHero(id,done){if(!tvShow('heroi_'+id,tvHeroSteps(id),{done}))done&&done()}
+function tvNovoHero(id){const h=HEROES[id];if(!h)return;
+  tvShow('novo_'+id,[{t:h.n+' LIBERADO!',hero:id,s:'Você liberou um herói novo'+(h.rare?' ('+h.rare+')':'')+'! Ele já está na lista de heróis: deslize para encontrá-lo. Na primeira vez que jogar com ele, aparece uma dica de como ele luta.'}],{novo:1})}
+
+/* ---------- quando aparecem ---------- */
+function tvMenuCheck(n){
+  if(state!=='menu'||TV.on)return;n=+n||0;
+  const ie=$('isle');if((ie&&ie.style.display==='block')||$('panel').style.display==='flex'){if(n<10)setTimeout(()=>tvMenuCheck(n+1),1500);return}   /* tem outra tela aberta: espera */
+  if(TV.pend.length){const p=TV.pend.shift();tvShow(p[0],p[1],p[2]);return}
+  if(!tvSeen('entrada')){
+    /* jogador antigo (já fez o treino, venceu área ou comprou herói) não vê a entrada como se fosse novo */
+    if(save.tut||save.prog>0||Object.keys(save.un).length>1){tvMark('entrada');tvMark('novo_modos');return}
+    tvShow('entrada',TVD.entrada,{done(){tvMark('heroi_kaze')}});return}
+  if(save.prog>=1&&!tvSeen('novo_modos'))tvShow('novo_modos',TVD.novo_modos,{novo:1})}
+{const o=showMenu;showMenu=function(){const r=o.apply(this,arguments);setTimeout(tvMenuCheck,1000);return r}}
+{const o=openMap;openMap=function(){const r=o.apply(this,arguments);if(!tvSeen('ilhas'))setTimeout(()=>{const ie=$('isle');if(state==='menu'&&ie&&ie.style.display==='block')tvShow('ilhas',TVD.ilhas)},500);return r}}
+
+/* ---------- AJUDA (?) nas Opções: rever qualquer tutorial ---------- */
+function openHelp(){
+  let h='<h2>AJUDA</h2><div class="sub" style="color:#f3d9a8;margin-bottom:6px">TOQUE PARA REVER</div>';
+  const B=(k,t,s,c)=>'<button class="stg" style="--sc:'+(c||'#ffd01a')+'" data-a="helpgo" data-k="'+k+'"><div><em>'+t+'</em><small>'+s+'</small></div></button>';
+  h+=B('entrada','COMO JOGAR','ESCOLHER HERÓI, MOVER, XP, CARTAS, DASH, SKILL E ULT')+B('ilhas','MAPA E ILHAS','ILHAS, DIFICULDADE, COLOSSO, ABISMO E FRENESI','#5fd0ff')+B('novo_modos','MODOS LIBERADOS NA ÁREA 1','COLOSSO, ABISMO E FRENESI','#5fd0ff');
+  h+='<button class="stg" style="--sc:#8aff6a" data-a="tut"><div><em>TREINO NA ARENA</em><small>REFAZ A PARTIDA DE TREINO (NA PRÓXIMA PARTIDA DA ÁREA 1)</small></div></button>';
+  h+='<div class="sub" style="color:#ff9ad0;margin:10px 0 2px;font-size:15px">DICAS DOS HERÓIS</div>';
+  ids.forEach(id=>{if(save.un[id])h+=B('heroi_'+id,HEROES[id].n,'COMO ELE LUTA, SKILL E ULT','#ff9ad0')});
+  openPanel(h)}
+function helpGo(k){closePanel();const st=k.indexOf('heroi_')===0?tvHeroSteps(k.slice(6)):TVD[k];if(!st||!st.length)return;
+  if(k==='ilhas'){mapW=1;openMap();setTimeout(()=>tvShow(k,st,{force:1}),700);return}
+  tvShow(k,st,{force:1})}
+
 </script>
 </body></html>
