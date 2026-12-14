@@ -410,7 +410,7 @@ function saveImport(){if(NAT){try{NAT.importSave();return}catch(e){}}const i=doc
 let impPend=null;
 function saveImported(t){let s=null;try{s=JSON.parse(t)}catch(e){}if(!s||typeof s!=='object'||!Array.isArray(s.inv)||!isFinite(s.gold)||!s.un){toastMenu('ESSE ARQUIVO NÃO É UM SAVE DO ARENA');return}
   impPend=s;const P=s.progD||[s.prog||0,0,0],nh=Object.keys(s.un).length;
-  openPanel('<h2>CARREGAR SAVE</h2><div class="sub" style="color:#f3d9a8">ESTE ARQUIVO TEM:</div><div class="sub">OURO $'+Math.floor(s.gold)+' · ALMAS '+(s.souls||0)+'<br>'+nh+' HERÓIS · '+s.inv.length+' ITENS<br>ÁREAS: FÁCIL '+(P[0]||0)+' · NORMAL '+(P[1]||0)+' · DIFÍCIL '+(P[2]||0)+'</div><div class="sub" style="color:#ff8a6a;font-size:12px">O PROGRESSO ATUAL DESTE APARELHO SERÁ TROCADO POR ESTE.</div><button class="g" data-a="svok" style="width:100%;margin-top:8px">CARREGAR ESTE SAVE</button>')}
+  openPanel('<h2>CARREGAR SAVE</h2><div class="sub" style="color:#f3d9a8">ESTE ARQUIVO TEM:</div><div class="sub">OURO $'+Math.floor(s.gold)+' · ALMAS '+(s.souls||0)+'<br>'+nh+' HERÓIS · '+s.inv.length+' ITENS<br>ÁREAS: NORMAL '+Math.max(P[0]||0,P[1]||0,P[2]||0)+' · IMPOSSÍVEL '+(s.progI||0)+'</div><div class="sub" style="color:#ff8a6a;font-size:12px">O PROGRESSO ATUAL DESTE APARELHO SERÁ TROCADO POR ESTE.</div><button class="g" data-a="svok" style="width:100%;margin-top:8px">CARREGAR ESTE SAVE</button>')}
 window.saveImported=saveImported;
 function saveImpOk(){if(!impPend)return;const j=JSON.stringify(impPend);try{localStorage.setItem(SKEY,j);localStorage.setItem(SKEY+'_bak',j)}catch(e){toastMenu('NÃO DEU PARA CARREGAR');return}persist.off=1;if(NAT)try{NAT.backup(j)}catch(e){}location.reload()}
 /* primeira vez abrindo (ou reinstalou): oferece carregar o save antigo */
@@ -812,9 +812,13 @@ function impOk(){return !!(save.wb&&save.wb.win>=1)}
 const W1N=6;
 function progArr(){if(!save.progD)save.progD=[save.prog||0,0,0];return save.progD}
 function curProg(){return save.dif===3?(save.progI||0):progArr()[save.dif]}
-function difOk(i){return i===0||(i===3?impOk():progArr()[i-1]>=W1N)}
-function difLockMsg(i){return i===3?'VENÇA O COLOSSO SEMANAL PARA LIBERAR':'VENÇA AS 6 ÁREAS NO '+DIFS[i-1].n+' PARA LIBERAR O '+DIFS[i].n}
-function fixDif(){if(!difOk(save.dif))save.dif=[2,1,0].find(difOk)}
+const DIF_ON=[1,3];
+function difOk(i){return i===1||(i===3&&impOk())}
+function difLockMsg(i){return 'VENÇA O COLOSSO SEMANAL PARA LIBERAR'}
+function fixDif(){migDif();if(!difOk(save.dif))save.dif=1}
+/* FÁCIL e DIFÍCIL saíram do jogo: o maior progresso e o Colosso da semana passam para o NORMAL */
+function migDif(){const D=progArr(),N=Math.max(D[0]||0,D[1]||0,D[2]||0);if(N>(D[1]||0))D[1]=N;save.prog=Math.max(save.prog||0,N);
+  if(save.dif===0||save.dif===2){const W=save.wbD;if(W&&W[save.dif]&&!W[1])W[1]=W[save.dif];save.dif=1}}
 function stageOpen(i){return i<=curProg()&&(i<W1N||!!save.w2)}
 function lockMsg(i){return i>=W1N&&!save.w2?'VENÇA UM CHEFE SEMANAL NO NORMAL PARA LIBERAR O MAPA 2':i>=W1N&&curProg()<W1N?'VENÇA O TEMPLO MAIA NESTA DIFICULDADE PARA LIBERAR':'VENÇA A ÁREA '+i+' NESTA DIFICULDADE PARA LIBERAR'}
 const ET={
@@ -960,9 +964,10 @@ function fxTick(dt){const F=p.efx;
   if(F.folego&&p.hp>0&&p.hp<p.maxhp*.35){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*F.folego/100*dt);if(Math.random()<dt*4)part(p.x+rnd(-8,8),p.y,0,-30,.5,'#6aff9a',2)}}
 /* chance de cada raridade por DIFICULDADE (comum, incomum, raro, épico, lendário), em %. A sorte do herói melhora um pouco do raro para cima */
 const DROPT=[[72,24,4,0,0],[52,31,13,4,0],[36,32,21,9,2],[26,31,27,12,4]];
-function rarCap(d){const t=d===undefined?(RUN&&RUN.inf?ABYT:DROPT[save.dif]||DROPT[1]):DROPT[d]||DROPT[1];let c=0;t.forEach((w,i)=>{if(w)c=i});return c}
+function dropTab(){if(save.dif!==1)return DROPT[save.dif]||DROPT[1];const si=RUN&&state!=='menu'&&typeof RUN.si==='number'?RUN.si:curProg();return si>=6?DROPT[2]:si>=3?[44,32,17,6,1]:DROPT[1]}
+function rarCap(d){const t=d===undefined?(RUN&&RUN.inf?ABYT:dropTab()):DROPT[d]||DROPT[1];let c=0;t.forEach((w,i)=>{if(w)c=i});return c}
 function genItem(tier,minR,free){
-  tier=clamp(tier,0,4);const lu=p?p.luck:0,T=free?DROPT[3]:RUN&&RUN.inf?ABYT:DROPT[save.dif]||DROPT[1],cap=free?4:rarCap();minR=Math.min(minR||0,cap-1);
+  tier=clamp(tier,0,4);const lu=p?p.luck:0,T=free?DROPT[3]:RUN&&RUN.inf?ABYT:dropTab(),cap=free?4:rarCap();minR=Math.min(minR||0,cap-1);
   const wts=T.map((w,i)=>i<minR?0:w*(i>=2?1+lu*.08:1));
   let s=wts.reduce((a,b)=>a+b,0),r=Math.random()*s,rar=0;for(let i=0;i<5;i++){r-=wts[i];if(r<=0){rar=i;break}}
   const slot=rpick(['arma','armadura','amuleto']),st={},k=1+tier*.45,rk=1+rar*.3;
@@ -2261,7 +2266,7 @@ const MPOOL=[
  {k:'chain',d:n=>'FAÇA UMA TABELA x'+n,t:[3,5],one:1,ic:'star',r:[120,220],s:[1,2]},
  {k:'clean',d:n=>'PASSE '+n+(n>1?' ONDAS':' ONDA')+' SEM LEVAR DANO',t:[1,3],ic:'clock',r:[120,220],s:[1,2]},
  {k:'perf',d:n=>'FAÇA '+n+' DASHES PERFEITOS',t:[3,8,15],ic:'boot',r:[120,200,300],s:[1,2,3]},
- {k:'hardw',d:n=>'VENÇA '+n+(n>1?' ÁREAS':' ÁREA')+' NO DIFÍCIL OU IMPOSSÍVEL',t:[1,2],ic:'crown',r:[180,320],s:[2,3],ok:()=>save.prog>=1},
+ {k:'hardw',d:n=>'VENÇA '+n+(n>1?' ÁREAS':' ÁREA'),t:[1,2],ic:'crown',r:[180,320],s:[2,3],ok:()=>false},
  {k:'impw',d:n=>'VENÇA '+n+(n>1?' ILHAS':' ILHA')+' NO IMPOSSÍVEL',t:[1,2],ic:'skull',r:[400,700],s:[3,4],ok:()=>impOk()},
  {k:'forge',d:n=>'TENTE FORJAR '+n+' VEZES',t:[2,5],ic:'star',r:[100,180],s:[1,2],ok:()=>save.inv.length>0},
  {k:'setp',d:()=>'CONSIGA 1 PEÇA DE CONJUNTO',t:[1],ic:'gift',r:[250],s:[3],ok:()=>save.prog>=1},
@@ -2326,7 +2331,7 @@ function calClaim(){if(!calReady())return;if(save.cal.n<CALMAX)save.cal.n++;save
 function claimable(){const D=dailyRoll();let n=D.ms.filter(m=>mDone(m)&&!m.c).length+(calReady()?1:0);if(D.ms.every(m=>m.c)&&!D.bonus)n++;for(const a of ACH)if(achReady(a))n++;return n}
 function badge(){const n=claimable(),b=$('mBadge');if(b){b.textContent=n;b.style.display=n?'flex':'none'}}
 /* contadores da partida → missões e totais (chamado no fim da partida) */
-function runStats(v){const R=RUN;return{kills:R.kills,elites:R.elites||0,bosses:R.bossKills||0,chests:R.chests||0,ults:R.ults||0,gold:R.gold,combo:R.maxCombo,clean:R.clean||0,infw:R.inf?R.wave:0,wins:v?1:0,carom:R.carom||0,chain:R.maxCh||0,pots:R.pots||0,perf:R.perfT||0,impw:v&&save.dif===3&&!R.inf&&!R.dch?1:0,hardw:v&&save.dif>=2&&!R.inf?1:0,rivalw:v&&R.rv!==undefined?1:0,dchw:v&&R.dch?1:0,templo:v&&R.st&&R.st.k==='templo'?1:0,
+function runStats(v){const R=RUN;return{kills:R.kills,elites:R.elites||0,bosses:R.bossKills||0,chests:R.chests||0,ults:R.ults||0,gold:R.gold,combo:R.maxCombo,clean:R.clean||0,infw:R.inf?R.wave:0,wins:v?1:0,carom:R.carom||0,chain:R.maxCh||0,pots:R.pots||0,perf:R.perfT||0,impw:v&&save.dif===3&&!R.inf&&!R.dch?1:0,hardw:v&&!R.inf?1:0,rivalw:v&&R.rv!==undefined?1:0,dchw:v&&R.dch?1:0,templo:v&&R.st&&R.st.k==='templo'?1:0,
   lvl:p?p.lvl:0,souls:R.souls||0,fastw:v&&!R.inf&&!R.wb&&R.rv===undefined&&R.tm<300?1:0,lowhp:v&&p&&p.hp<p.maxhp*.25?1:0}}
 function missionsAfterRun(v){
   const s=runStats(v),D=dailyRoll(),done=[];
@@ -2517,7 +2522,7 @@ function isleState(o){const W=wbRoll();
   if(typeof o.id==='number'){const P=curProg(),op=stageOpen(o.id);return {lock:!op,done:o.id<P,cur:op&&o.id===P}}
   const lock=save.prog<1;if(o.id==='wb')return {lock,done:!!W.done,cur:!lock&&!W.done,boss:!lock&&!W.done};return {lock,done:false,cur:false}}
 function isleName(o){return typeof o.id==='number'?(o.id+1)+'. '+STAGES[o.id].n:o.id==='wb'?'COLOSSO DE BLOCOS':o.id==='inf'?'ABISMO':'FRENESI'}
-function difBar(){let h='<div class="idif">'+DIFS.map((d,i)=>{const lk=!difOk(i);return '<button data-ia="dif" data-d="'+i+'" class="'+(save.dif===i?'on':'')+(lk?' lk':'')+'" style="--dc:'+d.c+'">'+(lk?'🔒 ':'')+d.n+'</button>'}).join('')+'</div>';{const T=DROPT[save.dif]||DROPT[1];h+='<div class="dropt">ITENS: '+T.map((w,i)=>w?'<b style="color:'+RAR[i].c+'">'+RAR[i].n+' '+w+'%</b>':'').filter(x=>x).join(' · ')+'</div>'}
+function difBar(){let h='<div class="idif">'+DIF_ON.map(i=>{const d=DIFS[i],lk=!difOk(i);return '<button data-ia="dif" data-d="'+i+'" class="'+(save.dif===i?'on':'')+(lk?' lk':'')+'" style="--dc:'+d.c+'">'+(lk?'🔒 ':'')+d.n+'</button>'}).join('')+'</div>';{const T=dropTab();h+='<div class="dropt">ITENS: '+T.map((w,i)=>w?'<b style="color:'+RAR[i].c+'">'+RAR[i].n+' '+w+'%</b>':'').filter(x=>x).join(' · ')+'</div>'}
   if(impOk()&&!save.impSeen)h+='<div class="imptut"><b>★ NOVO MODO: IMPOSSÍVEL!</b><small>VOCÊ VENCEU O COLOSSO! AGORA DÁ PARA SUBIR AS ILHAS DE NOVO NO MODO IMPOSSÍVEL.</small><small>INIMIGOS COM 6X MAIS VIDA E 4X MAIS DANO, BEM MAIS NUMEROSOS E CHEIOS DE ELITES. CADA ILHA É MAIS CRUEL QUE A ANTERIOR. SEM EQUIPAMENTO BOM VOCÊ NÃO PASSA.</small><small>PRÊMIOS 4X MAIORES · PEÇAS DE CONJUNTO + · MUITO MAIS SORTE NOS ITENS</small><small>O PROGRESSO É SEPARADO: VOCÊ COMEÇA DA ILHA 1. TROQUE A DIFICULDADE NOS BOTÕES AQUI EM CIMA.</small><button class="g" data-ia="impok">VAMOS!</button></div>';
   return h}
 /* MAPA 2: por enquanto só o Fliperama Neon; as próximas áreas entram aqui */
@@ -2529,6 +2534,7 @@ function openMap2(){
     el.addEventListener('click',isleClick);el.addEventListener('scroll',()=>{const s=$('isky');if(s)s.style.transform='translateY('+(-el.scrollTop*.06)+'px)'},{passive:true})}
   const vw=Math.min(innerWidth,520),H=vw*ISH2,P=(x,y,w)=>'left:'+(x*vw)+'px;top:'+(y*vw)+'px;width:'+(w*vw)+'px';
   let h='<div id="isky" style="background:radial-gradient(circle at 50% 30%,#5a1a7a,#1a0838 55%,#0a0418)"></div><div class="iworld" style="width:'+vw+'px;height:'+H+'px">'+
+   '<svg class="ipath" width="'+vw+'" height="'+H+'"><path d="'+ISL2.filter(o=>typeof o.id==='number').sort((a,b)=>a.id-b.id).map((o,i)=>(i?'L':'M')+(o.x*vw)+' '+(o.y*vw)).join(' ')+'"/></svg>'+
    '<img class="icl px" src="'+UIJ.cl2+'" style="'+P(-.1,.35,.4)+';animation-duration:70s;filter:hue-rotate(230deg)">'+
    '<img class="icl px" src="'+UIJ.cl3+'" style="'+P(.6,1.75,.42)+';animation-duration:90s;animation-delay:-30s;filter:hue-rotate(230deg)">'+
    '<div class="isoon" style="'+P(.1,.06,.8)+'">MAIS ÁREAS DO MAPA 2 EM BREVE...</div>';
@@ -2551,7 +2557,6 @@ function openMap(){fixDif();if(mapW===2)return openMap2();
    '<img class="icl px" src="'+UIJ.cl3+'" style="'+P(.6,1.5,.42)+';animation-duration:90s;animation-delay:-30s">'+
    '<img class="icl px" src="'+UIJ.cl1+'" style="'+P(.1,2.65,.3)+';animation-duration:60s;animation-delay:-20s">'+
    '<img class="icl px" src="'+UIJ.cl0+'" style="'+P(.5,3.25,.2)+';animation-duration:50s;animation-delay:-10s">'+
-   '<img class="ibr px" src="'+UIJ.cl4+'" style="'+P(.44,4.94,.22)+'">'+
    '<img class="iball px" src="'+UIJ.ic7+'" style="'+P(0,2.1,.13)+'">';
   ISL.forEach((o,i)=>{if(o.id==='inf'&&save.dif===0)return;const s=isleState(o),top=o.y-o.w*.42;
     h+='<div class="isl'+(s.lock?' lock':'')+(isleSel===o.id?' on':'')+'" data-isl="'+o.id+'" style="'+P(o.x-o.w/2,top,o.w)+';animation-delay:-'+(i*.7)+'s">'+
@@ -3744,7 +3749,7 @@ function finishRun(v){
   let gold=Math.round((RUN.gold+RUN.wave*5+(v?(rr?rr.gold:60*(RUN.tier+1)):0))*df.rw),souls=Math.min(ALMA_MAX,RUN.souls+(v?(rr?rr.souls:1):0)),hx=Math.round((RUN.kills+RUN.wave*15+(v?150*(RUN.tier+1):0))*df.rw*(1+RUN.tier*.25));
   if(eqStats().relogio){const eg=Math.round(gold*.15),es=Math.round(souls*.15);gold+=eg;souls+=es}save.gold+=gold;save.souls+=souls;const hs=heroSave(p.id),lv0=hs.lv;hs.xp+=hx;while(hs.lv<30&&hs.xp>=heroNeed(hs.lv)){hs.xp-=heroNeed(hs.lv);hs.lv++}if(hs.lv>=30)hs.xp=0;
   let sold=0;for(const it of RUN.items){if(!bagAdd(it))sold++}
-  const first=v&&!RUN.inf&&!RUN.dch&&RUN.si===curProg();let difx='';if(first){if(save.dif===3)save.progI=(save.progI||0)+1;else{const D=progArr();D[save.dif]++;save.prog=Math.max(save.prog||0,D[save.dif]);if(save.dif<2&&D[save.dif]===W1N)difx='<br><b style="color:'+DIFS[save.dif+1].c+'">★ DIFICULDADE '+DIFS[save.dif+1].n+' LIBERADA! ESCOLHA NO MAPA DO MUNDO</b>'}}
+  const first=v&&!RUN.inf&&!RUN.dch&&RUN.si===curProg();let difx='';if(first){if(save.dif===3)save.progI=(save.progI||0)+1;else{const D=progArr();D[save.dif]++;save.prog=Math.max(save.prog||0,D[save.dif]);}}
   const dcx=RUN.dch?dchReward(v):'';
   const relx=v&&RUN.st.k==='templo'?relicDrop():'';const setx=v&&!RUN.inf&&!RUN.dch&&!RUN.wb&&RUN.rv===undefined&&typeof RUN.si==='number'?(RUN.si<5?setDrop(RUN.si):RUN.si===6?setDrop(5):RUN.si===7?setDrop(6):''):'';   /* só ao VENCER (antes o Neon soltava peça até perdendo) */           // relíquias maias ao vencer o templo
   const recs=recordsAfterRun(),recx=recs.length?'<b style="color:#ffd01a">★ NOVO RECORDE: '+recs.join(' · ')+'!</b><br>':'';
@@ -6286,6 +6291,34 @@ document.head.insertAdjacentHTML('beforeend','<style>#mina{position:fixed;inset:
 window.MINA={estado,abre,fecha,liberada};
 })();
 
+/* ====== NORMAL INTELIGENTE: nas ilhas, o jogo aperta ou alivia conforme o desempenho (no máximo ~15%) ====== */
+(function(){
+const on=()=>!!(RUN&&p&&save.dif===1&&typeof RUN.si==='number'&&!RUN.inf&&!RUN.dch&&!RUN.tut&&!RUN.wb&&!RUN.fren&&RUN.rv===undefined);
+const base=si=>{const v=(save.ia||{})[si];return v===undefined?(save.iaU||0)*.5:v};
+const nivel=()=>on()?clamp(base(RUN.si)+(RUN.iaV||0),-1,1):0;
+function cerco(run){if(RUN!==run||state==='end'||!on()||run.boss&&!run.boss.dead)return;
+  const t=run.st.pool[0][0],n=8;toast('CERCO!','#ff8a5a');
+  for(let i=0;i<n;i++){const a=i/n*TAU;spawnEnemy(t,clamp(p.x+Math.cos(a)*105,16,A-16),clamp(p.y+Math.sin(a)*105,16,A-16),0,1.1)}}
+{const o=startWave;startWave=function(){
+  if(on()&&RUN.wave>0){const hp=p.hp/p.maxhp;RUN.iaV=clamp((RUN.iaV||0)+(!RUN.hitW?.25:hp<.35?-.35:hp>.75?.1:0),-.6,.6)}
+  const r=o.apply(this,arguments);if(!on())return r;
+  const m=nivel(),Q=RUN.queue;
+  if(m<0&&RUN.wave>1)p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.08*-m);
+  if(RUN.boss&&!RUN.boss.dead||!Q.length)return r;
+  let n=Math.round(Q.length*.15*Math.abs(m));
+  if(m<0){for(let i=Q.length-1;i>=0&&n>0;i--)if(!Q[i].el){Q.splice(i,1);n--}}
+  else{while(n-->0)Q.push({t:Q[ri(0,Q.length-1)].t,el:0});for(const q of Q)if(!q.el&&Math.random()<.07*m)q.el=1;
+    if(m>.5&&RUN.wi>=3&&Math.random()<.45){const run=RUN;SCHED.push({t:6,f:()=>cerco(run)})}}
+  return r}}
+{const o=hurtPlayer;hurtPlayer=function(d,...r){if(on())d*=1+.15*nivel();return o.call(this,d,...r)}}
+{const o=finishRun;finishRun=function(v){
+  if(state!=='end'&&on()&&(v||RUN.wave>=2)){const si=RUN.si,m=nivel(),hp=p.hp/p.maxhp;
+    if(v&&m>0)RUN.gold*=1+.1*m;
+    const k=clamp(base(si)+(v?(hp>.6?.35:hp>.25?.1:-.1):-.35),-1,1);(save.ia||(save.ia={}))[si]=k;save.iaU=(save.iaU||0)*.5+k*.5}
+  return o.apply(this,arguments)}}
+window.IAN={nivel,on};
+})();
+
 /* ====== ORGANIZAÇÃO DOS MAPAS: uma fase por andar; ilhas extras ficam no vão ao lado, sem encostar ====== */
 (function(){
 const poe=(L,t)=>L.forEach(o=>{const p=t[o.id];if(p)Object.assign(o,p)});
@@ -6382,7 +6415,7 @@ const TVD={
  ilhas:[
   {t:'MAPA DO MUNDO',tag:'ILHAS',s:'Cada ilha é uma área do jogo. <b>Toque numa ilha</b> para abrir o cartão dela e depois em <b>JOGAR</b>. Arraste a tela para cima e para baixo para ver todas.'},
   {t:'VENCER ABRE A PRÓXIMA',tag:'ILHAS',el:()=>{const a=document.querySelector('#isle .isl .iarr');return a?a.parentElement:null},s:'A <b>seta amarela</b> marca a ilha que você deve jogar agora. Vença o chefe dela para liberar a seguinte. Ilha com <b>cadeado</b> ainda está trancada: o cartão diz o que falta.'},
-  {t:'DIFICULDADE',tag:'ILHAS',el:'#isle .idif',s:'Aqui você troca entre <b>FÁCIL, NORMAL, DIFÍCIL e IMPOSSÍVEL</b>. Quanto mais difícil, melhores os prêmios e mais fortes os inimigos. Cada uma abre ao vencer as 6 primeiras áreas da anterior. O IMPOSSÍVEL abre ao vencer o Colosso.'},
+  {t:'DIFICULDADE',tag:'ILHAS',el:'#isle .idif',s:'Aqui você troca entre <b>NORMAL e IMPOSSÍVEL</b>. O NORMAL se ajusta ao seu jeito de jogar: aperta quando está fácil e alivia quando está pesado. O IMPOSSÍVEL é desafio de verdade, sem ajuda, e abre ao vencer o Colosso.'},
   {t:'ILHAS ESPECIAIS',tag:'ILHAS',s:'<b>COLOSSO DE BLOCOS</b>: chefe semanal, reinicia toda semana e dá equipamento lendário.<br><b>ABISMO</b>: ondas sem fim (2 descidas por dia), só do Normal para cima.<br><b>FRENESI</b>: corrida contra o relógio.<br>Os três abrem ao vencer a área 1.'},
   {t:'MAPA 2 E LISTA',tag:'ILHAS',el:'#isle .iws',s:'Em <b>MAPA 2</b> ficam as áreas novas. Ele abre ao vencer um chefe semanal no Normal ou mais. O botão <b>LISTA</b> (no alto) mostra as mesmas áreas em formato de lista.'}],
  novo_modos:[
