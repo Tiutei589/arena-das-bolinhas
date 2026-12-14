@@ -804,7 +804,7 @@ const HEROES={
  faisca:{n:'FAÍSCA',w:'CHOQUE',cls:'w-mm',kind:'zap',len:95,ww:4,rot:4.6,dmg:11,kb:60,blades:2,hp:95,spd:100,price:3000,col:'#3fc8ff',cdr:.2,tier:3,
    pas:'ENGENHOCA: DÁ CHOQUE EM CADEIA (3 ALVOS, ATORDOA DE LEVE). COMEÇA COM 1 TÉCNICA E -20% DE RECARGA',sk:'BOBINA TESLA',skd:'PLANTA UMA BOBINA QUE DÁ CHOQUE EM CADEIA POR 6 S',cd:7,ult:'TEMPESTADE ELÉTRICA',ultd:'3 S DE RAIOS CAINDO NOS INIMIGOS (ATORDOA)'}
 };
-const DIFS=[{n:'FÁCIL',hp:.6,dmg:.55,sp:.88,rw:.7,luck:0,c:'#8aff6a'},{n:'NORMAL',hp:1,dmg:1,sp:1,rw:1,luck:0,c:'#5fd0ff'},{n:'DIFÍCIL',hp:1.6,dmg:1.5,sp:1.12,rw:1.5,luck:2,c:'#ffb02a'},{n:'IMPOSSÍVEL',hp:6,dmg:4,sp:1.35,rw:4,luck:8,c:'#ff3a3a',imp:1,cnt:1.7,el:.2}];
+const DIFS=[{n:'FÁCIL',hp:.6,dmg:.55,sp:.88,rw:.7,luck:0,c:'#8aff6a'},{n:'NORMAL',hp:1,dmg:1,sp:1,rw:1,luck:0,c:'#5fd0ff'},{n:'DIFÍCIL',hp:1.6,dmg:1.5,sp:1.12,rw:1.5,luck:2,c:'#ffb02a'},{n:'IMPOSSÍVEL',hp:6,dmg:4,sp:1.35,rw:4,luck:8,c:'#ff3a3a',imp:1,cnt:1.7,el:.08}];
 /* IMPOSSÍVEL: libera ao vencer o Colosso semanal; tem progresso próprio no mapa (save.progI) */
 function impOk(){return !!(save.wb&&save.wb.win>=1)}
 /* PROGRESSO SEPARADO POR DIFICULDADE: FÁCIL → (vence as 6 áreas) libera NORMAL → libera DIFÍCIL. IMPOSSÍVEL é um evento à parte.
@@ -959,7 +959,7 @@ function fxTick(dt){const F=p.efx;
   if(F.escudo){if(!p.efS){p.efST-=dt;if(p.efST<=0){p.efS=1;RINGS.push({x:p.x,y:p.y,r0:12,r1:30,t:0,d:.3,col:'#5fd0ff'})}}else if(Math.random()<dt*6)part(p.x+rnd(-13,13),p.y+rnd(-16,6),0,-14,.4,'#9fe8ff',2,{add:1})}
   if(F.folego&&p.hp>0&&p.hp<p.maxhp*.35){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*F.folego/100*dt);if(Math.random()<dt*4)part(p.x+rnd(-8,8),p.y,0,-30,.5,'#6aff9a',2)}}
 /* chance de cada raridade por DIFICULDADE (comum, incomum, raro, épico, lendário), em %. A sorte do herói melhora um pouco do raro para cima */
-const DROPT=[[72,24,4,0,0],[52,31,13,4,0],[36,32,21,9,2],[14,26,30,20,10]];
+const DROPT=[[72,24,4,0,0],[52,31,13,4,0],[36,32,21,9,2],[26,31,27,12,4]];
 function rarCap(d){const t=d===undefined?(RUN&&RUN.inf?ABYT:DROPT[save.dif]||DROPT[1]):DROPT[d]||DROPT[1];let c=0;t.forEach((w,i)=>{if(w)c=i});return c}
 function genItem(tier,minR,free){
   tier=clamp(tier,0,4);const lu=p?p.luck:0,T=free?DROPT[3]:RUN&&RUN.inf?ABYT:DROPT[save.dif]||DROPT[1],cap=free?4:rarCap();minR=Math.min(minR||0,cap-1);
@@ -1170,7 +1170,7 @@ function spawnEnemy(t,x,y,el,warm){
   return e}
 function startBoss(forced){
   const bk=forced||RUN.st.boss,B=BOSS[bk],loop=RUN.inf?1+RUN.tier*.45:1;
-  const hp=B.hp*w2x()*DF().hp*loop*(DF().imp&&!RUN.inf?1+RUN.tier*.25:1);
+  const hp=B.hp*w2x()*DF().hp*(DF().bhp||1)*loop*(DF().imp&&!RUN.inf?1+RUN.tier*.25:1);
   const e={id:uid++,t:bk,d:{fly:B.fly},boss:B,x:A/2,y:70,kx:0,ky:0,vx:0,vy:0,r:B.r,hp,mhp:hp,sp:B.sp,dmg:B.dmg*dmgMul(),m:B.m,armor:B.armor||0,xp:0,gold:0,
     warm:1.8,wmax:1.8,fl:0,ph:0,st:'move',stT:1.2,pi:0,step:0,t2:0,cd:0,hc:{},burn:0,burnD:0,burnT:0,slow:0,slowF:1,stun:0,shield:0,smax:0,shT:0,fade:0,sd:1,sc:1,gh:1,z:0,dead:false,el:null};
   EN.push(e);RUN.boss=e;RUN.bossWave=true;RUN.intro=2.6;
@@ -1273,7 +1273,7 @@ function killEnemy(e){
   if(Math.random()<e.gold*(1+p.luck*.06))for(let i=0;i<(e.el?6:1);i++)dropCoin(e.x,e.y);
   if(!dchNoHeal()&&!RUN.inf&&Math.random()<.016+p.luck*.002)PICKS.push({k:'heart',x:e.x,y:e.y,t:0});
   if(Math.random()<.004)PICKS.push({k:'mag',x:e.x,y:e.y,t:0});
-  if(e.el){RUN.elites++;spawnChest(e.x,e.y,1);if(Math.random()<.12&&ganhaAlma(1))floatTxt(e.x,e.y-20,'+1 ALMA','#b36cff',7);if(e.el==='EXPLOSIVO')radial(e,10,90,'#ff8a1f')}
+  if(e.el){RUN.elites++;if(!DF().imp||(Math.random()<.4&&(RUN.elCh=(RUN.elCh||0)+1)<=6))spawnChest(e.x,e.y,1);if(Math.random()<.12&&ganhaAlma(1))floatTxt(e.x,e.y-20,'+1 ALMA','#b36cff',7);if(e.el==='EXPLOSIVO')radial(e,10,90,'#ff8a1f')}
   if(e.d.split)for(let k=0;k<(e.t==='uva'?3:2);k++){const m=spawnEnemy(e.d.split,e.x+(k?6:-6)*(k===2?-.2:1),e.y+(k===2?7:0),0,0);if(m.t==='uvinha')m.sc=.55;m.kx=(k?1:-1)*140;m.ky=rnd(-60,60)}
   if((e.t==='bomb'||e.t==='bbomb'||e.t==='morango')&&e.st!=='boom')bombBoom(e,false);
 }
@@ -1622,7 +1622,7 @@ function updateEnemies(dt){
     if(e.d.regen&&e.hp<e.mhp){e.rgT=(e.rgT||0)+dt;if(e.rgT>1){e.hp=Math.min(e.mhp,e.hp+e.mhp*e.d.regen*dt);if(Math.random()<.25)part(e.x+rnd(-e.r,e.r)*.6,e.y-rnd(e.r),0,-24,.5,'#6be36b',2,{add:1})}}   // guardião de jade se regenera
     if(e.smax>0&&!e.nore){e.shT+=dt;if(e.shT>4&&e.shield<e.smax)e.shield=Math.min(e.smax,e.shield+e.smax*.25*dt)}
     const m=(e.stun>0?0:1)*(e.slow>0?e.slowF:1);
-    if(e.boss)bossAI(e,dt,m);else AI[e.d.ai](e,dt,m);
+    if(e.boss)bossAI(e,dt,m);else if(e.gd)guardAI(e,dt,m);else AI[e.d.ai](e,dt,m);
     if(e.conf>time&&!e.boss)ddConf(e,dt,m);   // torta na cara: bate nos outros
     if(e.dead)continue;
     /* arremessado: rola girando e não anda sozinho até perder a força */
@@ -2397,7 +2397,7 @@ function mkHammer(){return {id:save.nid++,slot:'arma',rar:4,tier:4,name:'MARTELO
 function wbIc(i,s){const k=WBI.indexOf(i);return '<span class="wbi" style="width:'+s+'px;height:'+s+'px;background:url('+UIJ.wb_items+') '+(-(k%3)*s)+'px '+(-Math.floor(k/3)*s)+'px/'+(s*3)+'px '+(s*2)+'px"></span>'}
 function wbSaveProg(){if(!RUN||!RUN.wb||RUN.wbHp===undefined)return;const W=wbRoll();if(RUN.wbHp<W.hp){W.hp=RUN.wbHp;persist()}}
 function startWorldBoss(){
-  const W=wbRoll(),B=BOSS.colossus,mhp=WB_HP*DIFS[save.dif].hp,hp=Math.max(mhp*.003,mhp*W.hp);
+  const W=wbRoll(),B=BOSS.colossus,mhp=WB_HP*(DIFS[save.dif].whp||DIFS[save.dif].hp),hp=Math.max(mhp*.003,mhp*W.hp);
   const e={id:uid++,t:'colossus',d:{fly:0},boss:B,x:A/2,y:70,kx:0,ky:0,vx:0,vy:0,r:B.r,hp,mhp,sp:B.sp,dmg:B.dmg*dmgMul(),m:B.m,armor:B.armor,xp:0,gold:0,
     warm:2,wmax:2,fl:0,ph:0,st:'move',stT:1.6,pi:0,step:0,t2:0,cd:0,hc:{},burn:0,burnD:0,burnT:0,slow:0,slowF:1,stun:0,shield:0,smax:0,shT:0,fade:0,sd:1,sc:1,gh:W.hp,z:0,dead:false,el:null,wph:W.hp<.33?2:W.hp<.66?1:0};
   if(e.wph)e.enr=1;
@@ -3408,7 +3408,7 @@ function rivalStage(L){const b=STAGES[L%5];return Object.assign({},b,{n:'ARENA D
 function startRival(){
   const L=RUN.rv,k=RIV[L%RIV.length],hid=rivHero(L),h=HEROES[hid],lap=Math.floor(L/RIV.length);
   const B={n:'RIVAL '+(L%10+1)+'/10 · '+rivName(L)+(lap?' +'+lap:''),r:11,hp:(950+L*420)*(1+lap*.6),sp:70+Math.min(30,L*3),dmg:11+L*2.2,m:7,pats:RPATS[k],min:'slime',col:h.col,rival:k};
-  const hp=B.hp*DIFS[save.dif].hp;
+  const hp=B.hp*(DIFS[save.dif].whp||DIFS[save.dif].hp);
   const e={id:uid++,t:'rival',d:{fly:0,col:h.col},boss:B,x:A/2,y:70,kx:0,ky:0,vx:0,vy:0,r:B.r,hp,mhp:hp,sp:B.sp,dmg:B.dmg*DIFS[save.dif].dmg,m:B.m,armor:Math.floor(L/3),xp:0,gold:0,
     warm:1.4,wmax:1.4,fl:0,ph:0,st:'move',stT:1.4,pi:0,step:0,t2:0,cd:0,hc:{},burn:0,burnD:0,burnT:0,slow:0,slowF:1,stun:0,shield:0,smax:0,shT:0,fade:0,sd:1,sc:1,gh:1,z:0,dead:false,el:null,
     rw:{kind:h.kind==='fist'?'staff':h.kind==='zap'?'orb':h.kind,blades:Math.min(4,h.blades+(L>=6?1:0)),len:h.kind==='zap'?30:h.kind==='fist'?30:h.len,ww:h.ww,rot:h.rot*.85,ang:0,hit:0},face:1,at:0,dashT:0,dashCd:2};
@@ -4418,7 +4418,7 @@ function gnStage(){return Object.assign({},STAGES[0],{n:'JARDIM DO GNOMO',k:'gnf
 {const o=wbStage;wbStage=function(){return wbIsGn()?gnStage():o()}}
 {const o=startWorldBoss;startWorldBoss=function(){if(!wbIsGn())return o();
   Object.keys(UIJ).forEach(k=>{if(k.slice(0,3)==='gn_')uimg(k)});
-  const W=wbRoll(),B=BOSS.gnomo,mhp=GN_HP*DIFS[save.dif].hp,hp=Math.max(mhp*.003,mhp*W.hp),two=W.hp<=.5;
+  const W=wbRoll(),B=BOSS.gnomo,mhp=GN_HP*(DIFS[save.dif].whp||DIFS[save.dif].hp),hp=Math.max(mhp*.003,mhp*W.hp),two=W.hp<=.5;
   const e={id:uid++,t:'gnomo',d:{fly:0,col:B.col},boss:B,x:A/2,y:64,kx:0,ky:0,vx:0,vy:0,r:B.r,hp,mhp,sp:B.sp,dmg:B.dmg*dmgMul(),m:B.m,armor:B.armor,xp:0,gold:0,
     warm:2,wmax:2,fl:0,ph:0,st:'move',stT:1.8,pi:0,step:0,t2:0,cd:0,hc:{},burn:0,burnD:0,burnT:0,slow:0,slowF:1,stun:0,shield:0,smax:0,shT:0,fade:0,sd:1,sc:1,gh:W.hp,z:0,dead:false,el:null,
     form:two?2:1,wph:two?1:0,enr:two?1:0,trT:0,dz:0};
@@ -5886,7 +5886,7 @@ window.FZTEST={usa:k=>usa(k),solta:soltaCarta};
 (function(){
 const VMUL=[.5,1,2.2,4.5];                                   // vida dos chefes por dificuldade
 const ANELF={rei:{'':.25,gelo:.55,osso:.65,vazio:.85,trovao:.75,dragao:1.15},semi:{'':.6,gelo:.85,osso:.9,vazio:1,trovao:.95,dragao:1.2}};
-Object.assign(DIFS[2],{hp:2.2,dmg:1.9,def:.15});Object.assign(DIFS[3],{hp:8,dmg:5,def:.3});   // DIFÍCIL e IMPOSSÍVEL mais brutos
+Object.assign(DIFS[2],{hp:2.2,dmg:1.9,def:.15});Object.assign(DIFS[3],{hp:10,whp:8,bhp:1.7,dmg:5,def:.3});   // DIFÍCIL e IMPOSSÍVEL mais brutos
 RINGS_A.vazio.c.g=300000;RINGS_A.dragao.c.g=500000;
 Object.assign(BOSS,{
  retalhao:{n:'RETALHÃO',r:24,hp:18000,sp:42,dmg:65,m:40,armor:4,pats:['slam','jump','vagulha','summon','slam'],min:'golem',col:'#b05ae0',mini:1,vd:'semi',base:'golem'},
@@ -6424,6 +6424,40 @@ function openHelp(){
 function helpGo(k){closePanel();const st=k.indexOf('heroi_')===0?tvHeroSteps(k.slice(6)):TVD[k];if(!st||!st.length)return;
   if(k==='ilhas'){mapW=1;openMap();setTimeout(()=>tvShow(k,st,{force:1}),700);return}
   tvShow(k,st,{force:1})}
+
+/* ============ MURALHA (Mapa 2): em algumas lutas de chefe, o chefe fica no meio e um anel de inimigos fecha a arena ============
+   Ideia do Marcelo: impede de ficar fugindo em volta do mapa. Os guardas ficam parados no anel (e giram devagar), são sólidos para o herói,
+   e quando um morre o buraco se fecha de novo depois de alguns segundos (o novo não dá ouro nem XP, para não virar farm).
+   Quando o chefe morre, a limpeza normal da luta já tira todos. Para mudar onde acontece: RING_W (fase -> números das ondas de chefe). */
+const RING_W={neon:[3],maca:[3,6],cemiterio:[3]};
+function ringGuard(e,sl,first){e.gd=sl;sl.e=e;e.dmg*=.6;e.mhp*=.85;e.hp=e.mhp;if(!first){e.xp=0;e.gold=0}}
+function guardAI(e,dt,m){const S=RUN.ring;if(!S){e.gd=null;return}
+  const a=e.gd.a+S.rot,dx=S.cx+Math.cos(a)*S.R-e.x,dy=S.cy+Math.sin(a)*S.R-e.y,d=Math.hypot(dx,dy),sp=Math.min(e.sp*1.8*m,d*6);
+  if(d>1){e.vx=dx/d*sp;e.vy=dy/d*sp}else{e.vx=e.vy=0}}
+function ringBoot(){
+  const W=RUN&&RUN.st&&RING_W[RUN.st.k];
+  if(!W||RUN.inf||RUN.dch||RUN.wb||RUN.fren||RUN.rv!==undefined||RUN.tut||RUN.ring||!RUN.boss||RUN.boss.dead||W.indexOf(RUN.wi)<0)return;
+  const pool=RUN.st.pool.filter(q=>q[2]<=1&&ET[q[0]]&&!ET[q[0]].fly&&(ET[q[0]].ai==='chase'||ET[q[0]].ai==='weave')),t=(pool[0]||RUN.st.pool[0])[0],r=ET[t].r;
+  const cx=A/2,cy=A/2,R=120,N=Math.max(24,Math.min(44,Math.ceil(TAU*R/(r*1.8)))),S={cx,cy,R,t,rot:0,w:(Math.random()<.5?1:-1)*.14,rs:12,slots:[]};
+  RUN.ring=S;const b=RUN.boss;b.x=cx;b.y=cy-18;b.kx=b.ky=0;
+  p.x=cx;p.y=cy+R*.55;p.kx=p.ky=0;RINGS.push({x:p.x,y:p.y,r0:4,r1:40,t:0,d:.5,col:'#ffffff'});
+  for(let i=0;i<N;i++){const sl={a:i/N*TAU,e:null,rt:0},a=sl.a,e=spawnEnemy(t,cx+Math.cos(a)*R,cy+Math.sin(a)*R,0,1.8);ringGuard(e,sl,1);S.slots.push(sl)}
+  toast('A MURALHA FECHOU A ARENA!','#ffd24a')}
+function ringTick(dt){const S=RUN.ring;if(!S)return;const b=RUN.boss;
+  if(!b||b.dead){RUN.ring=null;return}
+  if(state!=='play')return;
+  S.rot+=S.w*dt;
+  for(const sl of S.slots){
+    if(sl.e&&!sl.e.dead)continue;
+    if(sl.e){sl.e=null;sl.rt=time+S.rs}
+    if(sl.rt&&time>=sl.rt&&RUN.intro<=0){sl.rt=0;const a=sl.a+S.rot,e=spawnEnemy(S.t,S.cx+Math.cos(a)*S.R,S.cy+Math.sin(a)*S.R,0,.8);ringGuard(e,sl,0)}}
+  /* o chefe fica dentro do anel */
+  {const dx=b.x-S.cx,dy=b.y-S.cy,d=Math.hypot(dx,dy),lim=S.R-b.r-10;if(d>lim&&d>.01){b.x=S.cx+dx/d*lim;b.y=S.cy+dy/d*lim}}
+  /* o herói não atravessa um guarda vivo (o dash passa, empurrando) */
+  if(p.dashT<=0)for(const e of EN){if(e.dead||!e.gd||e.warm>0)continue;if(e.kx*e.kx+e.ky*e.ky>LAUNCH*LAUNCH)continue;
+    const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy),rr=p.r+e.r*.9;if(d<rr&&d>.01){p.x+=dx/d*(rr-d);p.y+=dy/d*(rr-d)}}}
+{const o=startBoss;startBoss=function(){const r=o.apply(this,arguments);try{ringBoot()}catch(e){console.warn(e)}return r}}
+{const o=updateWaves;updateWaves=function(dt){o.apply(this,arguments);if(RUN&&RUN.ring)ringTick(dt)}}
 
 </script>
 </body></html>
