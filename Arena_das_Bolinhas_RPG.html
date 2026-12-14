@@ -6604,5 +6604,156 @@ cicTick=comFonte(cicTick,'ciclone');tesTick=comFonte(tesTick,'tesoura');carTick=
 /* os ícones são quadradinhos coloridos: nada de serrilhado nas cartas */
 document.head.insertAdjacentHTML('beforeend','<style>'+['ic_ciclone','ic_agua','ic_vento','ic_raio','ic_fogo','ic_tesoura','ic_carrinho','ic_despertador','ic_pirulito','ic_abelha','ic_lupa'].map(n=>'.upc img[src="'+UIJ[n]+'"]').join(',')+'{image-rendering:auto;background:none;padding:0}</style>');
 
+/* ============ 14/12 · CICLONE QUE PRENDE E CARREGA + SISTEMA ELEMENTAL (FOGO, ÁGUA, VENTO, RAIO, GELO) COM REAÇÕES ============ */
+/* ---- elementos do jogo ---- */
+const ELM={fogo:{n:'FOGO',c:'#ff7a2a',dur:3.2},agua:{n:'ÁGUA',c:'#3a9bff',dur:4.5},raio:{n:'RAIO',c:'#ffe34a',dur:3.2},vento:{n:'VENTO',c:'#7dffc0',dur:0},gelo:{n:'GELO',c:'#bff0ff',dur:4}};
+/* de onde vem cada elemento (a fonte do dano já é rastreada em DSRC) */
+const ELSRC={raio:'raio',fogo:'fogo',meteoro:'fogo',lupa:'fogo',gelo:'gelo',rang:'vento'};
+/* reações: chave = os dois elementos em ordem alfabética */
+const RXN={
+ 'agua+fogo':{n:'VAPOR!',c:'#eaf6ff',t:'ÁGUA + FOGO: DANO FORTE, APAGA A QUEIMA E ATRASA QUEM ESTÁ PERTO'},
+ 'fogo+raio':{n:'SOBRECARGA!',c:'#ff9a3a',t:'FOGO + RAIO: EXPLOSÃO QUE EMPURRA E ATORDOA'},
+ 'agua+raio':{n:'ELETROCUTAR!',c:'#9fe8ff',t:'ÁGUA + RAIO: CHOQUE QUE PULA ENTRE OS INIMIGOS'},
+ 'fogo+vento':{n:'CHAMAS AO VENTO!',c:'#ff7a2a',t:'FOGO + VENTO: ESPALHA A QUEIMA PARA TODO MUNDO PERTO'},
+ 'agua+vento':{n:'REDEMOINHO!',c:'#5fb8ff',t:'ÁGUA + VENTO: PUXA E MOLHA OS INIMIGOS PERTO'},
+ 'raio+vento':{n:'TEMPESTADE!',c:'#ffe34a',t:'RAIO + VENTO: ESPALHA O CHOQUE E ATORDOA'},
+ 'agua+gelo':{n:'CONGELOU!',c:'#bff0ff',t:'ÁGUA + GELO: CONGELA O INIMIGO'},
+ 'fogo+gelo':{n:'DERRETEU!',c:'#ffb27a',t:'FOGO + GELO: DANO ENORME NO GELO DERRETIDO'},
+ 'gelo+raio':{n:'ESTILHAÇOU!',c:'#cfe8ff',t:'GELO + RAIO: O GELO ESTOURA EM ESTILHAÇOS'},
+ 'gelo+vento':{n:'GELO AO VENTO!',c:'#bff0ff',t:'GELO + VENTO: ESPALHA O FRIO E DESACELERA'}};
+let RXLK=false;   /* trava: o dano das reações não dispara outras reações */
+function elS(){return RUN.elx||(RUN.elx={n:{},rx:0})}
+/* ESCALONAMENTO: cada elemento sobe de nível na partida conforme é usado (NV 1 a 5) */
+const EL_NV=[40,140,360,800];
+function elLv(el){const R=RUN&&RUN.elx;if(!R)return 1;const n=R.n[el]||0;let l=1;for(const t of EL_NV)if(n>=t)l++;return l}
+function curAura(e){if(e.au&&e.au.until>time)return e.au.el;if(e.burn>0)return 'fogo';return null}
+function setAura(e,el){if(el==='vento')return;e.au={el,until:time+ELM[el].dur}}
+function elOf(op){
+  if(op){if(op.rx||op.src==='queima')return null;if(op.el)return op.el}
+  const s=(op&&op.src)||DSRC;
+  if(s&&ELSRC[s])return ELSRC[s];
+  if(op&&op.burn)return 'fogo';
+  if(s==='skill'||s==='ult')return (p.id==='kaze'||p.id==='piao')?'vento':null;
+  if(!s||s==='arma'){if(p.id==='faisca')return 'raio';if(p.id==='quac')return 'agua'}
+  return null}
+/* ---- ferramentas das reações ---- */
+function rxNear(e,R){const L=[];for(const o of EN){if(o===e||!targetable(o))continue;if(Math.hypot(o.x-e.x,o.y-e.y)<R+o.r)L.push(o)}return L}
+function rxHit(t,k,P,op){return dmgEnemy(t,P.rp*k,Object.assign({rx:1,src:'reacao',noCrit:1,quiet:1},op||{}))}
+function rxBolt(a,b,col){const pts=[[a.x,a.y]];for(let i=1;i<5;i++)pts.push([lerp(a.x,b.x,i/5)+rnd(-6,6),lerp(a.y,b.y,i/5)+rnd(-6,6)]);pts.push([b.x,b.y]);BOLTS.push({pts,t:.2,col})}
+function rxSlow(o,t,f){o.slow=Math.max(o.slow||0,t);o.slowF=Math.min(o.slowF||1,o.boss?Math.max(f,.75):f)}
+const RXF={
+ 'agua+fogo':(e,P)=>{rxHit(e,2.3,P,{col:'#eaf6ff'});e.burn=0;const R=50+5*P.lv;
+   for(const o of rxNear(e,R)){rxHit(o,.55,P,{col:'#eaf6ff'});rxSlow(o,1.6,.55)}
+   puff(e.x,e.y-4,'#eef8ff',14);RINGS.push({x:e.x,y:e.y,r0:6,r1:R,t:0,d:.4,col:'#eaf6ff'});sfx(520,.2,'triangle',.04,1100)},
+ 'fogo+raio':(e,P)=>{const R=56+5*P.lv;
+   for(const o of rxNear(e,R).concat([e])){rxHit(o,o===e?1.8:1.3,P,{col:'#ff9a3a',kb:240,kx:(o.x-e.x)||rnd(-1,1),ky:(o.y-e.y)||rnd(-1,1),stun:.5})}
+   boomFX(e.x,e.y,R,'#ff9a3a');LIGHTS.push({x:e.x,y:e.y,r:R*1.5,t:.3,d:.3,col:'#ffb03a'});shake=Math.max(shake,5);sfx(110,.3,'sawtooth',.05,40)},
+ 'agua+raio':(e,P)=>{const n=2+Math.ceil(P.lv/2),T=rxNear(e,100).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,n);
+   rxHit(e,1.5,P,{col:'#9fe8ff',stun:.5});let prev=e;
+   for(const o of T){rxHit(o,curAura(o)==='agua'?1.6:1.1,P,{col:'#9fe8ff',stun:.5});rxBolt(prev,o,'#9fe8ff');prev=o}
+   LIGHTS.push({x:e.x,y:e.y,r:60,t:.25,d:.25,col:'#9fe8ff'});sfx(1500,.15,'sawtooth',.04,400)},
+ 'fogo+vento':(e,P)=>{const R=80+5*P.lv,bd=P.rp*.22;rxHit(e,1.2,P,{col:'#ff7a2a'});e.burn=2.6;e.burnD=Math.max(e.burnD||0,bd);setAura(e,'fogo');
+   for(const o of rxNear(e,R)){rxHit(o,.8,P,{col:'#ff7a2a'});o.burn=2.6;o.burnD=Math.max(o.burnD||0,bd);setAura(o,'fogo')}
+   RINGS.push({x:e.x,y:e.y,r0:8,r1:R,t:0,d:.45,col:'#ff7a2a'});sparks(e.x,e.y,18,'#ff7a2a',150,1);sfx(300,.25,'sawtooth',.04,700)},
+ 'agua+vento':(e,P)=>{const R=84+5*P.lv;rxHit(e,.9,P,{col:'#5fb8ff'});
+   for(const o of rxNear(e,R)){rxHit(o,.5,P,{col:'#5fb8ff'});setAura(o,'agua');rxSlow(o,1.2,.7);
+     if(!o.boss){const dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy)||1;o.kx+=dx/d*320/(o.m||1);o.ky+=dy/d*320/(o.m||1)}}
+   for(let i=0;i<14;i++){const a=rnd(TAU);part(e.x+Math.cos(a)*R*.8,e.y+Math.sin(a)*R*.8,-Math.cos(a)*90-Math.sin(a)*70,-Math.sin(a)*90+Math.cos(a)*70,.5,'#5fb8ff',2,{add:1})}
+   RINGS.push({x:e.x,y:e.y,r0:R,r1:10,t:0,d:.4,col:'#5fb8ff'});sfx(400,.25,'sine',.04,900)},
+ 'raio+vento':(e,P)=>{const R=88+5*P.lv;rxHit(e,.9,P,{col:'#ffe34a',stun:.3});
+   for(const o of rxNear(e,R).slice(0,4+P.lv)){rxHit(o,.9,P,{col:'#ffe34a',stun:.3});setAura(o,'raio');rxBolt(e,o,'#ffe66a')}
+   RINGS.push({x:e.x,y:e.y,r0:8,r1:R,t:0,d:.4,col:'#ffe34a'});LIGHTS.push({x:e.x,y:e.y,r:70,t:.25,d:.25,col:'#ffe34a'});sfx(1300,.2,'sawtooth',.04,300)},
+ 'agua+gelo':(e,P)=>{rxHit(e,.9,P,{col:'#bff0ff',stun:1.8});e.frz=1;if(e.boss)rxSlow(e,1.6,.6);
+   sparks(e.x,e.y,14,'#bff0ff',110,1);RINGS.push({x:e.x,y:e.y,r0:6,r1:e.r+24,t:0,d:.35,col:'#bff0ff'});sfx(1800,.2,'triangle',.04,900)},
+ 'fogo+gelo':(e,P)=>{rxHit(e,2.5,P,{col:'#ffb27a'});e.frz=0;
+   for(const o of rxNear(e,46+4*P.lv))rxHit(o,.6,P,{col:'#ffb27a'});
+   puff(e.x,e.y-4,'#ffd2a0',10);sparks(e.x,e.y,10,'#7fe8ff',120,1);boomFX(e.x,e.y,46+4*P.lv,'#ffb27a');sfx(260,.25,'triangle',.04,120)},
+ 'gelo+raio':(e,P)=>{const R=50+4*P.lv;rxHit(e,(e.frz||e.stun>0)?1.9:1.4,P,{col:'#cfe8ff'});
+   for(const o of rxNear(e,R))rxHit(o,.9,P,{col:'#cfe8ff'});
+   sparks(e.x,e.y,20,'#cfe8ff',170,1);boomFX(e.x,e.y,R,'#cfe8ff');sfx(2100,.15,'square',.035,600)},
+ 'gelo+vento':(e,P)=>{const R=84+5*P.lv;rxHit(e,.8,P,{col:'#bff0ff'});
+   for(const o of rxNear(e,R)){rxHit(o,.5,P,{col:'#bff0ff'});setAura(o,'gelo');rxSlow(o,1.8,.5)}
+   RINGS.push({x:e.x,y:e.y,r0:8,r1:R,t:0,d:.45,col:'#bff0ff'});sparks(e.x,e.y,14,'#ffffff',140,1);sfx(900,.25,'sine',.03,500)}};
+function elReact(e,a,b){
+  const key=[a,b].sort().join('+'),f=RXF[key];if(!f)return false;
+  const lv=Math.round((elLv(a)+elLv(b))/2),P={lv,rp:12+7*lv+(RUN.tier||0)*8,key};
+  e.au=null;e.rxT=time+.7;
+  RXLK=true;try{f(e,P)}finally{RXLK=false}
+  const D=RXN[key];floatTxt(e.x,e.y-e.r-18,D.n,D.c,9);elS().rx++;
+  save.rxSeen=save.rxSeen||{};if(!save.rxSeen[key]){save.rxSeen[key]=1;try{persist()}catch(_){}toast('NOVA REAÇÃO! '+D.n.replace('!',''),D.c)}
+  return true}
+/* acerto elemental: sobe o nível do elemento, aplica o efeito dele e reage se já houver outro elemento no inimigo */
+function elHit(e,el){
+  const R=elS(),ICD=.42;
+  if(e.elT===undefined)e.elT={};
+  if(e.elT[el]>time)return;e.elT[el]=time+ICD;
+  const n0=elLv(el);R.n[el]=(R.n[el]||0)+1;const lv=elLv(el);
+  if(lv>n0)toast(ELM[el].n+' NV '+lv+'!',ELM[el].c);
+  const a=curAura(e);
+  if(a&&a!==el){if(!(e.rxT>time))elReact(e,a,el);return}
+  if(el==='vento')return;
+  if(el==='fogo'&&lv>=2&&!(e.burn>.8)){e.burn=2.2;e.burnD=Math.max(e.burnD||0,.8+1.1*lv)}
+  else if(el==='agua'&&!e.boss){rxSlow(e,.9,Math.max(.6,.88-.04*lv))}
+  setAura(e,el)}
+{const o=dmgEnemy;dmgEnemy=function(e,b,op){const r=o.apply(this,arguments);
+  if(r>0&&!RXLK&&RUN&&e&&!e.dead){const el=elOf(op);if(el)elHit(e,el)}
+  return r}}
+/* marquinha colorida em cima de quem está com elemento */
+function auraDraw(){let n=0;
+  for(const e of EN){if(e.dead||e.warm>0)continue;const a=curAura(e);if(!a)continue;if(++n>45)break;
+    const x=Math.round(e.x),y=Math.round(e.y-e.r-12+Math.sin(time*5+e.x)*1.2);
+    ctx.fillStyle='#1a0a06';ctx.fillRect(x-3,y-3,6,6);ctx.fillStyle=ELM[a].c;ctx.fillRect(x-2,y-2,4,4);ctx.fillStyle='#ffffff';ctx.fillRect(x-2,y-2,1,1)}}
+{const o=drawShots;drawShots=function(){o.apply(this,arguments);if(RUN)auraDraw()}}
+/* dano das reações na tabela do fim da partida e níveis na pausa */
+NV_CORES.reacao='#ff9ad0';
+{const o=dsNome;dsNome=function(k){return k==='reacao'?'REAÇÕES ELEMENTAIS':o(k)}}
+{const o=buildInfo;buildInfo=function(){const h=o.apply(this,arguments),R=RUN&&RUN.elx;if(!R)return h;
+  const L=Object.keys(ELM).filter(k=>R.n[k]).map(k=>'<span style="color:'+ELM[k].c+'">'+ELM[k].n+' NV'+elLv(k)+'</span>');if(!L.length)return h;
+  return h.replace(/<\/div>$/,'<br>ELEMENTOS: '+L.join(' · ')+(R.rx?' · REAÇÕES '+R.rx:'')+'</div>')}}
+
+/* ============ CICLONE v2: PRENDE OS INIMIGOS, GIRA COM ELES E ARREMESSA ============ */
+CIC_EL.agua.t='MOLHA E DESACELERA (REAGE COM FOGO, RAIO E GELO)';
+CIC_EL.vento.t='PUXA DE MUITO LONGE E ESPALHA OS OUTROS ELEMENTOS';
+CIC_EL.raio.t='ATORDOA E PULA ENTRE OS PRESOS';
+CIC_EL.fogo.t='QUEIMA DE VERDADE: DANO DE FOGO DESDE O NV 1';
+TECH.ciclone.d=l=>{const e=RUN&&RUN.cicEl;return `${l>=5?2:1} CICLONE(S) QUE PRENDEM ATÉ ${4+2*l} INIMIGOS, GIRAM COM ELES E OS ARREMESSAM`+(e?' · '+CIC_EL[e].n+': '+CIC_EL[e].t:' · ELEMENTO À SUA ESCOLHA (ÁGUA, VENTO, RAIO OU FOGO)')};
+function cicOk(e){return !(e.bf>0)&&!e.fus&&!e.inB&&!(e.thr>0)&&!(e.bub>0)&&!(e.fall>0)}
+function cicRel(e,c){e.cic=null;e.cicImm=time+1.1;
+  const a=Math.atan2(e.y-c.y,e.x-c.x),f=(c.el==='vento'?520:380)/(e.m||1);e.kx+=Math.cos(a)*f;e.ky+=Math.sin(a)*f;
+  if(!e.dead)dmgEnemy(e,(6+3*c.l)*2.4,{key:'cf'+c.id,cd:.1,col:CIC_EL[c.el].c,el:c.el,quiet:1,noCrit:1,burn:c.el==='fogo'?4+2.5*c.l:0})}
+TECHF.ciclone=comFonte(function(l){const S=nvS(),n=l>=5?2:1,e=cicEl(),f=nearest(p.x,p.y,260);
+  for(let i=0;i<n;i++){let a=f?Math.atan2(f.y-p.y,f.x-p.x):rnd(TAU);if(n>1)a+=(i?1:-1)*.8;else a+=rnd(-.3,.3);
+    S.cic.push({x:p.x,y:p.y,a,t:0,life:4.2+.4*l,r:24+3*l,el:e,sp:96,tk:0,bt:0,id:Math.random(),l})}
+  cicIcone();sfx(220,.25,'triangle',.04,520)},'ciclone');
+cicTick=comFonte(function(dt){const S=RUN.nv;if(!S||!S.cic.length)return;const l=RUN.techs.ciclone||1;
+  for(const c of S.cic){c.t+=dt;c.l=l;
+    const f=nearest(c.x,c.y,230);
+    if(f){const ta=Math.atan2(f.y-c.y,f.x-c.x),da=Math.atan2(Math.sin(ta-c.a),Math.cos(ta-c.a));c.a+=clamp(da,-1.9*dt,1.9*dt)}
+    else c.a+=Math.sin(c.t*1.7)*dt*1.2;
+    c.x=clamp(c.x+Math.cos(c.a)*c.sp*dt,14,A-14);c.y=clamp(c.y+Math.sin(c.a)*c.sp*dt,14,A-14);
+    c.tk-=dt;const tick=c.tk<=0;if(tick)c.tk=.3;c.bt-=dt;const bolt=c.el==='raio'&&c.bt<=0;if(bolt)c.bt=.55;
+    const col=CIC_EL[c.el].c,dm=6+3*l,R=c.r*(c.el==='vento'?2.1:1.6),cap=4+2*l,hold=2.1+.15*l;
+    let cnt=0,zapped=0;for(const e of EN)if(e.cic===c&&!e.dead)cnt++;
+    for(const e of EN){if(!targetable(e))continue;
+      const dx=c.x-e.x,dy=c.y-e.y,d=Math.hypot(dx,dy);
+      if(e.cic===c){   /* preso: gira dentro do ciclone até ser arremessado */
+        e.cicT+=dt;e.cicA+=dt*(7+e.cicK*3);
+        const rr=c.r*(.3+.45*e.cicK),tx=c.x+Math.cos(e.cicA)*rr,ty=c.y+Math.sin(e.cicA)*rr*.8,k=Math.min(1,dt*12);
+        e.x=clamp(e.x+(tx-e.x)*k,e.r,A-e.r);e.y=clamp(e.y+(ty-e.y)*k,e.r,A-e.r);
+        e.kx=e.ky=0;e.stun=Math.max(e.stun,.15);e.rot=e.cicA*1.3;
+        if(e.cicT>hold){cicRel(e,c);continue}}
+      else if(d<R+e.r){
+        if(!e.boss&&cnt<cap&&!(e.cicImm>time)&&cicOk(e)){e.cic=c;e.cicT=0;e.cicA=Math.atan2(e.y-c.y,e.x-c.x);e.cicK=Math.random();cnt++;sparks(e.x,e.y,4,col,70,1)}
+        else if(c.el==='vento'){const k=e.boss?.2:1;e.kx+=dx/(d||1)*420*k*dt;e.ky+=dy/(d||1)*420*k*dt}}
+      else continue;
+      if(c.el==='agua'){e.slow=Math.max(e.slow||0,.5);e.slowF=Math.min(e.slowF||1,e.boss?.7:.5)}
+      if(tick){const o={key:'c'+c.id,cd:.25,quiet:1,col,el:c.el};if(c.el==='fogo')o.burn=4+2.5*l;if(c.el==='raio'&&Math.random()<.35)o.stun=.3;dmgEnemy(e,dm*(c.el==='fogo'?1.15:1),o)}
+      if(bolt&&zapped<1+(l>=3?1:0)){zapped++;const n2=nearest(e.x,e.y,90,new Set([e])),pts=[[c.x,c.y-8],[e.x,e.y]];
+        if(n2){pts.push([n2.x,n2.y]);dmgEnemy(n2,10+4*l,{stun:.3,quiet:1,col,el:'raio'})}
+        dmgEnemy(e,10+4*l,{stun:.3,quiet:1,col,el:'raio'});BOLTS.push({pts,t:.18,col:'#ffe66a'})}}
+    if(Math.random()<.5)part(c.x+rnd(-c.r,c.r),c.y+rnd(-4,c.r*.6),rnd(-14,14),rnd(-30,-10),.4,col,2,{add:1})}
+  for(const c of S.cic)if(c.t>=c.life)for(const e of EN)if(e.cic===c)cicRel(e,c);
+  S.cic=S.cic.filter(c=>c.t<c.life)},'ciclone');
+
 </script>
 </body></html>
