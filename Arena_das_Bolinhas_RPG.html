@@ -3551,15 +3551,18 @@ function showMenu(){state='menu';p=null;RUN=null;resetJoy();$('game').style.disp
 /* tamanho do herói no cartão: o maior quadro da animação tem que caber inteiro (antes o quadro de andar, mais largo, cortava) */
 const CARDVH={};function cardVh(id,an){const sid=sprId(id),k=sid+':'+an;if(CARDVH[k])return CARDVH[k];const d=SPR[sid];if(!d||!IM[sid])return 80;const s=80/refH(sid);let m=1;
   for(const i of(d.an[an]||d.an.idle)){const f=d.fr[i];m=Math.min(m,46/Math.max(1,f[4]*s),46/Math.max(1,(f[2]-f[4])*s),86/Math.max(1,f[3]*s))}return CARDVH[k]=80*m}
-function drawMenuCards(){if(state!=='menu')return;
-  [].forEach.call($('cards').children,c=>{const id=c.dataset.id,cv2=c.querySelector('canvas');if(!cv2||!cv2.getContext||!IM[id])return;const g=cv2.getContext('2d');
+function drawMenuCards(){if(state!=='menu')return;const tela=$('cards').getBoundingClientRect();
+  [].forEach.call($('cards').children,c=>{const id=c.dataset.id,cv2=c.querySelector('canvas');if(!cv2||!cv2.getContext||!IM[id])return;
+    /* só anima o que está aparecendo; bloqueado é sombra parada (desenha uma vez) */
+    const q=c.getBoundingClientRect();if(q.right<tela.left||q.left>tela.right)return;
+    if(c.classList.contains('lock')){if(c._feito)return;c._feito=1}const g=cv2.getContext('2d');
     g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,96,96);g.imageSmoothingEnabled=false;   // card em 3x de resolução (nítido no celular)g.fillStyle='rgba(0,0,0,.4)';g.fillRect(26,88,44,3);
     if(id==='fada'){const t=Date.now()/1000,bob=Math.sin(t*2.6)*3.5,on=c.classList.contains('sel'),vh=80*(on?1:.94);
       const R=g.createRadialGradient(48,56+bob,4,48,56+bob,42);R.addColorStop(0,'rgba(200,230,255,'+(on?.6:.3)+')');R.addColorStop(1,'rgba(200,230,255,0)');g.fillStyle=R;g.fillRect(0,0,96,96);
       drawSpr(g,'fadasel','card',t*(on?11:8),48,80+bob,1,vh,undefined,1);
       if(on){g.fillStyle='#ffffff';for(let i=0;i<6;i++){const f=(t*.45+i/6)%1,x=48+(i%2?1:-1)*(34+(i%3)*4),y=86-f*70,r=2.8*Math.sin(f*Math.PI);g.beginPath();g.moveTo(x,y-r*1.8);g.lineTo(x+r*.45,y);g.lineTo(x,y+r*1.8);g.lineTo(x-r*.45,y);g.fill()}}return}
-    {const an=id==='glutao'?'talk':c.classList.contains('sel')&&!IDLE_NOVA[id]?'walk':'idle',vh=cardVh(id,an);drawSpr(g,id,an,Date.now()/(an==='walk'?90:150),48,90,1,vh);if(!c.classList.contains('lock')){const sel=an==='walk';drawHat(g,48,90,1,vh,id,sel?'walk':'idle',Date.now()/(sel?90:150))}}})}
-setInterval(drawMenuCards,80);
+    {const an=id==='glutao'?'talk':c.classList.contains('sel')&&!IDLE_NOVA[id]?'walk':'idle',vh=cardVh(id,an);drawSpr(g,id,an,Date.now()/(an==='walk'?90:IDLE_NOVA[id]?120:150),48,90,1,vh);if(!c.classList.contains('lock')){const sel=an==='walk';drawHat(g,48,90,1,vh,id,sel?'walk':'idle',Date.now()/(sel?90:150))}}})}
+setInterval(drawMenuCards,60);
 /* ---------- painéis ---------- */
 function openPanel(html){const B=$('panelBox'),k=(html.match(/<h2>(.*?)<\/h2>/)||[])[1]||'',keep=$('panel').style.display==='flex'&&B.dataset.k===k,sc=B.scrollTop;B.dataset.k=k;B.classList.remove('board');B.innerHTML=html+'<button class="pclose y" data-a="close">FECHAR</button>';$('panel').style.display='flex';B.scrollTop=keep?sc:0}   /* mesma tela redesenhada (pegar missão, vender): não volta ao topo */
 function closePanel(){$('panel').style.display='none';if(state==='menu'){wallet();badge();buildCards();setSel(sel);scrollToSel(false)}}
