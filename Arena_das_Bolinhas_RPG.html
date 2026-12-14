@@ -38,7 +38,8 @@ button.g{border-image-source:var(--u-btn_g)}button.b2{border-image-source:var(--
 .card{flex:0 0 var(--cw);width:var(--cw);min-width:0;background:linear-gradient(#fdebc8,#f0c98a);border:4px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 rgba(58,22,8,.6);padding:5px 6px 7px;text-align:center;color:var(--ink);cursor:pointer;scroll-snap-align:center;scroll-snap-stop:always;transition:transform .18s,box-shadow .18s,opacity .18s;opacity:.82}
 .card.sel{opacity:1;transform:translateY(-4px) scale(1.04);border-color:var(--ink);box-shadow:0 0 0 4px var(--ac),0 7px 0 rgba(58,22,8,.6),0 0 22px var(--ac)}
 .card canvas{width:100%;image-rendering:pixelated;display:block;margin-bottom:-6px}
-.card.lock canvas{filter:grayscale(.7) brightness(.75);opacity:.85}
+.card.lock canvas{filter:brightness(0) drop-shadow(0 0 5px rgba(255,255,255,.55));opacity:.85}
+.albt.sil img{filter:brightness(0) drop-shadow(0 0 3px rgba(255,255,255,.55))}
 .card b{display:block;font-size:17px;line-height:1;margin:3px 0 1px;color:var(--ink);letter-spacing:.5px}
 .lv{font-size:12px;color:#8a4a10;margin-bottom:3px;font-weight:800}
 .st{display:flex;align-items:center;gap:5px;margin:3px 0}.st span{width:32px;text-align:left;font-size:10px;color:#7a3a10;font-weight:800}
@@ -398,7 +399,7 @@ try{let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}if
   if(s&&typeof s==='object')Object.assign(save,s);
   else{const o=JSON.parse(localStorage.getItem('arena_bolinhas2')||'null');if(o){save.gold=o.coins||0;save.un={kaze:1}}}
 }catch(e){}
-{const M={naruto:'kaze',goku:'tora',vegeta:'raika',megaman:'faisca'};for(const k in M){if(save.un[k]){save.un[M[k]]=1;delete save.un[k]}if(save.hero[k]){save.hero[M[k]]=save.hero[k];delete save.hero[k]}}if(M[save.sel])save.sel=M[save.sel];save.un.kaze=1}
+{const M={naruto:'kaze',goku:'tora',vegeta:'raika',megaman:'faisca'};for(const k in M){if(save.un[k]){save.un[M[k]]=1;delete save.un[k]}if(save.hero[k]){save.hero[M[k]]=save.hero[k];delete save.hero[k]}}if(M[save.sel])save.sel=M[save.sel];save.un.kaze=1;save.un.tora=1}
 if(!Array.isArray(save.inv))save.inv=[];save.inv=save.inv.filter(i=>i&&i.st&&i.slot);if(!save.eq||typeof save.eq!=='object')save.eq={arma:0,armadura:0,amuleto:0};for(const k of['hero','tal','un','life','ach'])if(!save[k]||typeof save[k]!=='object')save[k]=k==='un'?{kaze:1}:{};for(const k of['gold','souls','prog','nid'])if(!isFinite(save[k])||save[k]<0)save[k]=k==='nid'?1:0;   /* conserta save com campos faltando */
 save.gfx=save.gfx||0;setRes(wantSC());LQ=save.gfx===2?1:0;
 function persist(){if(persist.off)return;try{const j=JSON.stringify(save);localStorage.setItem(SKEY,j);fileBak(j);const n=Date.now();if(!persist.bk||n-persist.bk>20000){persist.bk=n;localStorage.setItem(SKEY+'_bak',j)}}catch(e){try{localStorage.removeItem('arena_bolinhas2');localStorage.removeItem('arena_err');localStorage.setItem(SKEY,JSON.stringify(save))}catch(_){}}}   /* cópia de segurança a cada 20 s */
@@ -3521,15 +3522,14 @@ function heroPow(h){return h.dmg*h.blades*Math.min(1,h.rot/4.5)*(h.n==='DADO'?1.
 function stat(n,v){return '<div class="st"><span>'+n+'</span><i><u style="width:'+Math.round(clamp(v,.08,1)*100)+'%"></u></i></div>'}
 function buildCards(){const box=$('cards');box.innerHTML='';
   ids.forEach(id=>{const h=HEROES[id],un=save.un[id],hs=heroSave(id),d=document.createElement('div');d.className='card'+(un?'':' lock');d.dataset.id=id;
+    if(!un){d.classList.add('c-'+tierKey(h.rare));d.innerHTML='<canvas width="288" height="288"></canvas><b>???</b>'}else{
     {const tk=tierKey(h.rare);d.classList.add('c-'+tk);d.innerHTML='<i class="rtag t-'+tk+'">'+(h.rare||'COMUM')+'</i>'}
     d.innerHTML+='<canvas width="288" height="288"></canvas><b>'+(un?evoName(id):h.n)+'</b><div class="lv">'+(un?'NV '+hs.lv+' · '+(evoLv(id)?'★ '+EVO[id].w:h.w):h.req?'🔒 '+h.req+(h.nobuy?'':(h.buyOk?' · DEPOIS $':' · OU $')+heroPrice(id).toLocaleString('pt-BR')):'$ '+h.price)+'</div>'+
-      (un?'<div class="hxp"><u style="width:'+Math.round(hs.xp/heroNeed(hs.lv)*100)+'%"></u></div>':'')+stat('VIDA',h.hp/170)+stat('DANO',heroPow(h)/58)+stat('VEL',h.spd/116);
+      (un?'<div class="hxp"><u style="width:'+Math.round(hs.xp/heroNeed(hs.lv)*100)+'%"></u></div>':'')+stat('VIDA',h.hp/170)+stat('DANO',heroPow(h)/58)+stat('VEL',h.spd/116)}
     d.onclick=()=>{try{d.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}catch(e){}setSel(id)};box.appendChild(d)})}
 function setSel(id){sel=id;const h=HEROES[id],un=save.un[id],hs=heroSave(id);$('menu').className=h.cls;
   [].forEach.call($('cards').children,c=>c.classList.toggle('sel',c.dataset.id===id));
-  const E=EVO[id],ev=un?evoLv(id):0;
-  $('info').innerHTML='<b>'+(un?evoName(id):h.n)+'</b>'+(un?' · NV '+hs.lv:'')+'<br>ARMA: '+(ev?'★ '+E.w:h.w)+' · <em>'+h.pas+'</em><br>SKILL: '+h.sk+' — '+h.skd+'<br>ULT: '+h.ult+' — '+h.ultd+
-    (E?'<br>EVOLUÇÃO: <span style="color:'+(ev>=1?'#8aff6a':'#f3d9a8')+'">'+(ev>=1?'✔':'○')+' NV10 ARMA</span>'+(E.fs?' · <span style="color:'+(ev>=2?'#ffd01a':'#f3d9a8')+'">'+(ev>=2?'✔':'○')+' NV20 FORMA</span>':''):'');
+  $('info').innerHTML=un?'<b>'+evoName(id)+'</b> · NV '+hs.lv+'<br><em>'+h.pas+'</em><br>SKILL: '+h.sk+' · ULT: '+h.ult:'<b>???</b>';
   const go=$('go'),pr=heroPrice(id);if(un){go.textContent='JOGAR';go.disabled=false;save.sel=id;persist()}else if(h.nobuy||(h.buyOk&&!h.buyOk())){go.textContent='🔒 BLOQUEADO';go.disabled=true}else{go.textContent=(save.gold>=pr?'COMPRAR $':'FALTA OURO · $')+pr.toLocaleString('pt-BR');go.disabled=save.gold<pr}
   $('dif').textContent=DIFS[save.dif].n}
 let stT=null;
@@ -3985,7 +3985,7 @@ function openAlbum(){const L=albAll(),C=albCount(),m=save.alb.m,nx=(m+1)*ALBSTEP
     if(albTab==='s'){const s=SYN.find(s=>s.k===k);sub=on?passN(s.a)+' + '+passN(s.b):passN(s.a)+' + ???'}
     else if(albTab==='h'&&on){const r=save.hrec[k];sub=r?'COMBO x'+(r.c||0)+' · '+(r.k||0)+' KO':'SEM RECORDE'}
     else if(albTab==='c'&&on&&CURSE[k])sub='MALDITA';
-    h+='<div class="albt '+(on?'on':'off')+'">'+(u?'<img src="'+u+'">':'<i class="gl">'+(on?albGlyph(albTab,k):'❔')+'</i>')+'<b>'+(on||albTab==='h'?albName(albTab,k):'???')+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
+    h+='<div class="albt '+(on?'on':'off')+(albTab==='h'&&!on?' sil':'')+'">'+(u?'<img src="'+u+'">':'<i class="gl">'+(on?albGlyph(albTab,k):'❔')+'</i>')+'<b>'+(on?albName(albTab,k):'???')+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
   openPanel(h+'</div>')}
 $('panelBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='albtab'){albTab=b.dataset.t;openAlbum();$('panelBox').scrollTop=0}
@@ -4004,7 +4004,7 @@ function rtBar(lbl,v,max,col){const k=Math.max(0,Math.min(1,v/max));return '<div
 function rtGoals(){const g=[],C=albCount(),m=save.alb.m;
   g.push(albReady()?'<div class="rtgoal"><span style="color:#8aff6a">★ PRÊMIO DO ÁLBUM PRONTO! ABRA O ÁLBUM NO MENU</span></div>':rtBar('ÁLBUM: '+C.n+'/'+(m+1)*ALBSTEP+' PARA O PRÓXIMO PRÊMIO',C.n-m*ALBSTEP,ALBSTEP));
   let best=null;for(const id in HEROES){const h=HEROES[id];if(save.un[id]||h.nobuy||(h.buyOk&&!h.buyOk()))continue;const pr=heroPrice(id);if(pr>0&&(!best||pr<best.pr))best={id,pr}}
-  if(best)g.push(save.gold>=best.pr?'<div class="rtgoal"><span style="color:#8aff6a">★ VOCÊ JÁ PODE COMPRAR '+HEROES[best.id].n+'!</span></div>':rtBar('FALTAM $'+(best.pr-save.gold).toLocaleString('pt-BR')+' PARA '+HEROES[best.id].n,save.gold,best.pr,'linear-gradient(#ffe066,#e8a020)'));
+  if(best)g.push(save.gold>=best.pr?'<div class="rtgoal"><span style="color:#8aff6a">★ VOCÊ JÁ PODE COMPRAR UM HERÓI NOVO!</span></div>':rtBar('FALTAM $'+(best.pr-save.gold).toLocaleString('pt-BR')+' PARA UM HERÓI NOVO',save.gold,best.pr,'linear-gradient(#ffe066,#e8a020)'));
   if(p){const hs=heroSave(p.id),ev=EVO[p.id];if(ev&&hs.lv<10)g.push(rtBar('NV '+hs.lv+'/10: '+ev.w,hs.lv,10,'linear-gradient(#9fdcff,#3fa0ff)'));
     else if(ev&&hs.lv<20)g.push(rtBar('NV '+hs.lv+'/20: '+ev.f,hs.lv,20,'linear-gradient(#e0b0ff,#9a5fd9)'));
     else if(hs.lv<30)g.push(rtBar('NV '+hs.lv+'/30 DE '+HEROES[p.id].n,hs.lv,30,'linear-gradient(#9fdcff,#3fa0ff)'))}
@@ -6319,6 +6319,19 @@ function cerco(run){if(RUN!==run||state==='end'||!on()||run.boss&&!run.boss.dead
 window.IAN={nivel,on};
 })();
 
+/* ====== PRIMEIRA ABERTURA: escolher a bolinha (Kaze ou Tora) ====== */
+(function(){
+document.head.insertAdjacentHTML('beforeend','<style>#starter{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(20,8,2,.94);color:#ffe9a8;text-align:center;padding:16px}#starter h2{margin:0;font-size:24px}#starter .st2{display:flex;gap:14px}#starter button{width:min(42vw,180px);min-height:0;padding:14px 8px;border:3px solid #ffd01a;border-radius:18px;background:#4a2410;color:#fff;font:inherit;font-weight:800;font-size:19px}#starter canvas{width:100%;image-rendering:auto;display:block}</style>');
+function escolher(){if($('starter'))return;const el=document.createElement('div');el.id='starter';
+  el.innerHTML='<h2>ESCOLHA SUA BOLINHA</h2><div class="st2">'+['kaze','tora'].map(id=>'<button data-h="'+id+'"><canvas width="240" height="240"></canvas>'+HEROES[id].n+'</button>').join('')+'</div>';
+  document.body.appendChild(el);
+  el.querySelectorAll('button').forEach(b=>{drawSpr(b.querySelector('canvas').getContext('2d'),b.dataset.h,'idle',0,120,228,1,200);
+    b.onclick=()=>{save.starter=1;save.sel=b.dataset.h;persist();el.remove();jingle([72,76,79,84],.08);showMenu();setTimeout(()=>scrollToSel(),50)}})}
+{const o=showMenu;showMenu=function(){
+  if(!save.starter&&(save.tut||save.prog>0||Object.values(save.hero).some(h=>h.lv>1||h.xp>0))){save.starter=1;persist()}
+  const r=o.apply(this,arguments);if(!save.starter)escolher();return r}}
+})();
+
 /* ====== ORGANIZAÇÃO DOS MAPAS: uma fase por andar; ilhas extras ficam no vão ao lado, sem encostar ====== */
 (function(){
 const poe=(L,t)=>L.forEach(o=>{const p=t[o.id];if(p)Object.assign(o,p)});
@@ -6407,7 +6420,7 @@ function tvEnd(){const T=TV.on;if(!T)return;TV.on=null;clearInterval(TV.iv);cons
 const TVD={
  entrada:[
   {t:'BEM-VINDO À ARENA!',s:'Você é uma <b>bolinha de brinquedo</b> numa arena de borracha. Derrote as ondas de inimigos e o chefe de cada ilha. Vamos ver o básico rapidinho.'},
-  {t:'ESCOLHA SEU HERÓI',el:'#cards',s:'Deslize para os lados para ver os heróis. Cada um luta de um jeito. Você começa com a <b>KAZE</b>. Os outros se compram com ouro ou se liberam jogando.'},
+  {t:'ESCOLHA SEU HERÓI',el:'#cards',s:'Deslize para os lados para ver os heróis. Cada um luta de um jeito. Você começa com a <b>KAZE</b> e o <b>TORA</b>. Os outros se compram com ouro ou se liberam jogando.'},
   {t:'ANDE E ATAQUE',s:'Na partida, <b>arraste o dedo no joystick</b> para andar. Sua arma <b>ataca sozinha</b>: é só ficar perto dos inimigos. A borda da arena é de borracha: inimigo jogado nela quica e leva dano.'},
   {t:'XP E CARTAS',s:'Inimigos derrotados soltam <b>gemas</b>. Pegue as gemas para encher a barra de XP. Ao subir de nível aparecem cartas: <b>escolha 1</b>. Cada carta dá um bônus ou melhora um poder seu.'},
   {t:'DASH, SKILL E ULT',s:'<b>DASH</b>: corrida rápida que desvia dos golpes e serve de tacada nos inimigos.<br><b>SKILL</b>: golpe especial do herói, recarrega com o tempo.<br><b>ULT</b>: golpe gigante. A barra enche derrotando inimigos.'},
@@ -6437,10 +6450,11 @@ function tvMenuCheck(n){
   if(state!=='menu'||TV.on)return;n=+n||0;
   const ie=$('isle');if((ie&&ie.style.display==='block')||$('panel').style.display==='flex'){if(n<10)setTimeout(()=>tvMenuCheck(n+1),1500);return}   /* tem outra tela aberta: espera */
   if(TV.pend.length){const p=TV.pend.shift();tvShow(p[0],p[1],p[2]);return}
+  if(!save.starter)return;
   if(!tvSeen('entrada')){
     /* jogador antigo (já fez o treino, venceu área ou comprou herói) não vê a entrada como se fosse novo */
-    if(save.tut||save.prog>0||Object.keys(save.un).length>1){tvMark('entrada');tvMark('novo_modos');return}
-    tvShow('entrada',TVD.entrada,{done(){tvMark('heroi_kaze')}});return}
+    if(save.tut||save.prog>0||Object.keys(save.un).length>2){tvMark('entrada');tvMark('novo_modos');return}
+    tvShow('entrada',TVD.entrada,{done(){tvMark('heroi_'+save.sel)}});return}
   if(save.prog>=1&&!tvSeen('novo_modos'))tvShow('novo_modos',TVD.novo_modos,{novo:1})}
 {const o=showMenu;showMenu=function(){const r=o.apply(this,arguments);setTimeout(tvMenuCheck,1000);return r}}
 {const o=openMap;openMap=function(){const r=o.apply(this,arguments);if(!tvSeen('ilhas'))setTimeout(()=>{const ie=$('isle');if(state==='menu'&&ie&&ie.style.display==='block')tvShow('ilhas',TVD.ilhas)},500);return r}}
