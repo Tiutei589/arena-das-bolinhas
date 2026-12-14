@@ -138,6 +138,7 @@ button.g{border-image-source:var(--u-btn_g)}button.b2{border-image-source:var(--
 #game.ls #joy,#game.ls #btns,#game.ls #quit{pointer-events:auto}
 #game.ls #quit{left:auto;right:max(14px,env(safe-area-inset-right,0px));top:10px;bottom:auto;transform:none}
 #game.ls #quit:active{transform:translateY(2px)}
+#game.ls.tg #pad{--bw:clamp(56px,17vh,76px);--joy:clamp(100px,31vh,140px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
 /* ---------- missões ---------- */
 #modes .mode{position:relative}
 #mBadge{position:absolute;top:-16px;right:-12px;min-width:24px;height:24px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#ff8a7a,#ff2a1f 55%,#b01008);border:3px solid var(--ink);color:#fff;font-style:normal;font-size:13px;display:none;align-items:center;justify-content:center;padding:0 4px;animation:rdy .6s ease-in-out infinite alternate;text-shadow:0 1px 0 var(--ink)}
@@ -357,7 +358,7 @@ button.g{border-image-source:var(--u-btn_g)}button.b2{border-image-source:var(--
 'use strict';
 /* ============ BASE: canvas, utilidades, save, sprites, texto, áudio ============ */
 const $=id=>document.getElementById(id);
-let A=336;   /* tamanho da arena: o Frenesi usa um mapa maior */
+const AR=460;let A=AR;   /* tamanho da arena (antes 336: câmera mais distante); o Frenesi usa um mapa maior */
 const W=360,H=440,AX=12,AY=88,DT=1/60,TAU=Math.PI*2;
 const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false});
 /* ---------- qualidade gráfica: resolução e efeitos se ajustam ao aparelho ---------- */
@@ -992,7 +993,7 @@ let state='menu',RUN=null,p=null;
 let EN=[],EB=[],PB=[],BEAMS=[],BOLTS=[],AOE=[],HAZ=[],MINES=[],CLONES=[],GEMS=[],COINS=[],PICKS=[],CHESTS=[],PARTS=[],FLOATS=[],RINGS=[],LIGHTS=[],SCHED=[],TOASTS=[],AMB=[],AFTER=[];
 let time=0,shake=0,wf=0,hs=0,flash=0,flashC='#fff',hurtF=0,slowT=0,BAN=null,uid=1,pickN=0,pickT=0,dieT=0;
 let jx=0,jy=0;const K={};
-const need=l=>Math.round((6+l*5+l*l*.45)*1.15);   /* 10/12: curva mais longa, chegar ao máximo das cartas pede bem mais XP */   // +15%: as ondas agora têm mais inimigos
+const need=l=>Math.round((6+l*5+l*l*.45)*2.9);   /* 13/12: 2,5x mais XP em todos os níveis */   /* 10/12: curva mais longa, chegar ao máximo das cartas pede bem mais XP */   // +15%: as ondas agora têm mais inimigos
 /* filtra a lista no lugar (sem criar lista nova a cada quadro = menos lixo de memória e menos travadas) */
 function keep(a,f){let j=0;for(let i=0;i<a.length;i++){const v=a[i];if(f(v))a[j++]=v}a.length=j;return a}
 /* ============ EVOLUÇÃO DOS HERÓIS ============
@@ -1545,7 +1546,7 @@ const OB_LAY={
 const OB_KEYS=['grass','desert','ice','volcano','castle'];
 function makeObst(st){const lay=OB_LAY[st.abyss?OB_KEYS[(st._t||0)%5]:st.k];if(!lay)return[];
   const flip=st.abyss&&((st._t||0)%2);   // no Abismo a mesa vem espelhada para variar
-  return lay.map(q=>({k:q[0]==='b'?'bump':'peg',x:flip?A-q[1]:q[1],y:q[2],r:q[0]==='b'?13:6,col:st.abyss&&q[0]==='b'?'purple':(q[3]||'gold'),hit:0}))}
+  const m=A/336;return lay.map(q=>({k:q[0]==='b'?'bump':'peg',x:flip?A-q[1]*m:q[1]*m,y:q[2]*m,r:q[0]==='b'?13:6,col:st.abyss&&q[0]==='b'?'purple':(q[3]||'gold'),hit:0}))}
 let OBSPR={};
 function ell(g,cx,cy,rx,ry,col){g.fillStyle=col;for(let y=Math.floor(cy-ry);y<=cy+ry;y++){const dy=(y+.5-cy)/ry,w=rx*Math.sqrt(Math.max(0,1-dy*dy));if(w<=0)continue;const a=Math.round(cx-w),b=Math.round(cx+w);if(b>a)g.fillRect(a,y,b-a,1)}}
 function obstSpr(b,lit){const key=b.k+b.col+(lit?1:0)+(RUN?RUN.st.k:'');if(OBSPR[key])return OBSPR[key];
@@ -1972,7 +1973,7 @@ function drawBorder(){
 function floorLayer(k){return layer('fl'+k,A,A,g=>{const n=IMGFLOOR[k];
   if(n){const im=uimg(n);if(!(im.complete&&im.naturalWidth)){g.fillStyle='#3a2020';g.fillRect(0,0,A,A);return false}
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,A,A);if(n==='floor_wood'){g.fillStyle='rgba(60,25,0,.2)';g.fillRect(0,0,A,A)}}
-  else g.drawImage(floorOf(k),0,0)})}
+  else g.drawImage(floorOf(k),0,0,A,A)})}
 function drawLava(){for(const l of RUN.lava){const w=Math.sin(time*2+l.x)*1.5;
   ctx.fillStyle='#120806';ctx.beginPath();ctx.arc(l.x,l.y,l.r+4,0,TAU);ctx.fill();ctx.fillStyle='#8a1e16';ctx.beginPath();ctx.arc(l.x,l.y,l.r+1,0,TAU);ctx.fill();
   ctx.fillStyle='#e8401a';ctx.beginPath();ctx.arc(l.x,l.y,l.r-2+w*.5,0,TAU);ctx.fill();ctx.fillStyle='#ff8a1f';ctx.beginPath();ctx.arc(l.x+w,l.y-1,l.r*.6,0,TAU);ctx.fill();
@@ -5603,7 +5604,7 @@ const cap=()=>LQ?90:170;
 
 /* ---------- começo da partida ---------- */
 {const o=startRun;startRun=function(si){
-  if(si!=='fz'){A=336;return o.apply(this,arguments)}
+  if(si!=='fz'){A=AR;return o.apply(this,arguments)}
   A=FZA;const tut=save.tut;save.tut=1;const r=o.call(this,0);save.tut=tut;
   clearWorld();RUN.si='fz';RUN.st=Object.assign({},STAGES[0],{n:'FRENESI',k:'grass',acc:'#ff4adf',dark:0,slip:0,lava:0,candles:0});
   RUN.obst=[];RUN.pk=[];RUN.lava=[];RUN.candles=[];RUN.queue=[];RUN.pending=0;RUN.tier=0;RUN.wi=1;RUN.rerolls=0;
@@ -6273,6 +6274,33 @@ window.MINA={estado,abre,fecha,liberada};
 const poe=(L,t)=>L.forEach(o=>{const p=t[o.id];if(p)Object.assign(o,p)});
 poe(ISL,{wb:{y:.62},5:{y:1.39},4:{y:2.03},3:{y:2.87},2:{y:3.48},1:{y:4.14},0:{y:4.77},inf:{y:1.60},farm:{y:.76},fz:{y:4.82}});
 poe(ISL2,{9:{x:.66,y:.78,w:.55},8:{x:.34,y:1.45,w:.55},7:{x:.66,y:2.07,w:.55},6:{x:.34,y:2.87,w:.55},vodu:{x:.815,y:1.45,w:.31}});
+})();
+
+/* ====== TELA GRANDE: arena maior que encolhe para caber; deitado, ocupa a altura toda e as barras vão para o lado ====== */
+(function(){
+const especial=()=>!!(RUN&&(RUN.fren||RUN.si==='vodu'));
+let TG={x:AX,y:AY,z:336/AR},mexi=0;
+const com=f=>function(){if(especial())return f.apply(this,arguments);ctx.save();ctx.translate(TG.x,TG.y);ctx.scale(TG.z,TG.z);ctx.translate(-AX,-AY);try{f.apply(this,arguments)}finally{ctx.restore()}};
+drawWorld=com(drawWorld);drawDark=com(drawDark);
+const o=draw;draw=function(){
+  const larga=window.LSF&&RUN&&p&&state!=='menu'&&!especial();
+  if(!larga){if(mexi){mexi=0;$('game').classList.remove('tg');if(!especial()){$('game').classList.remove('fzw');cv.width=W*SC;cv.height=H*SC}}TG={x:AX,y:AY,z:336/A};return o.apply(this,arguments)}
+  mexi=1;$('game').classList.add('fzw','tg');
+  const SH=H,SW=Math.round(H*innerWidth/innerHeight),K=LQ?SC:Math.min(3.2,innerHeight*(window.devicePixelRatio||1)/SH),cw=Math.round(SW*K),ch=Math.round(SH*K);
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+  const lado=SH-22;TG={x:Math.round((SW-lado)/2),y:11,z:lado/A};
+  ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  const bg=uimg(RUN.st.abyss?'bg_abyss':'bg_menu');ctx.fillStyle='#2a1606';ctx.fillRect(0,0,SW,SH);
+  if(bg.complete&&bg.naturalWidth){const q=Math.max(SW/bg.naturalWidth,SH/bg.naturalHeight),bw=bg.naturalWidth*q,bh=bg.naturalHeight*q;ctx.drawImage(bg,(SW-bw)/2,(SH-bh)/2,bw,bh);ctx.fillStyle='rgba(30,12,0,.5)';ctx.fillRect(0,0,SW,SH)}
+  drawWorld();if(RUN.dch==='apagao')drawDark();
+  const e=Math.min(1.1,(TG.x-10)/268);   /* barras à esquerda; onda, ouro, KO e tempo à direita, embaixo do pause */
+  const parte=(x,y,dir)=>{const t=txt,g=txtG,so=f=>function(s,tx){if((tx===354)===dir)return f.apply(this,arguments)};txt=so(t);txtG=so(g);
+    ctx.save();ctx.translate(x,y);ctx.scale(e,e);ctx.beginPath();ctx.rect(dir?268:0,0,dir?92:322,92);ctx.clip();try{hud()}finally{txt=t;txtG=g;ctx.restore()}};
+  parte(2,4,false);parte(SW-360*e-8,64,true);
+  if(RUN.intro>0){const k=Math.min(1,RUN.intro/.4,(2.6-RUN.intro)/.4);ctx.fillStyle='#000';ctx.fillRect(0,0,SW,Math.round(50*k));ctx.fillRect(0,SH-Math.round(40*k),SW,Math.round(40*k))}
+  if(hurtF>0){ctx.globalAlpha=hurtF;ctx.drawImage(VIGR,0,0,SW,SH)}else if(p.hp<p.maxhp*.3&&state==='play'){ctx.globalAlpha=.25+.2*Math.sin(time*6);ctx.drawImage(VIGR,0,0,SW,SH)}
+  if(flash>0){ctx.globalAlpha=Math.min(1,flash);ctx.fillStyle=flashC;ctx.fillRect(0,0,SW,SH)}
+  ctx.globalAlpha=1;gluUI()};
 })();
 </script>
 </body></html>
