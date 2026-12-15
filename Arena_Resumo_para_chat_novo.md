@@ -1,36 +1,39 @@
 # Arena das Bolinhas: Crônicas — resumo para continuar em chat novo
+_Atualizado em 14/12/2026_
 
-**Arquivo do jogo:** `Arena_das_Bolinhas_RPG.html` (tudo embutido, ~3 MB). No celular: pasta `/sdcard/arena das bolinhas`, abre com o atalho `jogar` no Termux (servidor `python -m http.server 8080`).
-**Save:** localStorage `arena_rpg_v3`.
+## Projeto
+- **Jogo:** `Arena_das_Bolinhas_RPG.html` (tudo embutido, ~50 MB; o código é editado direto nele).
+- **Repositório:** GitHub `Tiutei589/arena-das-bolinhas`. O APK é montado sozinho a cada envio e sai em Releases.
+- **Celular:** pasta `/sdcard/arena das bolinhas`; atalhos `jogar` e `atualizar` no Termux. Celular cheio: o Claude edita e envia ao GitHub.
+- **Save:** localStorage `arena_rpg_v3`.
+- **App Android:** pacote `com.marcelochristian.arenabolinhas` (distribuição limitada, fora da Play Store).
 
-## O que o jogo tem
-- **Visual "Caixa de Brinquedos"** feito com as imagens do Marcelo: fundo de madeira, logo, painel, botões de borracha, joystick, botões redondos, moldura de arena com molas, chão de madeira, fonte Baloo 2.
-- **8 heróis-bolinha:** Kaze, Tora, Raika, Faísca (comprados com ouro) e 4 raros, que se liberam jogando:
-  - **Boing** (molas ao quicar na borda; Super Pulo; Fliperama) → vencer a área 3.
-  - **Pião** (embalo: até 2x de dano andando; Tornado; Furacão) → onda 15 do Abismo.
-  - **Ímã** (puxa itens, deixa inimigos lentos; Puxão; Chuva de Parafusos) → $5000 juntados no total.
-  - **Dado** (no 6 o dano triplica; Rolar com 6 efeitos; Jackpot) → 7 dias seguidos de missões.
-  - Falta gerar: **Bolha** (lendária).
-- **Inimigos e chefes de brinquedo:** massinha, morcego de pelúcia, soldadinho, bexiga-bomba, bola de gude, touro de corda, lençol, boneca de pano, cavaleiro de lata, caixa-surpresa, robô de corda. Chefes: Rei Massinha, Escorpião de controle remoto, Boneco de Neve, Lâmpada de Lava, Ursão Sombrio e **Guardião do Abismo**.
-- **Abismo = Sótão Esquecido:** escuro, com chão, moldura e fundo próprios. Os inimigos ficam sombrios e o Guardião aparece a cada 3 chefes.
-- **Missões diárias** (3 por dia, bônus e sequência) e **conquistas** (bronze, prata e ouro) num quadro de cortiça.
-- **Loja** (só visual, com ouro do jogo): 10 chapéus e skins de cor (Dourada, Neon, Rubi, Noite), mais a **Kaze Sombra** (ninja roxa).
-- **Tutorial** de 8 passos na 1ª partida, que dá para refazer em Opções.
-- **Equipamentos** com arte própria por nível (T1–T5): armas, armaduras e amuletos.
+## Como está
+- Visual "Caixa de Brinquedos"; heróis são bolinhas próprias (sem anime).
+- No início escolhe entre Kaze e Tora; bloqueados aparecem como sombra e "???".
+- Dificuldades: só **Normal** (facilita e dificulta conforme o jogo) e **Impossível**.
+- Mapa 2 libera ao vencer qualquer chefe semanal no Normal.
+- Ateliê Vodu é local à parte. Abismo sem cura (só a lareira).
+- Cemitério: chefe **Mão Colossal** (onda 5) e fantasminha aliado.
+- Sem nada pago por enquanto.
 
-## Decisões do dono e do dev
-- Sem pagar por enquanto, e nada de pay-to-win.
-- Rivais bots no futuro, apresentados como **Rivais**, sem fingir que são pessoas.
-- Online fica para depois.
+## Feito nesta sessão (ainda NÃO enviado ao GitHub)
+- Mão Colossal: não mostra mais a palma virada para cima, só dorso e nós dos dedos.
+- Mão Colossal: braço do soco completado (virava listras no topo).
+- **Sala de espera** pronta: fundo vazio + peças separadas (portal girando, baú = mochila, enfeites, herói no tapete). Abre pelo botão da tela de vitória; 1 min, pausa com a mochila aberta, no zero segue para a próxima fase.
 
 ## Falta
-- Herói **Bolha**.
-- Chãos das áreas 2, 3 e 4 (caixa de areia, gelo, massinha).
-- Caixa-surpresa sem o texto "BOOM!".
-- Folhas "parado" dos heróis raros (opcional).
-- Músicas (prompts Suno já enviados).
-- Rivais bots.
-- Calendário de 7 dias.
+- Conferir a mão jogando.
+- Subir a versão depois dos ajustes.
+- Modo desafio opcional (vencer dá bônus, perder começa com menos vida).
+- Mapa 3 de formas geométricas (só Impossível/difícil, ainda em conversa); relíquia do Vodu como chave.
+- Reações entre elementos e aviso no tutorial; armas novas (ciclone, lâminas).
+- Orbs de XP em níveis e outros pedidos de 14/12: conferir no jogo o que já entrou.
 
-## Código (para o Claude)
-Fontes em `build/v3/`: `00-base`, `01-art`, `02-data`, `03-run`, `04-render`, `06-missions`, `07-tutorial`, `08-toys` (raros, abismo, loja), `05-ui`, mais `style.css` e `body.html`. Montagem com `node build.js`; as imagens de `build/ui/out/` são embutidas como `__U_nome__` e `UIJ`. O recorte das folhas verdes fica em `build/ui/ex3.py` + `mkall.py`. Testes: `/tmp/t3/run.py` (36 casos, Chrome headless).
+## Atualização 14/12 — mapa novo (ainda NÃO enviado ao GitHub)
+- Mapa virou carrossel: uma ilha grande por tela, arrasto/setas, cartão fixo com JOGAR. Módulo "MAPA EM CARROSSEL" no fim do HTML.
+- Arte nova pixel art 16 bits em 10 ilhas (áreas 1 a 9 e Frenesi). Laboratório, Colosso, Abismo, Mina e Vodu seguem com a arte antiga.
+- Próximo combinado: portal dentro da arena no lugar da sala de espera (a trilha entre ondas foi recusada). Ideias: tutorial com mão apontando; evento próprio "Caixa Surpresa".
+- "Melhor onda" e "baú da área" apareceram só na prévia; não existem no jogo.
+
+- 14/12 (noite): sala de espera REMOVIDA a pedido (vale sobre o que está acima); resultado voltou a ter "PRÓXIMA ÁREA".
