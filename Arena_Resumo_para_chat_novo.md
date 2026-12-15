@@ -37,3 +37,11 @@ _Atualizado em 14/12/2026_
 - "Melhor onda" e "baú da área" apareceram só na prévia; não existem no jogo.
 
 - 14/12 (noite): sala de espera REMOVIDA a pedido (vale sobre o que está acima); resultado voltou a ter "PRÓXIMA ÁREA".
+
+
+## Nico (herói novo, lendário, 400k)
+- Ovo de pano com 3 espadas giratórias (passiva). Skill: ESPADAS ABERTAS (abrem p/ fora). ULT: ESTRELA DE 5 ESPADAS (pentagrama, dano nas arestas).
+- Espadas ficam vermelhas conforme ele fica forte (nível + dano), com brilho, rastro e brasas.
+- Carta MUTAÇÃO (só do Nico, até 5x): +12% dano, -6% vida máx; ele fica mais bizarro (3º olho, rachaduras roxas, olhos flutuantes, aura).
+- Código: bloco 'NICO' logo após SPR.fada (HEROES.nico, nicoTick/nicoDraw, SKILL/ULT.nico). Evoluções de skill/ult em EVD.nico.
+- Sprites: SPR.nico (idle, walk, dash, s1, s2, hit, knock) e SPR.nicosel (apresentação na escolha).
