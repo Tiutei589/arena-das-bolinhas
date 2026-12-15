@@ -3165,7 +3165,7 @@ function nicoTick(dt){
     dm=p.wd*(1+p.nPw*.35)*(G.star?1.3*(evLv('u')>=2?1.4:1):1);
   for(let i=0;i<P.length;i++){const q=P[i],ux=Math.cos(q.a),uy=Math.sin(q.a),x1=q.x-ux*17,y1=q.y-uy*17,x2=q.x+ux*17,y2=q.y+uy*17;
     for(const e of EN){if(e.dead)continue;if(segDist(e.x,e.y,x1,y1,x2,y2)<e.r+5)dmgEnemy(e,dm,{key:'o'+i,cd:ke,kb:p.kb*(fast?1.5:1),col})}}
-  if(G.star>.5)for(let i=0;i<5;i++){const A=P[i],B=P[(i+2)%5];for(const e of EN){if(e.dead)continue;if(segDist(e.x,e.y,A.x,A.y,B.x,B.y)<e.r+4)dmgEnemy(e,dm*.6,{key:'s'+i,cd:.25,kb:p.kb*.6,col:'#ff4a4a'})}}
+  if(fast){const n=P.length,step=n===5?2:1;for(let i=0;i<n;i++){const A=P[i],B=P[(i+step)%n];for(const e of EN){if(e.dead)continue;if(segDist(e.x,e.y,A.x,A.y,B.x,B.y)<e.r+4)dmgEnemy(e,dm*.6,{key:'s'+i,cd:.25,kb:p.kb*.6,col:'#ff4a4a'})}}}
 }
 let NSWR=null;
 function nicoRed(im){if(NSWR)return NSWR;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
@@ -3186,9 +3186,12 @@ function nicoMutDraw(){const m=nicoM();if(!m||state==='dying')return;const fy=p.
 function nicoDraw(){
   const im=uimg('nico_sw');nicoMutDraw();if(!im||!im.complete||!im.naturalWidth)return;
   const pw=p.nPw||0,G=nicoGeo(),P=G.out,fast=p.nOp>0||G.star>0,st=fast?.16:.1;
-  if(G.star>.5){const a=(G.star-.5)*2,fl=.7+.3*Math.sin(time*20);ctx.save();ctx.globalCompositeOperation='lighter';
-    for(let i=0;i<5;i++){const A=P[i],B=P[(i+2)%5];ctx.globalAlpha=a*fl*.35;pxLine(A.x,A.y,B.x,B.y,4,'#ff2a1a');ctx.globalAlpha=a*fl*.8;pxLine(A.x,A.y,B.x,B.y,1,'#ffd0c0')}
-    ctx.restore()}
+  {const ek=p.nOp>0?nicoEase(1-p.nOp/NSK,.15,.8):0,k=Math.max(ek,G.star);
+    if(k>.05){const n=P.length,step=n===5?2:1,fl=.75+.25*Math.sin(time*22);ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+      for(let i=0;i<n;i++){const A=P[i],B=P[(i+step)%n],dx=B.x-A.x,dy=B.y-A.y,x1=A.x-dx*1.7,y1=A.y-dy*1.7,x2=B.x+dx*1.7,y2=B.y+dy*1.7;
+        ctx.globalAlpha=k*fl*.28;ctx.lineWidth=4;ctx.strokeStyle='#ff2a1a';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+        ctx.globalAlpha=k*fl*.9;ctx.lineWidth=1;ctx.strokeStyle='#ffd8cc';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+      ctx.restore()}}
   if(fast){ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineWidth=3;const k=G.star||1;
     for(let j=0;j<3;j++){ctx.globalAlpha=(.28-j*.08)*k;ctx.strokeStyle=pw>.15||G.star?'#ff4a3a':'#e8e0ff';ctx.beginPath();const b=(G.star?p.nSa:p.ang+(p.nSkA||0))+j*TAU/3;ctx.arc(p.x,G.cy,G.R+16,b-1.1,b);ctx.stroke()}
     ctx.restore()}
