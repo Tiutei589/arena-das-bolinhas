@@ -811,7 +811,9 @@ const HEROES={
 };
 const DIFS=[{n:'FÁCIL',hp:.6,dmg:.55,sp:.88,rw:.7,luck:0,c:'#8aff6a'},{n:'NORMAL',hp:1,dmg:1,sp:1,rw:1,luck:0,c:'#5fd0ff'},{n:'DIFÍCIL',hp:1.6,dmg:1.5,sp:1.12,rw:1.5,luck:2,c:'#ffb02a'},{n:'IMPOSSÍVEL',hp:6,dmg:4,sp:1.35,rw:4,luck:8,c:'#ff3a3a',imp:1,cnt:1.7,el:.08}];
 /* IMPOSSÍVEL: libera ao vencer o Colosso semanal; tem progresso próprio no mapa (save.progI) */
-function impOk(){return !!(save.wb&&save.wb.win>=1)}
+function impOk(){return (progArr()[1]||0)>=W1N||(save.progI||0)>0}   /* IMPOSSÍVEL: só depois de zerar o MAPA 1 inteiro no NORMAL */
+function modesOk(){return (save.prog||0)>=W1N||!!save.w2}   /* BOSS SEMANAL e ABISMO: depois de zerar o MAPA 1 */
+function fzOk(){return !!save.w2}   /* FRENESI: depois de abrir o MAPA 2 */
 /* PROGRESSO SEPARADO POR DIFICULDADE: FÁCIL → (vence as 6 áreas) libera NORMAL → libera DIFÍCIL. IMPOSSÍVEL é um evento à parte.
    O MAPA 2 (área 7 em diante) libera ao vencer qualquer chefe semanal do NORMAL para cima. save.prog = maior progresso (usado por missões e conquistas). */
 const W1N=6;
@@ -1194,8 +1196,7 @@ function startBoss(forced){
 }
 function waveClear(){
   RUN.waveDone=true;RUN.breath=2.6;if(!dchNoHeal())p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.08);
-  COINS.forEach(c=>c.mag=1);
-  if(RUN.wi===2||RUN.wi===4)spawnChest(A/2,A/2,0);if(RUN.inf)abyWave();
+  if(RUN.wi===4)spawnChest(A/2,A/2,0);if(RUN.inf)abyWave();
   showBanner('ONDA CONCLUÍDA!','+8% DE VIDA','#6be36b',1.6);jingle([72,76,79,84],.08);
 }
 function spawnChest(x,y,minR){minR=Math.min(minR,rarCap()-1);CHESTS.push({x,y,minR,t:0,open:false,mag:0});LIGHTS.push({x,y,r:60,t:1.2,d:1.2,col:'#ffd24a'})}
@@ -1288,7 +1289,7 @@ function killEnemy(e){
   if(Math.random()<e.gold*(1+p.luck*.06))for(let i=0;i<(e.el?6:1);i++)dropCoin(e.x,e.y);
   if(!dchNoHeal()&&!RUN.inf&&Math.random()<.016+p.luck*.002)PICKS.push({k:'heart',x:e.x,y:e.y,t:0});
   if(Math.random()<.004)PICKS.push({k:'mag',x:e.x,y:e.y,t:0});
-  if(e.el){RUN.elites++;if(!DF().imp||(Math.random()<.4&&(RUN.elCh=(RUN.elCh||0)+1)<=6))spawnChest(e.x,e.y,1);if(Math.random()<.12&&ganhaAlma(1))floatTxt(e.x,e.y-20,'+1 ALMA','#b36cff',7);if(e.el==='EXPLOSIVO')radial(e,10,90,'#ff8a1f')}
+  if(e.el){RUN.elites++;if(Math.random()<(DF().imp?.4:.22)&&(RUN.elCh=(RUN.elCh||0)+1)<=(DF().imp?6:2))spawnChest(e.x,e.y,1);if(Math.random()<.12&&ganhaAlma(1))floatTxt(e.x,e.y-20,'+1 ALMA','#b36cff',7);if(e.el==='EXPLOSIVO')radial(e,10,90,'#ff8a1f')}
   if(e.d.split)for(let k=0;k<(e.t==='uva'?3:2);k++){const m=spawnEnemy(e.d.split,e.x+(k?6:-6)*(k===2?-.2:1),e.y+(k===2?7:0),0,0);if(m.t==='uvinha')m.sc=.55;m.kx=(k?1:-1)*140;m.ky=rnd(-60,60)}
   if((e.t==='bomb'||e.t==='bbomb'||e.t==='morango')&&e.st!=='boom')bombBoom(e,false);
 }
@@ -1855,7 +1856,7 @@ function bossDeath(e){
   for(let k=0;k<8;k++)dropXP(e.x+rnd(-20,20),e.y+rnd(-20,20),Math.round((25+RUN.tier*20)/2));
   for(let k=0;k<20;k++)dropCoin(e.x,e.y);
   spawnChest(e.x,e.y,2);if(sl)toast('+1 ALMA','#b36cff');
-  SCHED.push({t:1.4,f:()=>{COINS.forEach(c=>c.mag=1);CHESTS.forEach(c=>c.mag=1);jingle([67,72,76,79,84,88],.09)}});
+  SCHED.push({t:1.4,f:()=>{CHESTS.forEach(c=>c.mag=1);jingle([67,72,76,79,84,88],.09)}});
   const midB=e.boss.mini||e.boss.mid;   // semi-chefe / chefe do meio do templo: a área continua
   RUN.waveDone=true;RUN.breath=midB?3.2:4.2;RUN.cleared=!RUN.inf&&!midB;
   showBanner(RUN.wb?(RUN.rk?'REI CAÍDO DERROTADO!':RUN.gn?'GNOMO DERROTADO!':'COLOSSO DERROTADO!'):midB?'CHEFE DERROTADO!':RUN.inf?'CHEFE DERROTADO!':RUN.rv!==undefined?'RIVAL VENCIDO!':'ÁREA CONCLUÍDA!',e.boss.n+' CAIU'+(midB&&RUN.st.k==='laboratorio'?' · ELE FUGIU PELO PORTAL!':midB?' · '+(RUN.st.k==='templo'?'O TEMPLO':RUN.st.k==='maca'?'A MAÇÃ':RUN.st.k==='cemiterio'?'O CEMITÉRIO':'A MÁQUINA')+' CONTINUA...':''),'#ffd24a',2.6);
@@ -1917,7 +1918,7 @@ function updatePickups(dt){
   pickT-=dt;if(pickT<=0)pickN=0;
   for(const g of GEMS){g.age=(g.age||0)+dt;if(!g.mag&&g.age>6){g.dead=1;continue}if(mv(g)<p.r+6){g.dead=1;p.xp+=g.v*p.xpM;pickN++;pickT=.5;sfx(700+Math.min(pickN,16)*45,.04,'square',.02)}}
   GEMS=keep(GEMS,g=>!g.dead);
-  for(const c of COINS){if(mv(c)<p.r+6){c.dead=1;RUN.gold+=c.v;sfx(1300,.05,'square',.02,1700)}}
+  for(const c of COINS){c.age=(c.age||0)+dt;if(!c.mag&&c.age>6){c.dead=1;continue}if(mv(c)<p.r+6){c.dead=1;RUN.gold+=c.v;sfx(1300,.05,'square',.02,1700)}}
   COINS=keep(COINS,c=>!c.dead);
   for(const k of PICKS){k.t+=dt;const d=Math.hypot(p.x-k.x,p.y-k.y);if(d<p.r+8){k.dead=1;
     if(k.k==='heart'){const h=dchNoHeal()?0:Math.round(p.maxhp*.2);p.hp=Math.min(p.maxhp,p.hp+h);floatTxt(p.x,p.y-30,'+'+h,'#6be36b',8);RINGS.push({x:p.x,y:p.y,r0:6,r1:30,t:0,d:.4,col:'#6be36b'});jingle([72,79],.06)}
@@ -2030,7 +2031,7 @@ function drawAoeFall(){for(const a of AOE){const k=clamp(a.t/a.d,0,1);
   else if(a.k==='genki'){const r=8+k*30,y=a.y-(1-k)*200;glow(a.x,y,r*3,'#9fe8ff',.9);ctx.drawImage(ballSpr(Math.round(r),'#bff0ff','#ffffff','#5fb4ef'),Math.round(a.x-r-1),Math.round(y-r-1));glow(a.x,y,r*1.4,'#ffffff',.6)}}}
 function drawPickups(){
   for(const g of GEMS){const b=Math.sin(time*6+g.x)*1,ag=g.age||0;if(!g.mag&&ag>4.5){if(Math.floor(ag*(ag>5.4?16:9))%2)continue;ctx.globalAlpha=Math.max(.3,(6-ag)/1.5)}ctx.drawImage(GEM[g.c],Math.round(g.x-3),Math.round(g.y-4+b));ctx.globalAlpha=1}
-  for(const c of COINS){const f=Math.floor(time*10+c.ph)%4;ctx.drawImage(COIN[f],Math.round(c.x-4),Math.round(c.y-4))}
+  for(const c of COINS){const f=Math.floor(time*10+c.ph)%4,ag=c.age||0;if(!c.mag&&ag>4.5){if(Math.floor(ag*(ag>5.4?16:9))%2)continue;ctx.globalAlpha=Math.max(.3,(6-ag)/1.5)}ctx.drawImage(COIN[f],Math.round(c.x-4),Math.round(c.y-4));ctx.globalAlpha=1}
   for(const k of PICKS){const b=Math.round(Math.sin(time*5)*1.5),im=k.k==='heart'?HEART:MAGP;if(k.t<17||Math.floor(time*8)%2)ctx.drawImage(im,Math.round(k.x-5),Math.round(k.y-5+b))}
   for(const m of MINES){ctx.drawImage(MINE[Math.floor(time*(m.arm>0?4:10))%2],Math.round(m.x-6),Math.round(m.y-6))}
   for(const c of CHESTS){const r=c.open?c.rar:c.minR,col=RAR[r].c;
@@ -2510,7 +2511,7 @@ function openWB(){
    '<button class="g" data-a="wbgo" style="width:100%;margin-top:8px;font-size:15px" '+(W.done?'disabled':'')+'>'+(W.done?'DERROTADO ESTA SEMANA':'LUTAR CONTRA O COLOSSO')+'</button>'+
    '<div class="sub" style="font-size:11px;color:#d0a874;margin-top:4px">RECOMENDADO: NV 20+ · VOCÊ COMEÇA COM 3 CARTAS</div>';
   openPanel(h)}
-function wbMapCard(){const W=wbRoll(),lock=save.prog<1;
+function wbMapCard(){const W=wbRoll(),lock=!modesOk();
   return '<button class="stg" style="--sc:#ff8a1f" data-a="wb" '+(lock?'disabled':'')+'><div>★ <em>BOSS SEMANAL: COLOSSO DE BLOCOS</em><small>MUITO FORTE · VIDA COMPARTILHADA NA SEMANA · MARTELO LENDÁRIO</small><small>'+(lock?'LIBERA AO VENCER A ÁREA 1':W.done?'DERROTADO! VOLTA NA SEGUNDA':'VIDA DO COLOSSO: '+Math.ceil(W.hp*100)+'%')+'</small></div></button>'}
 ET.bsold={n:'SOLDADO DE BLOCOS',r:9,hp:34,sp:34,dmg:8,m:1.4,xp:2,gold:.4,ai:'chase',col:'#e8a040'};
 ET.brun={n:'CORREDOR DE BLOCOS',r:9,hp:40,sp:30,dmg:10,m:1.6,xp:3,gold:.5,ai:'charger',col:'#d9382b'};
@@ -2531,10 +2532,10 @@ const ISH=5.45;let isleSel=null;
 Object.assign(UIJ,{isky_imp:'data:image/webp;base64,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'});   /* 14A: céu de noite do modo IMPOSSÍVEL */
 function isleState(o){const W=wbRoll();
   if(typeof o.id==='number'){const P=curProg(),op=stageOpen(o.id);return {lock:!op,done:o.id<P,cur:op&&o.id===P}}
-  const lock=save.prog<1;if(o.id==='wb')return {lock,done:!!W.done,cur:!lock&&!W.done,boss:!lock&&!W.done};return {lock,done:false,cur:false}}
+  const lock=o.id==='fz'?!fzOk():!modesOk();if(o.id==='wb')return {lock,done:!!W.done,cur:!lock&&!W.done,boss:!lock&&!W.done};return {lock,done:false,cur:false}}
 function isleName(o){return typeof o.id==='number'?(o.id+1)+'. '+STAGES[o.id].n:o.id==='wb'?'COLOSSO DE BLOCOS':o.id==='inf'?'ABISMO':'FRENESI'}
-function difBar(){let h='<div class="idif">'+DIF_ON.map(i=>{const d=DIFS[i],lk=!difOk(i);return '<button data-ia="dif" data-d="'+i+'" class="'+(save.dif===i?'on':'')+(lk?' lk':'')+'" style="--dc:'+d.c+'">'+(lk?'🔒 ':'')+d.n+'</button>'}).join('')+'</div>';{const T=dropTab();h+='<div class="dropt">ITENS: '+T.map((w,i)=>w?'<b style="color:'+RAR[i].c+'">'+RAR[i].n+' '+w+'%</b>':'').filter(x=>x).join(' · ')+'</div>'}
-  if(impOk()&&!save.impSeen)h+='<div class="imptut"><b>★ NOVO MODO: IMPOSSÍVEL!</b><small>VOCÊ VENCEU O COLOSSO! AGORA DÁ PARA SUBIR AS ILHAS DE NOVO NO MODO IMPOSSÍVEL.</small><small>INIMIGOS COM 6X MAIS VIDA E 4X MAIS DANO, BEM MAIS NUMEROSOS E CHEIOS DE ELITES. CADA ILHA É MAIS CRUEL QUE A ANTERIOR. SEM EQUIPAMENTO BOM VOCÊ NÃO PASSA.</small><small>PRÊMIOS 4X MAIORES · PEÇAS DE CONJUNTO + · MUITO MAIS SORTE NOS ITENS</small><small>O PROGRESSO É SEPARADO: VOCÊ COMEÇA DA ILHA 1. TROQUE A DIFICULDADE NOS BOTÕES AQUI EM CIMA.</small><button class="g" data-ia="impok">VAMOS!</button></div>';
+function difBar(){let h='<div class="idif">'+DIF_ON.filter(i=>difOk(i)||save.dif===i).map(i=>{const d=DIFS[i],lk=!difOk(i);return '<button data-ia="dif" data-d="'+i+'" class="'+(save.dif===i?'on':'')+(lk?' lk':'')+'" style="--dc:'+d.c+'">'+(lk?'🔒 ':'')+d.n+'</button>'}).join('')+'</div>';{const T=dropTab();h+='<div class="dropt">ITENS: '+T.map((w,i)=>w?'<b style="color:'+RAR[i].c+'">'+RAR[i].n+' '+w+'%</b>':'').filter(x=>x).join(' · ')+'</div>'}
+  if(impOk()&&!save.impSeen)h+='<div class="imptut"><b>★ NOVO MODO: IMPOSSÍVEL!</b><small>VOCÊ ZEROU O MAPA 1 NO NORMAL! AGORA DÁ PARA SUBIR AS ILHAS DE NOVO NO MODO IMPOSSÍVEL.</small><small>INIMIGOS COM 6X MAIS VIDA E 4X MAIS DANO, BEM MAIS NUMEROSOS E CHEIOS DE ELITES. CADA ILHA É MAIS CRUEL QUE A ANTERIOR. SEM EQUIPAMENTO BOM VOCÊ NÃO PASSA.</small><small>PRÊMIOS 4X MAIORES · PEÇAS DE CONJUNTO + · MUITO MAIS SORTE NOS ITENS</small><small>O PROGRESSO É SEPARADO: VOCÊ COMEÇA DA ILHA 1. TROQUE A DIFICULDADE NOS BOTÕES AQUI EM CIMA.</small><button class="g" data-ia="impok">VAMOS!</button></div>';
   return h}
 /* MAPA 2: por enquanto só o Fliperama Neon; as próximas áreas entram aqui */
 let mapW=1;
@@ -2560,8 +2561,8 @@ function openMap(){fixDif();if(mapW===2)return openMap2();
   let el=$('isle');if(!el){el=document.createElement('div');el.id='isle';document.body.appendChild(el);
     el.addEventListener('click',isleClick);el.addEventListener('scroll',()=>{const s=$('isky');if(s)s.style.transform='translateY('+(-el.scrollTop*.06)+'px)'},{passive:true})}
   const vw=Math.min(innerWidth,520),H=vw*ISH,P=(x,y,w)=>'left:'+(x*vw)+'px;top:'+(y*vw)+'px;width:'+(w*vw)+'px';
-  const ord=[0,1,2,3,4,5,'wb'],pt=k=>ISL.find(o=>o.id===k);let d='';
-  ord.forEach((k,i)=>{const o=pt(k);d+=(i?'L':'M')+(o.x*vw)+' '+(o.y*vw)+' '});d+='M'+(pt(4).x*vw)+' '+(pt(4).y*vw)+' L'+(pt('inf').x*vw)+' '+(pt('inf').y*vw);
+  const ord=modesOk()?[0,1,2,3,4,5,'wb']:[0,1,2,3,4,5],pt=k=>ISL.find(o=>o.id===k);let d='';
+  ord.forEach((k,i)=>{const o=pt(k);d+=(i?'L':'M')+(o.x*vw)+' '+(o.y*vw)+' '});if(modesOk())d+='M'+(pt(4).x*vw)+' '+(pt(4).y*vw)+' L'+(pt('inf').x*vw)+' '+(pt('inf').y*vw);
   let h='<div id="isky" style="background-image:url('+(save.dif===3&&UIJ.isky_imp?UIJ.isky_imp:UIJ.isky)+')"></div><div class="iworld" style="width:'+vw+'px;height:'+H+'px">'+
    '<svg class="ipath" width="'+vw+'" height="'+H+'"><path d="'+d+'"/></svg>'+
    '<img class="icl px" src="'+UIJ.cl2+'" style="'+P(-.1,.25,.4)+';animation-duration:70s">'+
@@ -2569,7 +2570,7 @@ function openMap(){fixDif();if(mapW===2)return openMap2();
    '<img class="icl px" src="'+UIJ.cl1+'" style="'+P(.1,2.65,.3)+';animation-duration:60s;animation-delay:-20s">'+
    '<img class="icl px" src="'+UIJ.cl0+'" style="'+P(.5,3.25,.2)+';animation-duration:50s;animation-delay:-10s">'+
    '<img class="iball px" src="'+UIJ.ic7+'" style="'+P(0,2.1,.13)+'">';
-  ISL.forEach((o,i)=>{if(o.id==='inf'&&save.dif===0)return;const s=isleState(o),top=o.y-o.w*.42;
+  ISL.forEach((o,i)=>{if(o.id==='inf'&&save.dif===0)return;const s=isleState(o),top=o.y-o.w*.42;if(typeof o.id!=='number'&&s.lock)return;
     h+='<div class="isl'+(s.lock?' lock':'')+(isleSel===o.id?' on':'')+'" data-isl="'+o.id+'" style="'+P(o.x-o.w/2,top,o.w)+';animation-delay:-'+(i*.7)+'s">'+
      '<img class="isi px" src="'+UIJ[o.im]+'">'+
      (s.lock?'<img class="ilk px" src="'+UIJ.cl7+'">':'')+
@@ -2589,7 +2590,7 @@ function isleCard(o){const c=$('icard'),s=isleState(o);let h='<b class="icn">'+i
     h+='<small>CHEFE: '+BOSS[st.boss].n+' · NV RECOMENDADO '+st.rec+'</small><small>'+(st.waves?st.waves+' ETAPAS COM CHEFES':'5 ONDAS + CHEFE')+(st.slip?' · CHÃO DE GELO':'')+(st.lava?' · MASSINHA QUENTE':'')+(st.dark?' · ESCURO':'')+'</small>'+
      (s.lock?'<small class="ilkt">'+lockMsg(o.id)+'</small>':'<button class="g" data-ia="go">'+(s.done?'JOGAR DE NOVO':'JOGAR')+'</button>')}
   else if(o.id==='wb'){const W=wbRoll();h+='<small>BOSS SEMANAL · '+((wbIsGn()||wbIsRk())&&!W.done?'MELHOR DANO '+Math.round(W.best*100)+'%':'VIDA '+(W.done?'0':Math.ceil(W.hp*100))+'%')+' · '+(wbDaysLeft()===1?'RESETA AMANHÃ':'RESETA EM '+wbDaysLeft()+' DIAS')+'</small><small>'+(wbIsRk()?'AMULETO E CETRO DO REI LENDÁRIOS':wbIsGn()?'ANEL, CAJADO, CHAPÉU E CHAVE LENDÁRIOS':'MARTELO, ARMADURA E AMULETO LENDÁRIOS')+'</small>'+
-     (s.lock?'<small class="ilkt">VENÇA A ÁREA 1 PARA LIBERAR</small>':'<button class="g" data-ia="wb">VER O CHEFE</button>')}
+     (s.lock?'<small class="ilkt">ZERE O MAPA 1 PARA LIBERAR</small>':'<button class="g" data-ia="wb">VER O CHEFE</button>')}
   else if(o.id==='inf')h+='<small>ABISMO GELADO · ONDAS SEM FIM · DRAGÕES A CADA 6</small><small style="color:#7fe8ff">2 DESCIDAS POR DIA · HOJE RESTAM '+abyLeft()+'</small><small>RECORDE: ONDA '+save.best+' · '+['p','e','o'].map(k=>matIc(k,13)+' '+(save.mat[k]||0)).join(' ')+'</small>'+(s.lock?'<small class="ilkt">VENÇA A ÁREA 1 PARA LIBERAR</small>':'<button class="g" data-ia="go">DESCER</button><button class="p" data-ia="abyAlt">ANÉIS</button>');
   else{h+='<small>BATA A META E DERRUBE O CHEFE · 3 CALABOUÇOS · CONTRA O RELÓGIO</small><small>RECORDE: '+((save.fz&&save.fz.best)||0)+' ABATES</small>'+(s.lock?'<small class="ilkt">VENÇA A ÁREA 1 PARA LIBERAR</small>':'<button class="g" data-ia="go">ENTRAR</button>')}
   h+='<button class="ix" data-ia="x">✕</button>';c.innerHTML=h;c.classList.add('up')}
@@ -3667,11 +3668,11 @@ function openMapList(){
   let h='<h2>MAPA DO MUNDO</h2><div class="sub" style="color:#f3d9a8;margin-bottom:6px">'+HEROES[save.sel].n+' NV '+heroSave(save.sel).lv+' · '+DIFS[save.dif].n+'</div>';
   STAGES.forEach((s,i)=>{const P=curProg(),lock=!stageOpen(i),done=i<P;if(i===W1N)h+='<div class="sub" style="color:#ff4adf;margin:10px 0 4px;font-size:16px">MAPA 2'+(save.w2?'':' 🔒 VENÇA UM CHEFE SEMANAL NO NORMAL')+'</div>';
     h+='<button class="stg" style="--sc:'+s.acc+'" data-a="stage" data-i="'+i+'" '+(lock?'disabled':'')+'><div>'+(i+1)+'. <em>'+s.n+'</em><small>CHEFE: '+BOSS[s.boss].n+' · NV RECOMENDADO '+s.rec+'</small><small>5 ONDAS + CHEFE'+(s.slip?' · CHÃO DE GELO':'')+(s.lava?' · MASSINHA QUENTE':'')+(s.dark?' · ESCURO':'')+'</small></div>'+(done?'<span class="ck">OK</span>':lock?'<span class="ck" style="color:#888">BLOQ.</span>':'')+'</button>'});
-  h+=wbMapCard();
-  const il=save.prog<1;
-  if(save.dif>0)h+='<button class="stg abyss" style="--sc:#7fe0ff;background-image:linear-gradient(90deg,#c86cff 0 8px,transparent 8px),linear-gradient(rgba(14,4,26,.5),rgba(14,4,26,.5)),url('+UIJ.bg_abyss+')" data-a="stage" data-i="inf" '+(il?'disabled':'')+'><div>∞ <em>ABISMO GELADO</em><small>ONDAS SEM FIM · DRAGÕES A CADA 6</small><small>'+(il?'LIBERA AO VENCER A ÁREA 1':'RECORDE: ONDA '+save.best)+'</small></div></button>';
-  const rl=save.prog<1;
-  h+='<button class="stg" style="--sc:#ff4adf" data-a="stage" data-i="fz" '+(rl?'disabled':'')+'><div>⚡ <em>FRENESI</em><small>BATA A META E DERRUBE O CHEFE · 3 CALABOUÇOS · CONTRA O RELÓGIO</small><small>'+(rl?'LIBERA AO VENCER A ÁREA 1':'RECORDE: '+((save.fz&&save.fz.best)||0)+' ABATES')+'</small></div></button>';
+  if(modesOk())h+=wbMapCard();
+  const il=!modesOk();
+  if(save.dif>0&&!il)h+='<button class="stg abyss" style="--sc:#7fe0ff;background-image:linear-gradient(90deg,#c86cff 0 8px,transparent 8px),linear-gradient(rgba(14,4,26,.5),rgba(14,4,26,.5)),url('+UIJ.bg_abyss+')" data-a="stage" data-i="inf" '+(il?'disabled':'')+'><div>∞ <em>ABISMO GELADO</em><small>ONDAS SEM FIM · DRAGÕES A CADA 6</small><small>'+(il?'LIBERA AO VENCER A ÁREA 1':'RECORDE: ONDA '+save.best)+'</small></div></button>';
+  const rl=!fzOk();
+  if(!rl)h+='<button class="stg" style="--sc:#ff4adf" data-a="stage" data-i="fz" '+(rl?'disabled':'')+'><div>⚡ <em>FRENESI</em><small>BATA A META E DERRUBE O CHEFE · 3 CALABOUÇOS · CONTRA O RELÓGIO</small><small>'+(rl?'LIBERA AO VENCER A ÁREA 1':'RECORDE: '+((save.fz&&save.fz.best)||0)+' ABATES')+'</small></div></button>';
   openPanel(h)}
 function statsLine(){const s=baseStats(save.sel),e=eqStats();
   return 'VIDA <b>'+s.hp+'</b> · DANO <b>x'+s.dmg.toFixed(2)+'</b> · CRÍTICO <b>'+Math.round(s.crit*100)+'%</b><br>ARMADURA <b>'+s.armor+'</b> · VEL <b>'+Math.round(s.spd)+'</b> · REGEN <b>'+s.regen.toFixed(1)+'</b><br>ÍMÃ <b>x'+s.magnet.toFixed(2)+'</b> · OURO <b>x'+s.gold.toFixed(2)+'</b> · RECARGA <b>-'+Math.round(s.cdr*100)+'%</b>'+(e.luck?' · SORTE <b>'+e.luck+'</b>':'')}
@@ -3776,7 +3777,7 @@ $('panelBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-d]'
   else if(d==='wbset'){const w=b.dataset.w;if(w==='auto')delete save.wbForce;else save.wbForce=w;m='CHEFE DA SEMANA: '+wbName()}
   else if(d==='wbreset'){const W=wbRoll();W.done=0;W.hp=1;W.ms={};W.tries=0;W.best=0;m=wbName()+': PODE LUTAR DE NOVO'}
   else if(d==='trocaboss'){save.wbForce=wbIsGn()?'r':wbIsRk()?'c':'g';m='CHEFE DA SEMANA: '+wbName()}
-  else if(d==='imp'||d==='colosso'){save.wb.win=Math.max(save.wb.win||0,d==='imp'?1:3);m=d==='imp'?'MODO IMPOSSÍVEL LIBERADO!':'COLOSSO x3 (ÁRVORE DA BOLHA LIBERADA)'}
+  else if(d==='imp'||d==='colosso'){save.wb.win=Math.max(save.wb.win||0,d==='imp'?1:3);if(d==='imp'){const D=progArr();D[1]=Math.max(D[1]||0,W1N);save.prog=Math.max(save.prog||0,W1N)}m=d==='imp'?'MODO IMPOSSÍVEL LIBERADO!':'COLOSSO x3 (ÁRVORE DA BOLHA LIBERADA)'}
   else if(d==='item'){const k=+b.dataset.n||1,r=+b.dataset.r;for(let i=0;i<k;i++){const it=genItem(4,r,true);bagAdd(it)}m=k+' ITEM'+(k>1?'S':'')+' NA MOCHILA!'}
   else if(d==='mis'){const D=dailyRoll();D.ms.forEach(x=>{if(!x.c)x.v=Math.max(x.v,mTarget(x))});m='MISSÕES DE HOJE PRONTAS (VÁ EM MISSÕES E PEGUE)'}
   else if(d==='cal'){save.cal.d='';m='PRÊMIO DO CALENDÁRIO DISPONÍVEL!'}
@@ -3873,7 +3874,7 @@ function finishRun(v){
     '<div class="fstats"><span><b>'+RUN.kills+'</b> INIMIGOS</span><span><b>'+(RUN.pots||0)+'</b> ENCAÇAPADOS</span><span><b>'+(RUN.carom||0)+'</b> TABELAS (x'+(RUN.maxCh||0)+')</span></div>'+
     (RUN.items.length?'<div class="fcards">'+RUN.items.map(it=>'<div style="'+rarCss(it.rar)+'"><img src="'+eqIcon(it)+'"><span style="color:'+RAR[it.rar].c+'">'+it.name+'</span></div>').join('')+'</div>'+(sold?'<div class="fnote">MOCHILA CHEIA: '+sold+' VENDIDO(S)</div>':''):'<div class="fnote">NENHUM ITEM DESTA VEZ</div>')+
     '<div class="fmsg">'+(hs.lv>lv0?'<br><b style="color:#ffd01a">HERÓI SUBIU: NV '+lv0+' → '+hs.lv+'!</b>':'')+evoMsg(p.id,lv0,hs.lv)+'<br>'+dcx+recx+
-    wbx+relx+setx+abyx+(rr&&v?'<br><b style="color:#ff6a5a">PRÓXIMO RIVAL: '+rivName(save.rival)+' ('+(save.rival%10+1)+'/10)</b>':'')+difx+(first&&curProg()<STAGES.length&&stageOpen(curProg())?'<br><b style="color:#8aff6a">NOVA ÁREA LIBERADA'+(save.dif===3?' NO IMPOSSÍVEL':'')+': '+STAGES[curProg()].n+'</b>':'')+(first&&RUN.si===0&&save.dif===1?'<br><b style="color:#7fe0ff">ABISMO GELADO LIBERADO!</b>':'')+MS.done.map(s=>'<br><b style="color:#8aff6a">MISSÃO COMPLETA: '+s+'</b>').join('')+(MS.newA.length?'<br><b style="color:#ffd01a">CONQUISTA PRONTA: '+MS.newA.join(', ')+'</b>':'')+'</div></div><div class="endbtns">';
+    wbx+relx+setx+abyx+(rr&&v?'<br><b style="color:#ff6a5a">PRÓXIMO RIVAL: '+rivName(save.rival)+' ('+(save.rival%10+1)+'/10)</b>':'')+difx+(first&&curProg()<STAGES.length&&stageOpen(curProg())?'<br><b style="color:#8aff6a">NOVA ÁREA LIBERADA'+(save.dif===3?' NO IMPOSSÍVEL':'')+': '+STAGES[curProg()].n+'</b>':'')+(first&&RUN.si===W1N-1&&save.dif===1?'<br><b style="color:#7fe0ff">MAPA 1 ZERADO! BOSS SEMANAL, ABISMO GELADO E MODO IMPOSSÍVEL LIBERADOS!</b>':'')+MS.done.map(s=>'<br><b style="color:#8aff6a">MISSÃO COMPLETA: '+s+'</b>').join('')+(MS.newA.length?'<br><b style="color:#ffd01a">CONQUISTA PRONTA: '+MS.newA.join(', ')+'</b>':'')+'</div></div><div class="endbtns">';
   if(rr&&v)h+='<button class="g" data-e="again">PRÓXIMO RIVAL</button>';
   else if(v&&!RUN.inf&&!RUN.dch&&RUN.si+1<STAGES.length&&stageOpen(RUN.si+1))h+='<button class="g" data-e="next">PRÓXIMA ÁREA</button>';
   h+='<button class="y" data-e="again">JOGAR DE NOVO</button><button class="b2" data-e="menu">MENU</button></div>';
@@ -4754,7 +4755,7 @@ function gnImg(k,s){return '<img src="'+UIJ[k]+'" style="width:'+s+'px;height:'+
    '<button class="g" data-a="wbgo" style="width:100%;margin-top:8px;font-size:15px" '+(W.done?'disabled':'')+'>'+(W.done?'DERROTADO ESTA SEMANA':'LUTAR CONTRA O GNOMO')+'</button>'+
    '<div class="sub" style="font-size:11px;color:#d0a874;margin-top:4px">MAIS DIFÍCIL QUE O COLOSSO · VOCÊ COMEÇA COM 3 CARTAS</div>';
   openPanel(h)}}
-{const o=wbMapCard;wbMapCard=function(){if(!wbIsGn())return o();const W=wbRoll(),lock=save.prog<1;
+{const o=wbMapCard;wbMapCard=function(){if(!wbIsGn())return o();const W=wbRoll(),lock=!modesOk();
   return '<button class="stg" style="--sc:#5dff6a" data-a="wb" '+(lock?'disabled':'')+'><div>★ <em>BOSS SEMANAL: GNOMO TROVÃO</em><small>O MAIS DIFÍCIL · VIDA CHEIA A CADA TENTATIVA · ANEL LENDÁRIO</small><small>'+(lock?'LIBERA AO VENCER A ÁREA 1':W.done?'DERROTADO! VOLTA NA SEGUNDA':'MELHOR DANO NA SEMANA: '+Math.round(W.best*100)+'%')+'</small></div></button>'}}
 {const o=isleName;isleName=function(q){return q.id==='wb'&&wbIsGn()?'GNOMO TROVÃO':o(q)}}
 {const o=difLockMsg;difLockMsg=function(i){return o(i)+(i===3&&wbIsGn()?' (SEMANA QUE VEM)':'')}}
@@ -6541,11 +6542,13 @@ const TVD={
  ilhas:[
   {t:'MAPA DO MUNDO',tag:'ILHAS',s:'Cada ilha é uma área do jogo. <b>Toque numa ilha</b> para abrir o cartão dela e depois em <b>JOGAR</b>. Arraste para os lados (ou use as setas) para ver todas.'},
   {t:'VENCER ABRE A PRÓXIMA',tag:'ILHAS',el:()=>{const a=document.querySelector('#isle .isl .iarr');return a?a.parentElement:null},s:'A <b>seta amarela</b> marca a ilha que você deve jogar agora. Vença o chefe dela para liberar a seguinte. Ilha com <b>cadeado</b> ainda está trancada: o cartão diz o que falta.'},
-  {t:'DIFICULDADE',tag:'ILHAS',el:'#isle .idif',s:'Aqui você troca entre <b>NORMAL e IMPOSSÍVEL</b>. O NORMAL se ajusta ao seu jeito de jogar: aperta quando está fácil e alivia quando está pesado. O IMPOSSÍVEL é desafio de verdade, sem ajuda, e abre ao vencer o Colosso.'},
-  {t:'ILHAS ESPECIAIS',tag:'ILHAS',s:'<b>BOSS SEMANAL</b>: reveza toda semana entre COLOSSO, GNOMO e REI CAÍDO e dá equipamento lendário.<br><b>ABISMO</b>: ondas sem fim (2 descidas por dia), só do Normal para cima.<br><b>FRENESI</b>: corrida contra o relógio.<br>Os três abrem ao vencer a área 1.'},
+  {t:'DIFICULDADE',tag:'ILHAS',el:'#isle .idif',s:'Aqui você troca entre <b>NORMAL e IMPOSSÍVEL</b>. O NORMAL se ajusta ao seu jeito de jogar: aperta quando está fácil e alivia quando está pesado. O IMPOSSÍVEL é desafio de verdade, sem ajuda, e só aparece depois de zerar o Mapa 1 no Normal.'},
+  {t:'ILHAS ESPECIAIS',tag:'ILHAS',s:'<b>BOSS SEMANAL</b>: reveza toda semana entre COLOSSO, GNOMO e REI CAÍDO e dá equipamento lendário.<br><b>ABISMO</b>: ondas sem fim (2 descidas por dia), só do Normal para cima.<br><b>FRENESI</b>: corrida contra o relógio.<br>O chefe semanal e o Abismo aparecem quando você zera o Mapa 1. O Frenesi aparece quando o Mapa 2 abre.'},
   {t:'MAPA 2 E LISTA',tag:'ILHAS',el:'#isle .iws',s:'Em <b>MAPA 2</b> ficam as áreas novas. Ele abre ao vencer um chefe semanal no Normal ou mais. O botão <b>LISTA</b> (no alto) mostra as mesmas áreas em formato de lista.'}],
  novo_modos:[
-  {t:'NOVOS MODOS LIBERADOS!',s:'Você venceu a área 1! No mapa agora existem:<br><b>COLOSSO DE BLOCOS</b>: chefe semanal com equipamento lendário.<br><b>ABISMO</b>: ondas sem fim (Normal ou mais).<br><b>FRENESI</b>: bata a meta e derrube o chefe contra o relógio.'}]};
+  {t:'NOVOS MODOS LIBERADOS!',s:'Você zerou o Mapa 1! No mapa agora existem:<br><b>BOSS SEMANAL</b>: chefe com equipamento lendário. Vencer ele abre o Mapa 2.<br><b>ABISMO</b>: ondas sem fim (Normal ou mais).<br><b>MODO IMPOSSÍVEL</b>: as mesmas ilhas, bem mais cruéis.'}],
+ novo_fz:[
+  {t:'FRENESI LIBERADO!',s:'O Mapa 2 abriu e com ele um modo novo:<br><b>FRENESI</b>: bata a meta e derrube o chefe contra o relógio. Seu poder vem das cartas que caem no campo.'}]};
 /* dica extra, escrita à mão, só para quem tem um jeito de jogar diferente */
 const TVHERO={
  glutao:'A skill <b>ENGOLIR</b> guarda o inimigo na aba (cabem 2). Cada um dá um poder: ATIRADOR, BOMBA, VOO, PESADO, INVESTIDA, CURA ou MORDIDA DUPLA. Dois iguais viram cuspe gigante. <b>Toque na aba</b> e o inimigo vira um pet que luta por você (até 3).',
@@ -6566,9 +6569,10 @@ function tvMenuCheck(n){
   if(!save.starter)return;
   if(!tvSeen('entrada')){
     /* jogador antigo (já fez o treino, venceu área ou comprou herói) não vê a entrada como se fosse novo */
-    if(save.tut||save.prog>0||Object.keys(save.un).length>2){tvMark('entrada');tvMark('novo_modos');return}
+    if(save.tut||save.prog>0||Object.keys(save.un).length>2){tvMark('entrada');return}
     tvShow('entrada',TVD.entrada,{done(){tvMark('heroi_'+save.sel)}});return}
-  if(save.prog>=1&&!tvSeen('novo_modos'))tvShow('novo_modos',TVD.novo_modos,{novo:1})}
+  if(modesOk()&&!tvSeen('novo_modos')){tvShow('novo_modos',TVD.novo_modos,{novo:1});return}
+  if(fzOk()&&!tvSeen('novo_fz'))tvShow('novo_fz',TVD.novo_fz,{novo:1})}
 {const o=showMenu;showMenu=function(){const r=o.apply(this,arguments);setTimeout(tvMenuCheck,1000);return r}}
 {const o=openMap;openMap=function(){const r=o.apply(this,arguments);if(!tvSeen('ilhas'))setTimeout(()=>{const ie=$('isle');if(state==='menu'&&ie&&ie.style.display==='block')tvShow('ilhas',TVD.ilhas)},500);return r}}
 
@@ -6576,7 +6580,7 @@ function tvMenuCheck(n){
 function openHelp(){
   let h='<h2>AJUDA</h2><div class="sub" style="color:#f3d9a8;margin-bottom:6px">TOQUE PARA REVER</div>';
   const B=(k,t,s,c)=>'<button class="stg" style="--sc:'+(c||'#ffd01a')+'" data-a="helpgo" data-k="'+k+'"><div><em>'+t+'</em><small>'+s+'</small></div></button>';
-  h+=B('entrada','COMO JOGAR','ESCOLHER HERÓI, MOVER, XP, CARTAS, DASH, SKILL E ULT')+B('ilhas','MAPA E ILHAS','ILHAS, DIFICULDADE, COLOSSO, ABISMO E FRENESI','#5fd0ff')+B('novo_modos','MODOS LIBERADOS NA ÁREA 1','COLOSSO, ABISMO E FRENESI','#5fd0ff');
+  h+=B('entrada','COMO JOGAR','ESCOLHER HERÓI, MOVER, XP, CARTAS, DASH, SKILL E ULT')+B('ilhas','MAPA E ILHAS','ILHAS, DIFICULDADE, COLOSSO, ABISMO E FRENESI','#5fd0ff')+B('novo_modos','MODOS LIBERADOS NO MAPA 1','BOSS SEMANAL, ABISMO E IMPOSSÍVEL','#5fd0ff');
   h+='<button class="stg" style="--sc:#8aff6a" data-a="tut"><div><em>TREINO NA ARENA</em><small>REFAZ A PARTIDA DE TREINO (NA PRÓXIMA PARTIDA DA ÁREA 1)</small></div></button>';
   h+='<div class="sub" style="color:#ff9ad0;margin:10px 0 2px;font-size:15px">DICAS DOS HERÓIS</div>';
   ids.forEach(id=>{if(save.un[id])h+=B('heroi_'+id,HEROES[id].n,'COMO ELE LUTA, SKILL E ULT','#ff9ad0')});
@@ -7308,7 +7312,7 @@ function rkImg(k,s){return '<img src="'+UIJ[k]+'" style="width:'+s+'px;height:'+
    '<button class="g" data-a="wbgo" style="width:100%;margin-top:8px;font-size:15px" '+(W.done?'disabled':'')+'>'+(W.done?'DERROTADO ESTA SEMANA':'LUTAR CONTRA O REI CAÍDO')+'</button>'+
    '<div class="sub" style="font-size:11px;color:#d0a874;margin-top:4px">O MAIS FORTE DOS SEMANAIS · VOCÊ COMEÇA COM 3 CARTAS</div>';
   openPanel(h)}}
-{const o=wbMapCard;wbMapCard=function(){if(!wbIsRk())return o();const W=wbRoll(),lock=save.prog<1;
+{const o=wbMapCard;wbMapCard=function(){if(!wbIsRk())return o();const W=wbRoll(),lock=!modesOk();
   return '<button class="stg" style="--sc:#ff4a3a" data-a="wb" '+(lock?'disabled':'')+'><div>★ <em>BOSS SEMANAL: REI CAÍDO</em><small>O MAIS FORTE · VIDA CHEIA A CADA TENTATIVA · AMULETO E CETRO LENDÁRIOS</small><small>'+(lock?'LIBERA AO VENCER A ÁREA 1':W.done?'DERROTADO! VOLTA NA SEGUNDA':'MELHOR DANO NA SEMANA: '+Math.round(W.best*100)+'%')+'</small></div></button>'}}
 {const o=isleName;isleName=function(q){return q.id==='wb'&&wbIsRk()?'REI CAÍDO':o(q)}}
 {const o=difLockMsg;difLockMsg=function(i){return o(i)+(i===3&&wbIsRk()&&o(i).indexOf('SEMANA QUE VEM')<0?' (DAQUI A 2 SEMANAS)':'')}}
@@ -7430,7 +7434,7 @@ const lock=(()=>{const M=['....XXXXX....','...XXXXXXX...','..XXX...XXX..','..XX.
   const c=document.createElement('canvas');c.width=13;c.height=13;const g=c.getContext('2d');
   M.forEach((l,y)=>[...l].forEach((ch,x)=>{if(ch==='.')return;g.fillStyle=ch==='Y'?'#ffd01a':'#3a1c0c';g.fillRect(x,y,1,1)}));return c.toDataURL()})();
 let ultimo=null;
-function lista(){if(mapW===3){const T=ISL.concat(ISL2),ex=ESP.map(k=>T.find(o=>o.id===k)).filter(o=>o&&!(o.id==='inf'&&save.dif===0));return {num:[],all:ex}}
+function lista(){if(mapW===3){const T=ISL.concat(ISL2),ex=ESP.map(k=>T.find(o=>o.id===k)).filter(o=>o&&!(o.id==='inf'&&save.dif===0)&&!((o.id==='wb'||o.id==='inf')&&!modesOk())&&!(o.id==='fz'&&!fzOk()));return {num:[],all:ex}}
   const L=mapW===2?ISL2:ISL,num=L.filter(o=>typeof o.id==='number').sort((a,b)=>a.id-b.id),ex=[];return {num,all:num.concat(ex)}}
 function montar(){const el=$('isle');if(!el||el.style.display!=='block')return;const W=el.querySelector('.iworld');if(!W)return;
   const {num,all}=lista(),isls=new Map([...W.querySelectorAll('.isl')].map(t=>[t.dataset.isl,t]));
