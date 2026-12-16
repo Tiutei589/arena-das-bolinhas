@@ -2362,7 +2362,7 @@ function openMissions(){
       (D.bonus?'<span class="mck">✔</span>':'<button class="'+(all?'p':'y')+'" data-a="mbonus" '+(all?'':'disabled')+'>'+(all?'ABRIR':'…')+'</button>')+'</div>';
   }else if(mTab==='c'){
     const n=save.cal.n,rd=calReady();
-    h+='<div class="sub mnote">ENTRE TODO DIA E MARQUE O CALENDÁRIO. NÃO PRECISA SER SEGUIDO. PRÊMIO TODO DIA · ESPECIAIS NOS DIAS 4, 7, 10, 14, 17 E 21.</div><div class="cal cal21">';
+    h+='<div class="sub mnote">ENTRE TODO DIA E MARQUE O CALENDÁRIO. NÃO PRECISA SER SEGUIDO. DINHEIRO, AMULETO E ARMA SE REVEZAM · DIA 7 HERÓI · DIA 14 30 ALMAS · DIA 21 PERSONAGEM NOVO.</div><div class="cal cal21">';
     for(let d=1;d<=CALMAX;d++){const c=CALP[d],got=d<=n;
       h+='<div class="cday'+(got?' got':'')+(d===n+1?' now':'')+(c&&!c.small?' big':'')+'"><b>'+d+'</b>'+(c?'<img src="'+(c.ic?UIJ[c.ic]:c.relogio?UIJ.amu_relogio:c.g?UIJ.trophy:UIJ.gift0)+'"><small>'+c.t+'</small>':'')+(got?'<span class="mck">✔</span>':'')+'</div>'}
     h+='</div><button class="'+(rd?'g':'y')+'" data-a="calclaim" style="width:100%;margin-top:8px" '+(rd?'':'disabled')+'>'+(rd?'MARCAR O DIA '+Math.min(CALMAX,n+1):n>=CALMAX?'CALENDÁRIO COMPLETO':'VOLTE AMANHÃ PARA O DIA '+(n+1))+'</button>';
@@ -7820,5 +7820,27 @@ let MK2FX=[];
 {const o=dmgEnemy;dmgEnemy=function(e,base,op){const r=o.call(this,e,base,op);if(p&&p.mk2a&&r>0&&RUN&&(RUN.mk2s||0)<p.maxhp*.02){const h=Math.min(r*.03,p.maxhp*.02-(RUN.mk2s||0));RUN.mk2s=(RUN.mk2s||0)+h;p.hp=Math.min(p.maxhp,p.hp+h)}return r}}
 {const o=drawShots;drawShots=function(){o.apply(this,arguments);if(!MK2FX.length)return;ctx.save();ctx.globalCompositeOperation='lighter';
   for(const f of MK2FX){const a=1-f.t/.25;ctx.globalAlpha=a*.5;ctx.strokeStyle='#5fe0ff';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(f.x0,f.y0);ctx.lineTo(f.x1,f.y1);ctx.stroke();ctx.globalAlpha=a;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke()}ctx.restore()}}
+
+/* ===== CALENDÁRIO DE 21 DIAS (16/12): intercala DINHEIRO → AMULETO → ARMA; dia 7 herói Dado, dia 14 30 almas, dia 21 personagem novo =====
+   raridade sobe com os dias: raro (2-6), épico (9-13), lendário com efeito (16-20) */
+function mkCalEq(slot,rar,fx){let it=null;for(let i=0;i<80;i++){const q=genItem(3,rar,1);if(q.slot===slot&&q.rar>=rar){it=q;break}}
+  if(!it){it=genItem(3,rar,1);it.slot=slot}
+  if(fx&&FX[slot]&&FX[slot][fx]){const F=FX[slot][fx];it.fx=fx;it.fv=F.v[clamp(it.rar,1,4)-1];it.name=F.nm||it.name}return it}
+(function(){
+  const $g=(d,g)=>({g,ic:'cd_rw_ouro',t:'$'+g.toLocaleString('pt-BR'),small:1}),
+    am=(rar,fx,t)=>({eq:['amuleto',rar,fx],ic:fx?'fx_amuleto_'+fx:'eq_amuleto'+Math.min(4,rar+1),t,small:rar<4}),
+    ar=(rar,fx,t)=>({eq:['arma',rar,fx],ic:fx?'fx_arma_'+fx:'eq_arma'+Math.min(4,rar+1),t,small:rar<4});
+  const N={1:$g(1,1500),2:am(2,0,'AMULETO RARO'),3:ar(2,0,'ARMA RARA'),4:$g(4,3000),5:am(2,0,'AMULETO RARO'),6:ar(2,0,'ARMA RARA'),
+    7:{t:'HERÓI DADO'},
+    8:$g(8,6000),9:am(3,0,'AMULETO ÉPICO'),10:ar(3,0,'ARMA ÉPICA'),11:$g(11,10000),12:am(3,'aura','AURA ESTELAR'),13:ar(3,0,'ARMA ÉPICA'),
+    14:{s:30,ic:'cd_rw_alma',t:'+30 ALMAS'},
+    15:$g(15,20000),16:am(4,'cofrinho','COFRINHO DOURADO'),17:ar(4,'lua','MACHADO DE LUA'),18:$g(18,40000),19:am(4,'pilha','ESTRELA PILHA'),20:ar(4,'sangue','ADAGA DE SANGUE'),
+    21:{hero21:1,ic:'gift0',t:'PERSONAGEM NOVO'}};
+  for(const k in CALP)delete CALP[k];Object.assign(CALP,N);
+  const o=calClaim;calClaim=function(){if(!calReady())return;const n0=save.cal.n,g0=Object.assign({},save.cal.got);o.apply(this,arguments);
+    let extra='';for(const k in CALP){const c=CALP[k];if(!save.cal.got[k]||g0[k])continue;
+      if(c.eq){const it=mkCalEq(c.eq[0],c.eq[1],c.eq[2]);if(!bagAdd(it)){save.gold+=it.val;extra+=' (MOCHILA CHEIA: VENDIDO)'}else extra+=' · '+it.name}
+      if(c.hero21){save.cal.hero21=1;extra+=' · LIBERA O PRÓXIMO PERSONAGEM!'}}
+    if(extra){persist();toastMenu('DIA '+save.cal.n+extra)}}})();
 </script>
 </body></html>
