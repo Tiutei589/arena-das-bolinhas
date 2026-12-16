@@ -17,7 +17,7 @@ android {
         targetSdk 34
         // o número da versão vem da automação do GitHub (cada build sobe 1)
         versionCode((System.getenv('BUILD_NUMBER') ?: '1').toInteger())
-        versionName "1.0.${System.getenv('BUILD_NUMBER') ?: '0'}"
+        versionName "0.${((System.getenv('BUILD_NUMBER') ?: '106').toInteger() - 105)}"
     }
 
     lint {
