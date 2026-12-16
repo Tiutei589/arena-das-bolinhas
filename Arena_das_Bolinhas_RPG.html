@@ -1191,7 +1191,7 @@ function startBoss(forced){
 }
 function waveClear(){
   RUN.waveDone=true;RUN.breath=2.6;if(!dchNoHeal())p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.08);
-  GEMS.forEach(g=>g.mag=1);COINS.forEach(c=>c.mag=1);
+  COINS.forEach(c=>c.mag=1);
   if(RUN.wi===2||RUN.wi===4)spawnChest(A/2,A/2,0);if(RUN.inf)abyWave();
   showBanner('ONDA CONCLUÍDA!','+8% DE VIDA','#6be36b',1.6);jingle([72,76,79,84],.08);
 }
@@ -1214,7 +1214,9 @@ function part(x,y,vx,vy,t,col,sz,o){if(PARTS.length>=(LQ?150:300)*FXQ||Math.rand
   const q={x,y,vx,vy,t,m:t,col,sz:sz||2,g:0,add:0};if(o){if(o.g)q.g=o.g;if(o.add)q.add=1}PARTS.push(q)}
 function sparks(x,y,n,col,sp=110,add){for(let i=0;i<n;i++){const a=rnd(TAU),s=rnd(.25,1)*sp;part(x,y,Math.cos(a)*s,Math.sin(a)*s,rnd(.25,.5),col,Math.random()<.4?3:2,{add:add?1:0})}}
 function puff(x,y,col,n=10){for(let i=0;i<n;i++){const a=rnd(TAU),s=rnd(10,50);part(x,y,Math.cos(a)*s,Math.sin(a)*s-10,rnd(.4,.8),col,rnd(2,4)|0)}}
-function floatTxt(x,y,s,col,sz=6){if(FLOATS.length>=(LQ?24:40)*Math.max(.5,FXQ))FLOATS.shift();const f={x,y,t:.75,s:String(s),col,sz,vy:-34};FLOATS.push(f);return f}
+function floatTxt(x,y,s,col,sz=6){const num=/^[0-9.,]+(x2|!)?$/.test(String(s));
+  if(num){sz=Math.max(3,Math.round(sz*.58));let n=0;for(const q of FLOATS)if(q.num)n++;if(n>=(LQ?8:14)){const i=FLOATS.findIndex(q=>q.num);if(i>=0)FLOATS.splice(i,1)}}
+  if(FLOATS.length>=(LQ?24:40)*Math.max(.5,FXQ))FLOATS.shift();const f={x,y,t:num?.6:.75,s:String(s),col,sz,vy:num?-26:-34,num};FLOATS.push(f);return f}
 function toast(s,col){TOASTS.push({s,col:col||'#fff',t:2.4});if(TOASTS.length>4)TOASTS.shift()}
 function showBanner(title,sub,col,d,boss){BAN={title,sub,col,t:0,d:d||1.6,boss:!!boss}}
 function boomFX(x,y,r,col){RINGS.push({x,y,r0:r*.2,r1:r,t:0,d:.32,col});RINGS.push({x,y,r0:2,r1:r*.65,t:0,d:.22,col:'#ffffff'});
@@ -1850,7 +1852,7 @@ function bossDeath(e){
   for(let k=0;k<8;k++)dropXP(e.x+rnd(-20,20),e.y+rnd(-20,20),Math.round((25+RUN.tier*20)/2));
   for(let k=0;k<20;k++)dropCoin(e.x,e.y);
   spawnChest(e.x,e.y,2);if(sl)toast('+1 ALMA','#b36cff');
-  SCHED.push({t:1.4,f:()=>{GEMS.forEach(g=>g.mag=1);COINS.forEach(c=>c.mag=1);CHESTS.forEach(c=>c.mag=1);jingle([67,72,76,79,84,88],.09)}});
+  SCHED.push({t:1.4,f:()=>{COINS.forEach(c=>c.mag=1);CHESTS.forEach(c=>c.mag=1);jingle([67,72,76,79,84,88],.09)}});
   const midB=e.boss.mini||e.boss.mid;   // semi-chefe / chefe do meio do templo: a área continua
   RUN.waveDone=true;RUN.breath=midB?3.2:4.2;RUN.cleared=!RUN.inf&&!midB;
   showBanner(RUN.wb?(RUN.rk?'REI CAÍDO DERROTADO!':RUN.gn?'GNOMO DERROTADO!':'COLOSSO DERROTADO!'):midB?'CHEFE DERROTADO!':RUN.inf?'CHEFE DERROTADO!':RUN.rv!==undefined?'RIVAL VENCIDO!':'ÁREA CONCLUÍDA!',e.boss.n+' CAIU'+(midB&&RUN.st.k==='laboratorio'?' · ELE FUGIU PELO PORTAL!':midB?' · '+(RUN.st.k==='templo'?'O TEMPLO':RUN.st.k==='maca'?'A MAÇÃ':RUN.st.k==='cemiterio'?'O CEMITÉRIO':'A MÁQUINA')+' CONTINUA...':''),'#ffd24a',2.6);
@@ -1910,7 +1912,7 @@ function updatePickups(dt){
   const mv=(o)=>{if(o.vx!==undefined&&!o.mag){o.x+=o.vx*dt;o.y+=o.vy*dt;o.vx*=Math.exp(-5*dt);o.vy*=Math.exp(-5*dt);o.x=clamp(o.x,4,A-4);o.y=clamp(o.y,4,A-4)}
     const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;if(!o.mag&&d<R)o.mag=1;if(o.mag){o.ms=Math.min(460,(o.ms||90)+700*dt);o.x+=dx/d*o.ms*dt;o.y+=dy/d*o.ms*dt}return d};
   pickT-=dt;if(pickT<=0)pickN=0;
-  for(const g of GEMS){if(mv(g)<p.r+6){g.dead=1;p.xp+=g.v*p.xpM;pickN++;pickT=.5;sfx(700+Math.min(pickN,16)*45,.04,'square',.02)}}
+  for(const g of GEMS){g.age=(g.age||0)+dt;if(!g.mag&&g.age>6){g.dead=1;continue}if(mv(g)<p.r+6){g.dead=1;p.xp+=g.v*p.xpM;pickN++;pickT=.5;sfx(700+Math.min(pickN,16)*45,.04,'square',.02)}}
   GEMS=keep(GEMS,g=>!g.dead);
   for(const c of COINS){if(mv(c)<p.r+6){c.dead=1;RUN.gold+=c.v;sfx(1300,.05,'square',.02,1700)}}
   COINS=keep(COINS,c=>!c.dead);
@@ -2024,7 +2026,7 @@ function drawAoeFall(){for(const a of AOE){const k=clamp(a.t/a.d,0,1);
   else if(a.k==='bolt'){const y=a.y-(1-k)*150;ctx.save();ctx.translate(Math.round(a.x),Math.round(y));ctx.rotate(time*12+a.x);ctx.fillStyle='#2a2a36';ctx.fillRect(-3,-7,6,14);ctx.fillStyle='#c9d6e6';ctx.fillRect(-2,-6,4,12);ctx.fillStyle='#8a96a8';for(let i=-5;i<6;i+=3)ctx.fillRect(-2,i,4,1);ctx.fillStyle='#2a2a36';ctx.fillRect(-5,-9,10,4);ctx.fillStyle='#e8eef6';ctx.fillRect(-4,-8,8,2);ctx.restore();ringPx(a.x,a.y,a.r*k,'rgba(201,214,230,.5)',1)}
   else if(a.k==='genki'){const r=8+k*30,y=a.y-(1-k)*200;glow(a.x,y,r*3,'#9fe8ff',.9);ctx.drawImage(ballSpr(Math.round(r),'#bff0ff','#ffffff','#5fb4ef'),Math.round(a.x-r-1),Math.round(y-r-1));glow(a.x,y,r*1.4,'#ffffff',.6)}}}
 function drawPickups(){
-  for(const g of GEMS){const b=Math.sin(time*6+g.x)*1;ctx.drawImage(GEM[g.c],Math.round(g.x-3),Math.round(g.y-4+b))}
+  for(const g of GEMS){const b=Math.sin(time*6+g.x)*1,ag=g.age||0;if(!g.mag&&ag>4.5){if(Math.floor(ag*(ag>5.4?16:9))%2)continue;ctx.globalAlpha=Math.max(.3,(6-ag)/1.5)}ctx.drawImage(GEM[g.c],Math.round(g.x-3),Math.round(g.y-4+b));ctx.globalAlpha=1}
   for(const c of COINS){const f=Math.floor(time*10+c.ph)%4;ctx.drawImage(COIN[f],Math.round(c.x-4),Math.round(c.y-4))}
   for(const k of PICKS){const b=Math.round(Math.sin(time*5)*1.5),im=k.k==='heart'?HEART:MAGP;if(k.t<17||Math.floor(time*8)%2)ctx.drawImage(im,Math.round(k.x-5),Math.round(k.y-5+b))}
   for(const m of MINES){ctx.drawImage(MINE[Math.floor(time*(m.arm>0?4:10))%2],Math.round(m.x-6),Math.round(m.y-6))}
