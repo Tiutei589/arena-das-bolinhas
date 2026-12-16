@@ -7488,7 +7488,7 @@ const LABST=STAGES.find(s=>s.k==='laboratorio');if(!LABST)return;
 LABST.waves=6;LABST.bosses={5:'doutor',6:'doutorrobo'};BOSS.doutor.mid=1;
 const LABCY=Object.assign({},LABST,{k:'labcy',n:'CIBER-LAB RÚNICO',acc:'#5fe0ff',dark:.2,dcol:'2,10,20'});
 MUS.labcy=MUS.laboratorio;FLOORS.labcy=FLOORS.grass;IMGFLOOR.labcy='floor_labcy';PK_IMG.labcy='pk_castle';OB_LAY.labcy=[];
-Object.assign(BOSS,{doutorrobo:{n:'DOUTOR MALUCO MK-II',r:28,hp:26000,sp:74,dmg:34,m:60,armor:4,col:'#5fe0ff',min:'cobaia',fly:1,dr:1,pats:[]}});
+Object.assign(BOSS,{doutorrobo:{n:'DOUTOR MALUCO MK-II',r:28,hp:39000,sp:88,dmg:102,m:60,armor:4,col:'#5fe0ff',min:'cobaia',fly:1,dr:1,pats:[]}});
 Object.assign(ET,{
  drclone:{n:'CLONE HOLOGRAMA',r:14,hp:300,sp:58,dmg:20,m:26,xp:0,gold:0,ai:'drclone',fly:1,col:'#5fe0ff'},
  drsuga:{n:'CLONE SUGADOR',r:15,hp:300,sp:52,dmg:12,m:30,xp:0,gold:0,ai:'drsuga',fly:1,col:'#ff4a6a'}});
@@ -7503,10 +7503,15 @@ function fxf(row,col,x,y,s,al){const im=ok('dm_fx');if(!im)return;const a0=ctx.g
 function ph(e){return e.hp<e.mhp*.33?2:e.hp<e.mhp*.66?1:0}
 function alive(t){let n=0;for(const q of EN)if(!q.dead&&q.t===t)n++;return n}
 /* ---------- entrada: troca o cenário e prepara o chefe ---------- */
+{const o=startBoss;startBoss=function(forced){const r0=o.apply(this,arguments);
+  if(RUN&&RUN.boss&&RUN.boss.t==='doutor'&&!forced||forced==='doutor'){const b=RUN.boss;if(b&&b.t==='doutor'){(RUN.rifts=RUN.rifts||[]).push({x:b.x,y:b.y-10,t:0,dur:2.4});b._rf=0}}
+  return r0}}
+{const o=updateShots;updateShots=function(dt){o.apply(this,arguments);const b=RUN&&RUN.boss;
+  if(b&&!b.dead&&b.t==='doutor'&&state==='play'){const f=(b.ph2?1:0)+(b.ph3?1:0);if(f>(b._rf||0)){b._rf=f;(RUN.rifts=RUN.rifts||[]).push({x:b.x,y:b.y-10,t:0,dur:2.2});sfx(900,.5,'sine',.05,150)}}}}
 {const o=startBoss;startBoss=function(forced){
   if(forced==='doutorrobo'){setBiome(LABCY);RUN.obst=[];RUN.pk=[]}
   const r=o.apply(this,arguments);
-  if(forced==='doutorrobo'&&RUN.boss){const e=RUN.boss;e.y=80;RUN.dr={t:0,ph:0,walls:[],th:null,cl:0,punish:0,die:null,mv:0,wv:0};
+  if(forced==='doutorrobo'&&RUN.boss){const e=RUN.boss;e.y=80;RUN.dr={ex:[],t:0,ph:0,walls:[],th:null,cl:0,punish:0,die:null,mv:0,wv:0};
     e.stT=1.2;(RUN.rifts=RUN.rifts||[]).push({x:e.x,y:e.y-10,t:0,dur:2.6});
     showBanner('DOUTOR MALUCO MK-II','ELE VOLTOU COMO ROBÔ · CLONES E PAREDES DE RUNA','#5fe0ff',2.8,1)}
   return r}}
@@ -7540,20 +7545,20 @@ AI.drsuga=function(e,dt,m){
   if(d>want+25){e.vx=(p.x-e.x)/d*e.sp*m;e.vy=(p.y-e.y)/d*e.sp*m}else if(d<want-25){e.vx=-(p.x-e.x)/d*e.sp*.9*m;e.vy=-(p.y-e.y)/d*e.sp*.9*m}else{e.vx=-(p.y-e.y)/d*e.sp*.5*m;e.vy=(p.x-e.x)/d*e.sp*.5*m}
   if(!R.th&&e.cdl<=0&&d<230&&e.warm<=0){R.th={src:e,t:0,tick:.5};floatTxt(e.x,e.y-26,'LAÇO DE SANGUE!','#ff4a6a',8);sfx(300,.5,'sawtooth',.05,900)}}
 /* ---------- IA do chefe ---------- */
-function rest(e){const q=ph(e);e.st='move';e.stT=q===0?1.5:q===1?1.1:.8;RUN.dr.punish=.7;e.dash=0}
+function rest(e){const q=ph(e);e.st='move';e.stT=q===0?.9:q===1?.65:.4;RUN.dr.punish=.5;e.dash=0}
 function nextAtk(e){const R=RUN.dr,q=ph(e),opt=['bolts','dash'];
   if(!alive('drclone'))opt.push('clones','clones');if(!alive('drsuga')&&!R.th)opt.push('sucker');if(!R.walls.length){opt.push('walls');if(q>0)opt.push('walls')}
-  if(q===2){opt.push('bolts','dash')}
+  opt.push('zap');if(q===2){opt.push('bolts','dash','zap')}opt.push('exec');if(q>0)opt.push('exec');if(q>1)opt.push('exec')
   let a=opt[Math.floor(Math.random()*opt.length)];if(a===R.last&&opt.length>2)a=opt[Math.floor(Math.random()*opt.length)];R.last=a;return a}
 function spawnClones(e,n){const R=RUN.dr;n=Math.min(n,5-alive('drclone'));for(let k=0;k<n;k++){const a=k*TAU/n+rnd(.6),x=clamp(e.x+Math.cos(a)*95,20,A-20),y=clamp(e.y+Math.sin(a)*95,20,A-20);
-  const c=spawnEnemy('drclone',x,y,0,.6);c.mhp=c.hp=e.mhp*.014;c.dmg=e.dmg*.55;c.sp=58+16*ph(e);c.cT=rnd(1.2,2.6)}
+  const c=spawnEnemy('drclone',x,y,0,.6);c.mhp=c.hp=e.mhp*.014;c.dmg=e.dmg*.4;c.sp=66+18*ph(e);c.cT=rnd(1.2,2.6)}
   sfx(600,.4,'sine',.05,1400);RINGS.push({x:e.x,y:e.y,r0:10,r1:110,t:0,d:.5,col:'#5fe0ff'})}
-function addWall(e,d,delay){const q=ph(e),G=q===0?160:q===1?140:122,g0=rnd(30,A-30-G);RUN.dr.walls.push({d,pos:-T/2,sp:q===0?92:q===1?112:130,warn:1.5+(delay||0),g0,G,hc:0,pu:0})}
+function addWall(e,d,delay){const q=ph(e),G=q===0?140:q===1?120:105,g0=rnd(30,A-30-G);RUN.dr.walls.push({d,pos:-T/2,sp:q===0?105:q===1?128:150,warn:1.5+(delay||0),g0,G,hc:0,pu:0})}
 function drAI(e,dt,m){
   const R=RUN.dr;e.vx=e.vy=0;if(!R)return;
   if(RUN.intro>0||e.warm>0)return;
   R.punish=Math.max(0,R.punish-dt);R.mv=0;
-  const q=ph(e);
+  const q=ph(e);if(!R.ex)R.ex=[];
   if(q>R.ph&&e.st!=='phase'){R.ph=q;e.st='phase';e.t2=0;e.step=0;e.bInv=1;R.walls=[];R.th=null;
     showBanner(q===1?'FASE 2 · LEGIÃO':'FASE 3 · SOBRECARGA','O DOUTOR SE MULTIPLICA','#5fe0ff',1.8,1);shake=Math.max(shake,12);sfx(80,.9,'sawtooth',.07,30)}
   if(m===0)return;
@@ -7564,16 +7569,16 @@ function drAI(e,dt,m){
     if(Math.random()<.004)e.sd*=-1;const sp=e.sp*(1+.12*q)*m;e.vx=vx*sp;e.vy=vy*sp;R.mv=1;
     if(e.stT<=0){e.st=nextAtk(e);e.t2=0;e.step=0}return}
   if(S==='bolts'){
-    if(e.step===0&&e.t2>=.55){e.step=1;const n=5+2*q,b=Math.atan2(p.y-e.y,p.x-e.x);for(let k=0;k<n;k++){const a=b+(k-(n-1)/2)*(.95/Math.max(1,n-1)*2);fireEB(e.x,e.y,a,150+10*q,6,e.dmg*.55,'#5fe0ff','')}
+    if(e.step===0&&e.t2>=.55){e.step=1;const n=7+2*q,b=Math.atan2(p.y-e.y,p.x-e.x);for(let k=0;k<n;k++){const a=b+(k-(n-1)/2)*(.95/Math.max(1,n-1)*2);fireEB(e.x,e.y,a,150+10*q,6,e.dmg*.55,'#5fe0ff','')}
       for(const c of EN)if(!c.dead&&c.t==='drclone')c.fireNow=1;sfx(400,.2,'square',.05,900);RINGS.push({x:e.x,y:e.y,r0:6,r1:50,t:0,d:.3,col:'#5fe0ff'})}
-    if(q>0&&e.step===1&&e.t2>=1.05){e.step=2;const n=8+2*q;for(let k=0;k<n;k++){const a=k*TAU/n+.2;fireEB(e.x,e.y,a,125,5,e.dmg*.5,'#9fe8ff','')}sfx(300,.2,'square',.05,700)}
-    if(e.t2>(q>0?1.7:1.25))rest(e);return}
+    if(e.step===1&&e.t2>=1.05){e.step=2;const n=8+2*q;for(let k=0;k<n;k++){const a=k*TAU/n+.2;fireEB(e.x,e.y,a,125,5,e.dmg*.5,'#9fe8ff','')}sfx(300,.2,'square',.05,700)}
+    if(e.t2>1.7)rest(e);return}
   if(S==='dash'){
     if(e.t2<.6){const a=Math.atan2(p.y-e.y,p.x-e.x);if(e.t2<.4)e.da=a;if(Math.random()<.4)part(e.x,e.y,rnd(-20,20),rnd(-20,20),.3,'#ff4a6a',2,{add:1})}
     else if(e.t2<.6+(.34+.03*q)){e.dash=1;const sp=480+30*q;e.vx=Math.cos(e.da)*sp*m;e.vy=Math.sin(e.da)*sp*m;R.mv=1;part(e.x,e.y,0,0,.3,'#5fe0ff',3,{add:1})}
     else{e.dash=0;if(e.step===0){e.step=1;shake=Math.max(shake,4)}if(e.t2>1.15)rest(e)}return}
   if(S==='clones'){
-    if(e.step===0&&e.t2>=.75){e.step=1;spawnClones(e,3+q);floatTxt(e.x,e.y-e.r-16,'CLONES!','#5fe0ff',9)}
+    if(e.step===0&&e.t2>=.75){e.step=1;spawnClones(e,4+q);floatTxt(e.x,e.y-e.r-16,'CLONES!','#5fe0ff',9)}
     if(e.t2>1.4)rest(e);return}
   if(S==='sucker'){
     if(e.step===0&&e.t2>=.6){e.step=1;const a=rnd(TAU),x=clamp(p.x+Math.cos(a)*170,24,A-24),y=clamp(p.y+Math.sin(a)*170,24,A-24);
@@ -7584,6 +7589,14 @@ function drAI(e,dt,m){
       if(q===1&&Math.random()<.6)addWall(e,d0^1,.9);if(q===2){addWall(e,d0^1,.5);addWall(e,(d0+2)%4,1.6)}
       floatTxt(e.x,e.y-e.r-16,'PAREDES DE RUNA!','#ffb04a',9);sfx(110,.7,'sawtooth',.06,60);shake=Math.max(shake,5)}
     if(e.t2>1.4)rest(e);return}
+  if(S==='zap'){
+    if(e.step===0&&e.t2>=.5){e.step=1;const n=7+2*q;for(let k=0;k<n;k++)hazC(clamp(p.x+rnd(-80,80),16,A-16),clamp(p.y+rnd(-80,80),16,A-16),26,.9+k*.11,.15,e.dmg*.8,'#5fe0ff','meteor');
+      hazC(p.x,p.y,30,1.0,.15,e.dmg*.9,'#5fe0ff','meteor');floatTxt(e.x,e.y-e.r-16,'CHUVA DE DADOS!','#5fe0ff',9);sfx(300,.5,'sawtooth',.05,900)}
+    if(e.t2>1.6)rest(e);return}
+  if(S==='exec'){
+    if(e.step===0&&e.t2>=.5){e.step=1;const n=q===2?2:1;for(let k=0;k<n;k++)R.ex.push({x:p.x+(k?rnd(-110,110):0),y:p.y+(k?rnd(-110,110):0),t:0,fol:k===0,R:48});
+      showBanner('SENTENÇA!','SAIA DO CÍRCULO OU USE O DASH','#ff4a4a',1.6);floatTxt(e.x,e.y-e.r-16,'SENTENÇA!','#ff4a4a',10);sfx(120,1.2,'sawtooth',.06,400)}
+    if(e.t2>2.6)rest(e);return}
   if(S==='phase'){
     if(e.step===0&&e.t2>=.9){e.step=1;e.bInv=0;spawnClones(e,3+q)}
     if(e.t2>1.7){rest(e);e.stT=.9}return}
@@ -7598,7 +7611,12 @@ function drTick(dt){
   if(!e||e.dead)return;
   /* laço de sangue */
   if(R.th){const s=R.th.src;if(!s||s.dead||dist(s,p)>285||R.th.t>9){if(s&&!s.dead){s.cdl=3.5;floatTxt(p.x,p.y-30,'LAÇO QUEBROU!','#9fe8ff',8)}sparks(p.x,p.y-8,10,'#ff4a6a',120,1);sfx(1000,.15,'sine',.05,200);R.th=null}
-    else{R.th.t+=dt;if(R.th.t>.6){R.th.tick-=dt;if(R.th.tick<=0){R.th.tick=.75;const h0=p.hp;hurtPlayer(e.dmg*.32);if(p.hp<h0){e.hp=Math.min(e.mhp,e.hp+e.mhp*.009);floatTxt(e.x,e.y-e.r-18,'+SUGOU','#ff7a9a',7);sparks(s.x,s.y-8,5,'#ff4a6a',80,1)}}}}}
+    else{R.th.t+=dt;if(R.th.t>.6){R.th.tick-=dt;if(R.th.tick<=0){R.th.tick=.75;const h0=p.hp;hurtPlayer(e.dmg*.22);if(p.hp<h0){e.hp=Math.min(e.mhp,e.hp+e.mhp*.009);floatTxt(e.x,e.y-e.r-18,'+SUGOU','#ff7a9a',7);sparks(s.x,s.y-8,5,'#ff4a6a',80,1)}}}}}
+  /* sentença (golpe fatal telegrafado) */
+  for(const x of R.ex){x.t+=dt;if(x.fol&&x.t<1.1){x.x+=(p.x-x.x)*Math.min(1,dt*5);x.y+=(p.y-x.y)*Math.min(1,dt*5)}
+    if(!x.done&&x.t>=2){x.done=1;boomFX(x.x,x.y,x.R*2.2,'#ff4a4a');shake=Math.max(shake,14);sfx(60,.8,'sawtooth',.08,30);noise(.6,.1,200);sparks(x.x,x.y,24,'#ff4a4a',200,1);
+      if(Math.hypot(p.x-x.x,p.y-x.y)<x.R+p.r*.5){const h0=p.hp;hurtPlayer(p.maxhp*50,x.x,x.y);if(p.hp<h0)floatTxt(p.x,p.y-30,'EXECUTADO!','#ff4a4a',10)}}}
+  R.ex=R.ex.filter(x=>x.t<2.4);
   /* paredes */
   for(const w of R.walls){
     if(w.warn>0){w.warn-=dt;continue}
@@ -7645,6 +7663,11 @@ function drawWalls(){const R=RUN.dr;
     for(const sg of S.sg){const L=sg.b-sg.a,x=hor?sg.a:S.c-T/2,y=hor?S.c-T/2:sg.a;
       ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(60,200,255,.22)';if(hor)ctx.fillRect(x,y-6,L,T+12);else ctx.fillRect(x-6,y,T+12,L);ctx.globalCompositeOperation='source-over';
       wallTile(x,y,L,T,!hor,1)}}}
+function drawEx(){const R=RUN.dr;for(const x of R.ex){const t=x.t,al=t<2?1:Math.max(0,1-(t-2)/.4),warn=t>1.1?(Math.floor(t*14)%2?1:.55):.8;
+  if(t>=2){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al*.7;ctx.fillStyle='#ff6a4a';ctx.beginPath();ctx.arc(x.x,x.y,x.R*(1+(t-2)*1.5),0,TAU);ctx.fill();ctx.restore();continue}
+  ctx.save();ctx.globalAlpha=.22*warn;ctx.fillStyle='#ff2a2a';ctx.beginPath();ctx.arc(x.x,x.y,x.R,0,TAU);ctx.fill();ctx.globalAlpha=warn;ctx.strokeStyle='#ff4a4a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x.x,x.y,x.R,0,TAU);ctx.stroke();
+  const k=Math.min(1,t/2);ctx.lineWidth=2;ctx.beginPath();ctx.arc(x.x,x.y,x.R*(1-k),0,TAU);ctx.stroke();ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(x.x-x.R-8,x.y);ctx.lineTo(x.x+x.R+8,x.y);ctx.moveTo(x.x,x.y-x.R-8);ctx.lineTo(x.x,x.y+x.R+8);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+  fxf(0,Math.floor(time*8)%4,x.x,x.y,x.R*2.6,.5*warn)}}
 function drawTether(){const R=RUN.dr,th=R.th;if(!th||!th.src||th.src.dead)return;const s=th.src,im=ok('dm_beam');
   const sx=s.x,sy=s.y-10,tx=p.x,ty=p.y-8,L=Math.hypot(tx-sx,ty-sy),a=Math.atan2(ty-sy,tx-sx);
   ctx.save();ctx.translate(sx,sy);ctx.rotate(a);const fl=th.t<.6?(Math.floor(time*20)%2?.35:.1):.95;ctx.globalAlpha=fl;
@@ -7653,7 +7676,7 @@ function drawTether(){const R=RUN.dr,th=R.th;if(!th||!th.src||th.src.dead)return
   ctx.restore();glow(tx,ty,22,'#ff4a6a',.45)}
 function drawDie(){const R=RUN.dr,d=R.die;if(!d)return;const t=d.t,fi=Math.min(5,Math.floor(t/.28)),al=t>2.2?Math.max(0,1-(t-2.2)/.8):1;
   spr('death',fi,d.x,d.y-6,.62,d.face,al);if(t<1.6&&Math.random()<.5)part(d.x+rnd(-30,30),d.y+rnd(-30,20),rnd(-30,30),rnd(-70,-20),.5,Math.random()<.5?'#5fe0ff':'#b36cff',3,{add:1})}
-{const o=drawHaz;drawHaz=function(){o.apply(this,arguments);if(!RUN||!RUN.dr)return;drawWalls();drawTether();drawDie()}}
+{const o=drawHaz;drawHaz=function(){o.apply(this,arguments);if(!RUN||!RUN.dr)return;drawWalls();drawEx();drawTether();drawDie()}}
 function bossDraw(e){const R=RUN.dr,face=(e.st==='dash'&&e.da!==undefined&&e.t2>.6)?(Math.cos(e.da)<0?-1:1):(p.x<e.x?-1:1),hov=-18+Math.sin(time*3)*3,cx=e.x,cy=e.y+hov,t2=e.t2||0,S=e.st;
   shadowAt(e.x,e.y+e.r+10,e.r*.9,.3);
   let al=1;if(e.warm>0)al=(1-e.warm/e.wmax)*.7;
@@ -7662,7 +7685,7 @@ function bossDraw(e){const R=RUN.dr,face=(e.st==='dash'&&e.da!==undefined&&e.t2>
   if(e.enr||ph(e)>0)glow(cx,cy,e.r*2.6,ph(e)>1?'#ff4a6a':'#5fe0ff',.18+.08*Math.sin(time*6));
   let sh='idle',fi=Math.floor(time*6)%6;
   if(S==='phase'||S==='clones'){sh='split';fi=Math.min(5,Math.floor(t2/(S==='phase'?1.5:1.2)*6))}
-  else if(S==='bolts'||S==='walls'||S==='sucker'){sh='cast';fi=Math.min(5,Math.floor(t2/(S==='bolts'?.9:S==='walls'?1.1:.9)*6))}
+  else if(S==='bolts'||S==='walls'||S==='sucker'||S==='zap'||S==='exec'){sh='cast';fi=Math.min(5,Math.floor(t2/(S==='bolts'?.9:S==='walls'?1.1:S==='exec'?1.3:.9)*6))}
   else if(S==='dash'){if(t2<.6){sh='cast';fi=Math.min(2,Math.floor(t2/.2))}else{sh='walk';fi=Math.floor(time*16)%8}}
   else if(R&&R.mv){sh='walk';fi=Math.floor(time*10)%8}
   if(e.fl>0&&S==='move'&&!(R&&R.mv)){sh='hurt';fi=Math.floor(time*20)%3}
