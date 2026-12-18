@@ -1232,6 +1232,20 @@ function radial(e,n,spd,col,off,sk){for(let k=0;k<n;k++){const a=(off||0)+k*TAU/
 function fanShot(e,n,spread,spd,col){const b=a2p(e);for(let k=0;k<n;k++){const a=b+(n>1?(k/(n-1)-.5)*spread:0);fireEB(e.x+Math.cos(a)*e.r*.6,e.y+Math.sin(a)*e.r*.6,a,spd,4,e.dmg*.55,col)}sfx(260,.1,'square',.03,140)}
 /* ---------- dano ---------- */
 function dmgBonus(){return (p.id==='tora'&&p.hp<p.maxhp*.4?1.5:1)*(p.id==='piao'?1+(p.mom||0):1)}
+/* IMPACTO: faíscas na direção do golpe, estouro dourado com clarão no crítico e peso (hitstop + tremida) nos golpes fortes */
+function hitFx(e,d,crit,o){
+  if(FXQ<.4&&!crit)return;
+  const nx=e.x-p.x,ny=e.y-p.y,l=Math.hypot(nx,ny)||1,ux=nx/l,uy=ny/l;
+  if(crit){
+    for(let i=0;i<10;i++){const a=i/10*TAU+rnd(.3),sp=rnd(90,190);part(e.x,e.y,Math.cos(a)*sp,Math.sin(a)*sp,rnd(.18,.3),i%2?'#fff3b0':'#ffd24a',i%3?2:3,{add:1})}
+    RINGS.push({x:e.x,y:e.y,r0:e.r*.3,r1:e.r*1.5+6,t:0,d:.18,col:'#ffd24a'});
+    if(LIGHTS.length<24)LIGHTS.push({x:e.x,y:e.y,r:e.r*3+16,t:.16,d:.16,col:'#ffd24a'});
+    return}
+  if(time-(e.hfx||-9)<.07)return;e.hfx=time;
+  const col=/^#[0-9a-f]{6}$/i.test(o.col||'')?o.col:'#ffffff',big=d>=e.mhp*.15;
+  for(let i=0;i<(big?4:2);i++){const a=Math.atan2(uy,ux)+rnd(-.7,.7),sp=rnd(70,150);part(e.x-ux*e.r*.3,e.y-uy*e.r*.3,Math.cos(a)*sp,Math.sin(a)*sp,rnd(.12,.22),col,2,{add:1})}
+  if(d>=e.mhp*.25&&!e.boss){hitStop(.02);shake=Math.max(shake,2)}
+}
 function dmgEnemy(e,base,o){o=o||{};
   if(e.dead||e.warm>0||e.fade>0||e.bInv||e.air||(e.boss&&RUN.intro>0))return 0;
   if(o.key){const l=e.hc[o.key];if(l!==undefined&&time-l<(o.cd||.3))return 0;e.hc[o.key]=time}
@@ -1265,6 +1279,7 @@ function dmgEnemy(e,base,o){o=o||{};
     if(f&&f.t>.4&&!crit&&!dbl&&f.col===col){f.v+=d;f.s=String(Math.round(f.v));f.t=.75;f.x=e.x;f.y=Math.min(f.y,e.y-e.r-8)}
     else{const n=floatTxt(e.x+rnd(-4,4),e.y-e.r-8,Math.round(d)+(dbl?'x2':crit?'!':''),crit?(d>=150?'#ff5a1f':'#ffd24a'):col,crit?(d>=150?11:9):d>=100?8:d>=40?7:6);n.v=d;if(crit||dbl){n.vx=rnd(-40,40);n.vy=-60;n.t=n.t0=1}e._ft=(crit||dbl)?null:n}}
   if(crit){hs=Math.max(hs,.025);shake=Math.max(shake,2.5)}
+  if(d>0&&!o.quiet)hitFx(e,d,crit||dbl,o);
   if(d>0&&!o.quiet)sfx(crit?620:320+Math.random()*60,.05,'square',.025);
   if(p.efx&&d>0&&!o.noCrit&&!o.raw&&!FXLOCK)fxHit(e,d);
   if(p.bisT>time&&!o.bis&&d>0){p.bisHit=time;const dd=d*.5;SCHED.push({t:.22,f:()=>{if(!e.dead)dmgEnemy(e,dd,{raw:1,noCrit:1,bis:1,key:'bis',cd:.12,col:'#c890ff',quiet:1})}})}   // BIS: o clone repete
@@ -1284,6 +1299,8 @@ function killEnemy(e){
   p.ult=Math.min(100,p.ult+(e.el?8:1.5)*p.ultM*(e.um||1));
   const col=e.d.col;sparks(e.x,e.y,e.el?30:12,col,140);for(let i=0;i<(e.el?10:4);i++)part(e.x,e.y,rnd(-60,60),rnd(-90,-30),rnd(.5,.8),col,3,{g:260});
   RINGS.push({x:e.x,y:e.y,r0:e.r*.5,r1:e.r*1.8,t:0,d:.2,col:'#ffffff'});
+  {const gc=/^#[0-9a-f]{6}$/i.test(col)?col:'#ffffff';if(LIGHTS.length<24)LIGHTS.push({x:e.x,y:e.y,r:e.r*(e.el?5:3)+14,t:e.el?.3:.18,d:e.el?.3:.18,col:gc});
+   if(e.el){for(let i=0;i<14;i++){const a=i/14*TAU,sp=rnd(120,220);part(e.x,e.y,Math.cos(a)*sp,Math.sin(a)*sp,rnd(.2,.4),i%2?'#ffffff':gc,3,{add:1})}hitStop(.04)}}
   shake=Math.max(shake,e.el?7:1.8);noise(.12,.04,2000);
   if(e.xp>0)dropXP(e.x,e.y,Math.max(1,Math.round(e.xp*(1+RUN.tier*.3))));
   if(Math.random()<e.gold*(1+p.luck*.06))for(let i=0;i<(e.el?6:1);i++)dropCoin(e.x,e.y);
@@ -2069,6 +2086,7 @@ function drawPickups(){
   drawMagGround();
   for(const g of GEMS){const b=Math.sin(time*6+g.x)*1,ag=g.age||0;if(!g.mag&&ag>4.5){if(Math.floor(ag*(ag>5.4?16:9))%2)continue;ctx.globalAlpha=Math.max(.3,(6-ag)/1.5)}ctx.drawImage(GEM[g.c],Math.round(g.x-3),Math.round(g.y-4+b));ctx.globalAlpha=1}
   for(const c of COINS){const f=Math.floor(time*10+c.ph)%4,ag=c.age||0;if(!c.mag&&ag>4.5){if(Math.floor(ag*(ag>5.4?16:9))%2)continue;ctx.globalAlpha=Math.max(.3,(6-ag)/1.5)}ctx.drawImage(COIN[f],Math.round(c.x-4),Math.round(c.y-4));ctx.globalAlpha=1}
+  if(!LQ){let n=0;for(const g of GEMS){if(++n>24)break;glow(g.x,g.y,9,GEMC[g.c],.3)}n=0;for(const c of COINS){if(++n>16)break;glow(c.x,c.y,8,'#ffd24a',.3)}}
   for(const k of PICKS){const b=Math.round(Math.sin(time*5)*1.5),im=k.k==='heart'?HEART:MAGP;if(k.t<17||Math.floor(time*8)%2)ctx.drawImage(im,Math.round(k.x-5),Math.round(k.y-5+b))}
   for(const m of MINES){ctx.drawImage(MINE[Math.floor(time*(m.arm>0?4:10))%2],Math.round(m.x-6),Math.round(m.y-6))}
   for(const c of CHESTS){const r=c.open?c.rar:c.minR,col=RAR[r].c;
