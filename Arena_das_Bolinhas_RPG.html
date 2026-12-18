@@ -7477,6 +7477,25 @@ Object.assign(FX.amuleto,{
 fxRoll=function(it){const L=FX[it.slot],ks=Object.keys(L).filter(k=>!(L[k].leg&&it.rar<4)&&!(L[k].ep&&it.rar<3));
   const nw=ks.filter(k=>L[k].leg||L[k].ep),k=nw.length&&Math.random()<.45?rpick(nw):rpick(ks.filter(k=>!L[k].leg&&!L[k].ep)),F=L[k];
   it.fx=k;it.fv=F.v[clamp(it.rar,1,4)-1];it.name=F.nm||SLOTS[it.slot].bases[it.tier]+' '+F.s;it.val=Math.round(it.val*(F.leg?1.6:1.3));return it};
+/* ============ ORDEM DOS EQUIPAMENTOS POR ILHA (18/12) ============
+   Antes as peças com efeito (as de arte própria) caíam em qualquer ilha e os status cresciam rápido demais.
+   Agora (no NORMAL) cada faixa de ilhas tem a sua vez:
+   ILHAS 1-2: peças simples, sem efeito, nível 0 · ILHAS 3-4: efeitos básicos só em RARO/ÉPICO, nível 1
+   ILHAS 5-6: efeitos básicos a partir do INCOMUM e a AURA no ÉPICO, nível 2 · MAPA 2: LENDÁRIOS com efeito próprio, nível 3-4
+   Prêmios "grátis" (loja, calendário, chefes semanais) continuam como eram. IMPOSSÍVEL: uma faixa acima. */
+const LOOTF=[[70,26,3.5,.5,0],[56,32,10,2,0],[44,33,17,6,0]];
+function lootSi(){return RUN&&state!=='menu'&&typeof RUN.si==='number'?RUN.si:curProg()}
+function lootFaixa(){if(RUN&&state!=='menu'&&(RUN.inf||RUN.wb||RUN.rv!==undefined))return 3;const si=lootSi();let f=si>=6?3:si>=4?2:si>=2?1:0;if(save.dif===3)f=Math.min(3,f+1);return f}
+function lootTier(){const f=lootFaixa();return f<3?f:lootSi()>=9||save.dif===3?4:3}
+{const o=dropTab;dropTab=function(){if(save.dif!==1)return o();const f=lootFaixa();return f<3?LOOTF[f]:o()}}
+let LOOTG=-1;
+{const o=fxRoll;fxRoll=function(it){if(LOOTG<0||LOOTG>=3)return o(it);
+  if(LOOTG===0||(LOOTG===1&&it.rar<2))return it;
+  const L=FX[it.slot],ks=Object.keys(L).filter(k=>!L[k].leg&&!(L[k].ep&&(LOOTG<2||it.rar<3)));
+  const k=rpick(ks),F=L[k];it.fx=k;it.fv=F.v[clamp(it.rar,1,4)-1];it.name=F.nm||SLOTS[it.slot].bases[it.tier]+' '+F.s;it.val=Math.round(it.val*1.3);return it}}
+{const o=genItem;genItem=function(tier,minR,free){if(free)return o(tier,minR,free);
+  LOOTG=lootFaixa();try{return o(Math.min(tier,lootTier()),minR,free)}finally{LOOTG=-1}}}
+
 /* COURAÇA QUE EVOLUI */
 const EVN=['COURAÇA DE PAPELÃO','COURAÇA DE BLOCOS','COURAÇA DE OURO'],EVR=[5,12,20];
 function evFase(it){const k=it.ek||0;return k>=1500?2:k>=300?1:0}
