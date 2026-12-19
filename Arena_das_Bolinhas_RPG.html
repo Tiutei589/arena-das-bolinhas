@@ -3449,7 +3449,12 @@ function scrHud(){const im=uimg('sc_dev');if(!im.complete||!im.naturalWidth)retu
 /* cartão do menu: o palco de fundo e ele pulando quando escolhido */
 function scrCard(g,on){const t=Date.now()/1000,bg=uimg('sc_palco');
   if(bg.complete&&bg.naturalWidth){g.save();g.imageSmoothingEnabled=true;g.globalAlpha=on?.95:.6;g.drawImage(bg,50,185,260,260,0,0,96,96);g.restore()}
-  if(on){const f=(t*2.3*8)%8,i=Math.floor(f),H=SCHZ.walk,jz=(H[i]+(H[(i+1)%8]-H[i])*(f-i))*.2;drawSpr(g,'scratch','walk',f,48,90-jz,1,60)}
+  if(on){/* apresentação: só curtindo a música — idle lento, balanço suave no tempo da batida, brilho e notas subindo devagar */
+    const bob=Math.sin(t*2.2)*1.3,pu=.5+.5*Math.sin(t*2.2),R=g.createRadialGradient(48,58,4,48,58,40);
+    R.addColorStop(0,'rgba(179,108,255,'+(.22+pu*.16)+')');R.addColorStop(1,'rgba(179,108,255,0)');g.fillStyle=R;g.fillRect(0,0,96,96);
+    drawSpr(g,'scratch','idle',t*3,48,90-bob,1,60);
+    for(let k=0;k<3;k++){const f=(t*.28+k/3)%1,x=48+(k%2?1:-1)*(24+k*3)+Math.sin(f*5+k)*3,y=70-f*44,a=Math.sin(f*Math.PI)*.85;
+      g.save();g.globalAlpha=a;g.fillStyle=SCNC[k%3];g.fillRect(Math.round(x),Math.round(y),3,3);g.fillRect(Math.round(x)+2,Math.round(y)-6,1,7);g.fillRect(Math.round(x)+2,Math.round(y)-6,3,1);g.restore()}}
   else drawSpr(g,'scratch','idle',t*8,48,90,1,60)}
 SKILL.scratch=function(){const L=evLv('s');scPulse(L,1);if(L>=3)SCHED.push({t:.35,f:()=>{if(state==='play'&&p&&p.id==='scratch')scPulse(L,.7)}});p.actAn='s1';p.actT=p.actMax=.5;floatTxt(p.x,p.y-30,'PULSO!','#5fe8ff',7)};
 ULT.scratch=function(){p.scU=1;p.scHit=0;p.inv=Math.max(p.inv,1.3);p.actAn='s2';p.actT=p.actMax=1;toast('DROP!',scCol());sfx(200,.5,'sawtooth',.05,900)};
