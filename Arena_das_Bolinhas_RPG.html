@@ -8655,5 +8655,35 @@ function blastStep(dt){
   return r}}
 /* SOBRECARGA (fogo + raio) também ganha a explosão */
 {const f=RXF['fogo+raio'];RXF['fogo+raio']=function(e){const r=f.apply(this,arguments);blast1(e.x,e.y,.9,.3);return r}}
+
+/* ============ 20/12 · CADA REAÇÃO COM CARA PRÓPRIA ============ */
+function rxVis(k,e){const x=e.x,y=e.y,ring=(r0,r1,d,c)=>RINGS.push({x,y,r0,r1,t:0,d,col:c});
+  if(k==='agua+fogo'){   /* VAPOR: nuvem branca que sobe */
+    for(let i=0;i<12;i++)part(x+rnd(-10,10),y+rnd(-4,4),rnd(-14,14),rnd(-60,-25),rnd(.6,1),i%3?'#eef8ff':'#b8c4d4',(rnd(3,5))|0);
+    ring(4,46,.5,'#eef8ff')}
+  else if(k==='fogo+gelo'){   /* DERRETEU: cacos de gelo caem e pingos de lava sobem */
+    for(let i=0;i<10;i++)part(x+rnd(-8,8),y-rnd(0,6),rnd(-40,40),rnd(-70,-20),rnd(.5,.8),i%2?'#7fe8ff':'#ffffff',3,{g:300});
+    for(let i=0;i<8;i++)part(x+rnd(-6,6),y,rnd(-30,30),rnd(-90,-40),rnd(.4,.7),'#ff8a1f',2,{g:200,add:1});
+    ring(4,40,.4,'#ff8a1f');ring(2,26,.3,'#7fe8ff')}
+  else if(k==='fogo+raio'){   /* SOBRECARGA: raios amarelos e laranja para todo lado + clarão */
+    for(let i=0;i<7;i++){const a=i/7*TAU+rnd(.4),L=rnd(40,70),pts=[[x,y]];for(let j=1;j<=4;j++){const r=L*j/4,aa=a+rnd(-.25,.25);pts.push([x+Math.cos(aa)*r,y+Math.sin(aa)*r])}
+      BOLTS.push({pts,t:.22,col:i%2?'#ffe34a':'#ff9a3a'})}
+    flash=Math.max(flash,.12);flashC='#ffd080'}
+  else if(k==='agua+gelo'){   /* CONGELOU: estrela de cristal + bloco de gelo no inimigo */
+    for(let i=0;i<8;i++){const a=i/8*TAU,c=Math.cos(a),n=Math.sin(a);for(let j=0;j<3;j++)part(x+c*4,y+n*4,c*(70+j*40),n*(70+j*40),.35,j?'#bff0ff':'#ffffff',j?2:3,{add:1})}
+    ring(6,e.r+28,.5,'#bff0ff');e.iceT=time+(e.boss?0:1.8)}
+  else if(k==='gelo+raio'){   /* ESTILHAÇOU: cacos voando e caindo */
+    for(let i=0;i<16;i++){const a=rnd(TAU),sp=rnd(80,190);part(x,y,Math.cos(a)*sp,Math.sin(a)*sp-40,rnd(.5,.9),i%3?'#cfe8ff':'#ffffff',(rnd(2,4))|0,{g:260})}
+    for(let i=0;i<3;i++){const a=rnd(TAU),L=rnd(26,44);BOLTS.push({pts:[[x,y],[x+Math.cos(a)*L*.5+rnd(-4,4),y+Math.sin(a)*L*.5+rnd(-4,4)],[x+Math.cos(a)*L,y+Math.sin(a)*L]],t:.18,col:'#e8f6ff'})}}
+  else if(k==='agua+raio'){   /* ELETROCUTAR: respingos azuis com faíscas */
+    for(let i=0;i<14;i++){const a=rnd(TAU);part(x+Math.cos(a)*6,y+Math.sin(a)*6,Math.cos(a)*rnd(40,90),Math.sin(a)*rnd(40,90)-60,rnd(.5,.8),i%2?'#5fb8ff':'#9fe8ff',2,{g:300,add:i%2})}
+    ring(4,40,.35,'#5fb8ff')}}
+{const o=elReact;elReact=function(e,a,b){const r=o.apply(this,arguments);if(r){try{rxVis([a,b].sort().join('+'),e)}catch(_){}}return r}}
+/* bloco de gelo em volta de quem congelou */
+{const o=drawShots;drawShots=function(){o.apply(this,arguments);if(!RUN)return;let n=0;ctx.save();
+  for(const e of EN){if(e.dead||e.warm>0||!(e.iceT>time&&e.stun>0))continue;if(++n>30)break;
+    const w=Math.round(e.r*2+4),x=Math.round(e.x-w/2),y=Math.round(e.y-w/2-2);
+    ctx.globalAlpha=.45;ctx.fillStyle='#9fe8ff';ctx.fillRect(x,y,w,w);ctx.globalAlpha=.85;ctx.fillStyle='#ffffff';ctx.fillRect(x+2,y+2,4,1);ctx.fillRect(x+2,y+2,1,4);ctx.fillRect(x+w-4,y+w-3,2,1)}
+  ctx.restore()}}
 </script>
 </body></html>
