@@ -8685,5 +8685,22 @@ function rxVis(k,e){const x=e.x,y=e.y,ring=(r0,r1,d,c)=>RINGS.push({x,y,r0,r1,t:
     const w=Math.round(e.r*2+4),x=Math.round(e.x-w/2),y=Math.round(e.y-w/2-2);
     ctx.globalAlpha=.45;ctx.fillStyle='#9fe8ff';ctx.fillRect(x,y,w,w);ctx.globalAlpha=.85;ctx.fillStyle='#ffffff';ctx.fillRect(x+2,y+2,4,1);ctx.fillRect(x+2,y+2,1,4);ctx.fillRect(x+w-4,y+w-3,2,1)}
   ctx.restore()}}
+
+/* ============ 20/12 · VISUAL DAS 4 REAÇÕES COM VENTO ============ */
+function windSwirl(x,y,n,cols,R,out,g,sz,add){for(let i=0;i<n;i++){const a=rnd(TAU),r=rnd(6,R*.5),sp=rnd(70,130),c=Math.cos(a),s=Math.sin(a);
+  part(x+c*r,y+s*r,-s*sp+c*out,c*sp+s*out,rnd(.4,.75),cols[i%cols.length],sz||2,{g:g||0,add:add===undefined?1:add})}}
+{const o=rxVis;rxVis=function(k,e){o.apply(this,arguments);const x=e.x,y=e.y,W='#7dffc0';
+  if(k==='fogo+vento'){   /* CHAMAS AO VENTO: redemoinho de fogo que se espalha */
+    windSwirl(x,y,18,['#ff7a2a','#ffd24a','#ff4a1a'],80,50,-20,3);windSwirl(x,y,6,[W],80,30,0,2);
+    LIGHTS.push({x,y,r:70,t:.3,d:.3,col:'#ff7a2a'})}
+  else if(k==='agua+vento'){   /* REDEMOINHO: espiral de gotas e vento verde */
+    windSwirl(x,y,14,['#5fb8ff','#9fe8ff','#ffffff'],84,-30,0,2);windSwirl(x,y,8,[W],84,-20,0,2);
+    RINGS.push({x,y,r0:50,r1:8,t:0,d:.45,col:W})}
+  else if(k==='raio+vento'){   /* TEMPESTADE: raios para fora com rajadas verdes */
+    for(let i=0;i<5;i++){const a=rnd(TAU),L=rnd(50,85),pts=[[x,y]];for(let j=1;j<=3;j++){const r=L*j/3,aa=a+rnd(-.3,.3);pts.push([x+Math.cos(aa)*r,y+Math.sin(aa)*r])}BOLTS.push({pts,t:.2,col:i%2?'#ffe34a':'#ffffff'})}
+    windSwirl(x,y,10,[W,'#ffe34a'],88,60,0,2);flash=Math.max(flash,.08);flashC='#fff2a0'}
+  else if(k==='gelo+vento'){   /* GELO AO VENTO: flocos de neve girando e caindo devagar */
+    windSwirl(x,y,18,['#ffffff','#bff0ff','#7fe8ff'],84,40,60,2,0);windSwirl(x,y,6,[W],84,25,0,2);
+    RINGS.push({x,y,r0:6,r1:70,t:0,d:.5,col:'#bff0ff'})}}}
 </script>
 </body></html>
