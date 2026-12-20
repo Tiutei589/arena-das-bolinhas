@@ -8592,18 +8592,6 @@ function dvDanger(){let m=9;const pr=p.r||8;
     for(let r=0;r<2;r++){const kk=Math.max(0,k-r*.18);if(kk<=0)continue;ctx.globalAlpha=(1-kk)*.8;ctx.strokeStyle=r?f.col:'#ffffff';ctx.lineWidth=2.4*(1-kk)+.6;ctx.beginPath();ctx.ellipse(f.x,f.y+9,8+kk*34,3+kk*13,0,0,TAU);ctx.stroke()}}
   for(let i=DFX.length-1;i>=0;i--)if(DFX[i].t>=.42)DFX.splice(i,1);
   ctx.restore()};
- /* pouca vida: tela acinzentada + vinheta escura + pulso de coração */
- const LH={a:0,l:0};
- const od2=draw;draw=function(){od2.apply(this,arguments);
-  const dt=Math.min(.1,Math.max(0,time-LH.l));LH.l=time;
-  const tgt=(state==='play'&&p&&p.maxhp>0&&p.hp>0)?clamp((.3-p.hp/p.maxhp)/.2,0,1):0;
-  LH.a+=(tgt-LH.a)*Math.min(1,dt*4);if(LH.a<.02)return;
-  const a=LH.a,w=cv.width,h=cv.height;ctx.save();ctx.setTransform(1,0,0,1,0,0);
-  ctx.globalCompositeOperation='saturation';ctx.globalAlpha=.92*a;ctx.fillStyle='#808080';ctx.fillRect(0,0,w,h);
-  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.2*a;ctx.fillStyle='#8a94a8';ctx.fillRect(0,0,w,h);
-  const g=ctx.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,h*.75);g.addColorStop(0,'rgba(10,14,28,0)');g.addColorStop(1,'rgba(10,14,28,.7)');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  const hb=Math.pow(Math.max(0,Math.sin(time*(5+3*a))),6);if(hb>.02&&typeof VIGR!=='undefined'){ctx.globalAlpha=.35*a*hb;ctx.drawImage(VIGR,0,0,w,h)}
-  ctx.restore()};
 }
 /* ---------- Altar: Almas e Abismo na mesma tela, em abas ---------- */
 function altarTabs(i){const B=(a,t,on)=>'<button class="'+(on?'g':'p')+'" data-a="'+a+'" style="flex:1;font-size:12px;padding:6px 4px'+(on?'':';opacity:.8')+'">'+t+'</button>';
