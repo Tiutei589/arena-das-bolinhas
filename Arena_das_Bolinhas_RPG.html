@@ -931,6 +931,7 @@ const FX={
  arma:{
   fogo:{s:'DE FOGO',n:'CHAMAS',col:'#ff7a1a',v:[3,4,6,8],d:v=>'GOLPES QUEIMAM O INIMIGO ('+v+' POR TIQUE)'},
   gelo:{s:'DE GELO',n:'GELO',col:'#9fdcff',v:[20,28,36,45],d:v=>'GOLPES DEIXAM O INIMIGO '+v+'% MAIS LENTO'},
+  agua:{s:'DA MARÉ',n:'ÁGUA',col:'#3a9bff',v:[8,12,16,20],d:v=>'GOLPES MOLHAM E DEIXAM O INIMIGO '+v+'% MAIS LENTO (REAGE COM FOGO, GELO E RAIO)'},
   raio:{s:'DO RAIO',n:'RAIO',col:'#ffe14a',v:[8,11,14,18],d:v=>v+'% DE CHANCE DE SOLTAR UM RAIO EM 3 INIMIGOS'},
   vamp:{s:'DE SANGUE',n:'VAMPIRO',col:'#ff3a5a',v:[2,3,4,5],d:v=>v+'% DO DANO VIRA VIDA'},
   peso:{s:'DE CHUMBO',n:'PESO',col:'#c9a27a',v:[6,9,12,15],d:v=>v+'% DE CHANCE DE ATORDOAR'},
@@ -952,8 +953,9 @@ function fxLine(it){const F=fxDef(it);return F?'<br><span style="color:'+F.col+'
 function fxBadge(it){const F=fxDef(it);return F?'<span class="fxb" style="--c:'+F.col+'"></span>':''}
 let FXLOCK=0;
 function fxHit(e,d){const F=p.efx;FXLOCK=1;try{
-  if(F.fogo){e.burn=2.6;e.burnD=Math.max(e.burnD,F.fogo*(1+RUN.tier*.5))}
-  if(F.gelo){e.slow=Math.max(e.slow||0,1);e.slowF=Math.min(e.slowF||1,1-F.gelo/100*(e.boss?.5:1));if(Math.random()<.2)part(e.x+rnd(-e.r,e.r)*.6,e.y-rnd(e.r),0,-12,.4,'#bff0ff',2)}
+  if(F.fogo){e.burn=2.6;e.burnD=Math.max(e.burnD,F.fogo*(1+RUN.tier*.5));elHit(e,'fogo')}
+  if(F.agua){e.slow=Math.max(e.slow||0,.8);e.slowF=Math.min(e.slowF||1,1-F.agua/100*(e.boss?.5:1));elHit(e,'agua');if(Math.random()<.25)part(e.x+rnd(-e.r,e.r)*.6,e.y-rnd(e.r),0,22,.4,'#5fb0ff',2)}
+  if(F.gelo){elHit(e,'gelo');e.slow=Math.max(e.slow||0,1);e.slowF=Math.min(e.slowF||1,1-F.gelo/100*(e.boss?.5:1));if(Math.random()<.2)part(e.x+rnd(-e.r,e.r)*.6,e.y-rnd(e.r),0,-12,.4,'#bff0ff',2)}
   if(F.vamp&&p.hp<p.maxhp){let bd=p.vampB===undefined?p.maxhp*.03:p.vampB;bd=Math.min(p.maxhp*.03,bd+(time-(p.vampT===undefined?time:p.vampT))*p.maxhp*.02);p.vampT=time;const h=Math.min(d*F.vamp/100,p.maxhp*.01,bd);p.vampB=bd-h;p.hp=Math.min(p.maxhp,p.hp+h)}
   if(F.peso&&!e.dead&&Math.random()<F.peso/100){e.stun=Math.max(e.stun,e.boss?.2:.8);sparks(e.x,e.y-e.r,5,'#ffe9a0',70,1)}
   if(F.raio&&Math.random()<F.raio/100){const n=nearest(e.x,e.y,110,new Set([e]));if(n)chainZap(e.x,e.y,n,3,d*.6,.15,90)}
@@ -1538,7 +1540,7 @@ function chainZap(x,y,first,n,dmg,stun,hop){const hit=[first],set=new Set([first
   for(let k=1;k<n;k++){const nx=nearest(cur.x,cur.y,hop,set);if(!nx)break;set.add(nx);hit.push(nx);cur=nx}
   const seg=[[x,y]];let px=x,py=y;
   for(const e of hit){for(let k=1;k<5;k++)seg.push([lerp(px,e.x,k/5)+rnd(-5,5),lerp(py,e.y,k/5)+rnd(-5,5)]);seg.push([e.x,e.y]);px=e.x;py=e.y;
-    dmgEnemy(e,dmg,{stun,col:'#9fe8ff',quiet:1});sparks(e.x,e.y,4,'#bff0ff',90,1);LIGHTS.push({x:e.x,y:e.y,r:34,t:.15,d:.15,col:'#9fe8ff'})}
+    dmgEnemy(e,dmg,{stun,col:'#9fe8ff',quiet:1,el:'raio'});sparks(e.x,e.y,4,'#bff0ff',90,1);LIGHTS.push({x:e.x,y:e.y,r:34,t:.15,d:.15,col:'#9fe8ff'})}
   BOLTS.push({pts:seg,t:.2,col:'#7fe8ff'});return hit.length}
 function zapTick(dt){p.atkT=(p.atkT||0)-dt;if(p.atkT>0)return;
   const rate=p.rot/p.h.rot,R=95*(p.len/p.h.len),f=nearest(p.x,p.y,R);if(!f){p.atkT=.08;return}
@@ -8607,5 +8609,51 @@ function dvDanger(){let m=9;const pr=p.r||8;
 function altarTabs(i){const B=(a,t,on)=>'<button class="'+(on?'g':'p')+'" data-a="'+a+'" style="flex:1;font-size:12px;padding:6px 4px'+(on?'':';opacity:.8')+'">'+t+'</button>';
   return '<div style="display:flex;gap:6px;margin:2px 0 8px">'+B('altarAlmas','ALMAS',i===0)+B('abyAlt','◆ ABISMO (ANÉIS)',i===1)+'</div>'}
 
+
+/* ============ 20/12 · EXPLOSÃO 1 (SPRITE + CHOQUE): flipbook de pixels, anel, pedras quicando e tremida ============ */
+const BLASTS=[],ROCKS=[];let BLASTCD=0,HORDECD=0,BLASTKT=[],BLASTFR=null;
+function blastFrames(){if(BLASTFR)return BLASTFR;BLASTFR=[];
+  const N=24,hs=(x,y,f)=>{const v=Math.sin(x*12.9898+y*78.233+f*37.719)*43758.5453;return v-Math.floor(v)};
+  for(let f=0;f<8;f++)BLASTFR.push(mk(N,N,g=>{const t=f/7,c=N/2-.5,R=3+8.5*Math.sin(Math.min(1,t*1.5)*Math.PI/2);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const dx=x-c,dy=y-c,lump=1+.18*Math.sin(Math.atan2(dy,dx)*5+f*1.3)+hs(x>>1,y>>1,f)*.45-.2,d=Math.hypot(dx,dy)/(R*lump);
+      if(d>1)continue;
+      if(t>=.6&&hs(x,y,f+9)<(t-.55)*1.7)continue;
+      let col;
+      if(t<.3)col=d<.5?'#fff7c2':d<.85?'#ffd24a':'#ff8a1f';
+      else if(t<.6)col=d<.3?'#ffe9a0':d<.6?'#ff8a1f':d<.9?'#d9382b':'#7a2a24';
+      else col=d<.45?'#d9382b':d<.8?'#6a3a3a':'#3a3040';
+      pr(g,x,y,1,1,col)}}));
+  return BLASTFR}
+function blast1(x,y,s,cd){s=s||1;
+  if(!RUN||state!=='play'||RUN.fren||FXQ<.35||time<BLASTCD||BLASTS.length>=4)return;BLASTCD=time+(cd||.3);
+  blastFrames();BLASTS.push({x,y,t:0,d:.55,s});
+  RINGS.push({x,y,r0:4*s,r1:64*s,t:0,d:.34,col:'#ffd24a'});RINGS.push({x,y,r0:2,r1:40*s,t:0,d:.22,col:'#ffffff'});
+  LIGHTS.push({x,y,r:70*s,t:.25,d:.25,col:'#ff8a1f'});
+  const n=Math.max(4,Math.round(12*Math.min(1,FXQ+.15))),RC=['#ffb54a','#ff8a1f','#8a7a78','#5a4a52'];
+  for(let i=0;i<n;i++){const a=rnd(TAU),sp=rnd(50,130)*s;ROCKS.push({x,y,z:rnd(2,6),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7,vz:rnd(120,230)*Math.sqrt(s),t:0,life:rnd(.9,1.3),sz:Math.random()<.35?3:2,c:RC[(Math.random()*4)|0]})}
+  shake=Math.max(shake,7*s);hitStop(.02);sfx(120,.25,'sawtooth',.05,40)}
+function blastStep(dt){
+  for(const b of BLASTS)b.t+=dt;keep(BLASTS,b=>b.t<b.d);
+  for(const r of ROCKS){r.t+=dt;r.x=clamp(r.x+r.vx*dt,0,A);r.y=clamp(r.y+r.vy*dt,0,A);r.vz-=520*dt;r.z+=r.vz*dt;
+    if(r.z<0){r.z=0;r.vz=Math.abs(r.vz)>60?-r.vz*.5:0;const f=r.vz?.8:.88;r.vx*=f;r.vy*=f}}
+  keep(ROCKS,r=>r.t<r.life)}
+{const o=fxStep;fxStep=function(dt){o.apply(this,arguments);blastStep(dt)}}
+{const o=clearWorld;clearWorld=function(){o.apply(this,arguments);BLASTS.length=0;ROCKS.length=0;BLASTKT=[]}}
+{const o=drawShots;drawShots=function(){o.apply(this,arguments);if(!BLASTS.length&&!ROCKS.length)return;
+  const fr=blastFrames();ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const b of BLASTS){const i=Math.min(7,(b.t/b.d*8)|0),sz=Math.round(60*b.s);ctx.drawImage(fr[i],Math.round(b.x-sz/2),Math.round(b.y-sz/2),sz,sz)}
+  for(const r of ROCKS){ctx.globalAlpha=Math.min(1,(r.life-r.t)/.3);ctx.fillStyle='#000000';ctx.globalAlpha*=.35;ctx.fillRect(Math.round(r.x),Math.round(r.y+1),r.sz+1,1);
+    ctx.globalAlpha=Math.min(1,(r.life-r.t)/.3);ctx.fillStyle=r.c;ctx.fillRect(Math.round(r.x),Math.round(r.y-r.z),r.sz,r.sz)}
+  ctx.restore()}}
+/* quando explode: chefe de elite, inimigo grande ou horda caindo junta (5 mortes em 0,7 s) */
+{const o=killEnemy;killEnemy=function(e){const w=e.dead,r=o.apply(this,arguments);
+  if(!w&&e.dead&&!e.boss&&RUN&&state==='play'&&!RUN.fren){try{
+    BLASTKT.push(time);while(BLASTKT.length&&time-BLASTKT[0]>.7)BLASTKT.shift();
+    if(e.el)blast1(e.x,e.y,1,.4);else if(e.r>=13)blast1(e.x,e.y,.8,.5);
+    else if(BLASTKT.length>=5&&time>=HORDECD){HORDECD=time+1.5;blast1(e.x,e.y,.7,.5)}}catch(_){}}
+  return r}}
+/* SOBRECARGA (fogo + raio) também ganha a explosão */
+{const f=RXF['fogo+raio'];RXF['fogo+raio']=function(e){const r=f.apply(this,arguments);blast1(e.x,e.y,.9,.3);return r}}
 </script>
 </body></html>
