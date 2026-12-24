@@ -66,12 +66,17 @@ _Atualizado em 24/12/2026. Vale sobre qualquer resumo antigo._
 - Libera no dia 21 do calendário (`save.cal.hero21`).
 - Montado na espada, chicote sozinho (ponta dói mais). Botão da espada (tecla 1): ela luta sozinha por uns 8 s, cai roncando, ele assobia e monta. Skill: atravessa o mapa, chapéu volta voando. ULT: grito e boiada no mapa todo, 35% de chance de vaca dourada com moedas, vaca atrasada no fim.
 - Cartas só dele: Chicote Comprido, Café Forte.
+- Chicote com arte (`vqWhip`, folhas `vq_whip` e `vq_wbody`, tabelas `VQW`/`VQB`): a corda nasce na ponta do cabo que ele morde (`p.qTip`) e estala no alcance exato (0,15 s). A pé, usa a corda com cabo.
+- Tela de escolha (`vqCard`): sempre em cima da espada; bravo, cara feia, sorriso do último quadro do IRAAA.
+
+**Bug do gigante na tela (corrigido em 24/12)**
+- `time` volta a 0 em cada partida. O que guarda `time` fora de `RUN`/`p` precisa zerar no `clearWorld`. A animação de morte (`GH`, `drawGhosts`) não zerava: inimigo da partida anterior aparecia centenas de vezes maior, encolhendo e piscando escuro.
+
+**Decidido:** as cartas dos chefes ficam como estão (retrato do chefe).
 
 **Botões no Dev:** marcar semanal vencido, +3 sementes, +50 espólios.
 
 ## Em aberto
 - Vaqueiro: opcional, letreiro IRAAAAA! (prompt 10) no lugar do texto do grito.
-- Arte das 4 cartas e dos espólios (hoje usa o retrato do chefe).
-- Dia 21 do calendário segue sem personagem definido.
 - Sugeridos, não decididos: "!" em cima do herói também na luta da Lâmina; golpe próprio da fase final com pedaços de fita.
 - Futuro: chefes que leem os movimentos do jogador.
