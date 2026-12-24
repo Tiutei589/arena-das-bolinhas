@@ -57,17 +57,22 @@ _Atualizado em 24/12/2026. Vale sobre qualquer resumo antigo._
 **Vulto (herói novo, lendário, o espírito do campeão)**
 - Código: bloco `VULTO · O ESPÍRITO DO CAMPEÃO`; `vuTick`, `vuHero`, `vuDraw`, `vuRib`, `vuWorld`, `vuDie`, `vuCard`. Atlas `vulto`, `vultog` (dourado), `vultof` (fantasma). Folhas originais em `interface/vulto/`.
 - Libera só com espólios da Lâmina: 100 da carta + 100 dele (`save.ct.h`). No Dev dá para liberar direto.
-- Corte em arco sozinho; a cada 3, giro completo. Skill: fita puxa 6 inimigos e corta. ULT: Corte do Mundo + 5 s dourado. Ao morrer: fantasma 6 s, encher a barra devolve 35% da vida (1x por partida, não no Abismo).
+- Corte em arco sozinho; a cada 3, giro completo. Skill: fita puxa 6 inimigos e corta. ULT: Corte do Mundo + 5 s dourado. Ao morrer: fantasma automático por 7 s; derrotar 8 inimigos (golpe em chefe conta 0,7) devolve 35% da vida, senão é morte certa (1x por partida, não no Abismo). A Fênix comprada é gasta antes.
 - Cartas só dele: Lâmina Gêmea, Vontade de Ferro. Dano medido: 183 por s (Nico 100, Bolha 341).
 - Dourado, fantasma, morte e ícones saíram das artes que já existiam; não precisa das folhas 5 a 10.
 
-**Vaqueiro (herói novo, lendário, engraçado)**
+**Vaqueiro (herói novo, ÉPICO, engraçado)**
 - Código: bloco `VAQUEIRO (lendário`; `vqTick`, `vqHero`, `vqDraw`, `vqTroca`, `vqDash`, `vqBoiada`, `vqCows`, `vqUI` (botão da espada), `vqCard`. Folhas em `interface/vaqueiro/`.
 - Libera no dia 21 do calendário (`save.cal.hero21`).
 - Montado na espada, chicote sozinho (ponta dói mais). Botão da espada (tecla 1): ela luta sozinha por uns 8 s, cai roncando, ele assobia e monta. Skill: atravessa o mapa, chapéu volta voando. ULT: grito e boiada no mapa todo, 35% de chance de vaca dourada com moedas, vaca atrasada no fim.
 - Cartas só dele: Chicote Comprido, Café Forte.
 - Chicote com arte (`vqWhip`, folhas `vq_whip` e `vq_wbody`, tabelas `VQW`/`VQB`): a corda nasce na ponta do cabo que ele morde (`p.qTip`) e estala no alcance exato (0,15 s). A pé, usa a corda com cabo.
 - Tela de escolha (`vqCard`): sempre em cima da espada; bravo, cara feia, sorriso do último quadro do IRAAA.
+
+**Telas e avisos**
+- Girar a tela: cortina `CORTINA DA TROCA DE TELA` (`TROCA`, fim do arquivo) cobre, congela a partida e só abre com a tela parada.
+- Ímã na cabeça (`magHd`) só com o item ÍMÃ. Heróis bloqueados: sombra inteira em `sombraCard`.
+- Semanais: em vez de COMO VENCER, `DICAS` bobas sem spoiler (3 sorteadas; não contar golpes do chefe).
 
 **Bug do gigante na tela (corrigido em 24/12)**
 - `time` volta a 0 em cada partida. O que guarda `time` fora de `RUN`/`p` precisa zerar no `clearWorld`. A animação de morte (`GH`, `drawGhosts`) não zerava: inimigo da partida anterior aparecia centenas de vezes maior, encolhendo e piscando escuro.
