@@ -1,47 +1,63 @@
-# Arena das Bolinhas: Crônicas — resumo para continuar em chat novo
-_Atualizado em 14/12/2026_
+# Arena das Bolinhas: resumo para chat novo
+_Atualizado em 24/12/2026. Vale sobre qualquer resumo antigo._
+
+## REGRAS (para economizar tokens)
+1. Leia só este arquivo primeiro. Não releia conversas antigas nem os outros MDs sem precisar.
+2. **Nunca abra o HTML inteiro** (38 MB, imagens embutidas). Use `grep -n "marcador"` e corte as linhas: `sed -n 'A,Bp' arquivo | cut -c1-900`.
+3. Edite por troca de trecho exato (script Python com `assert count==1`), nunca reescrevendo o arquivo.
+4. Teste no Chrome sem tela antes de entregar: chamar `update(1/60)` em laço e `draw()` para fotos. Remover `#boot`, zerar `RUN.pending` e `RUN.intro`.
+5. Responder em português, curto. Enviar ao `main` só com o sim do Marcelo (cada envio gera APK e versão nova).
+6. Ao fim de uma etapa grande, atualizar este MD em vez de criar outro.
 
 ## Projeto
-- **Jogo:** `Arena_das_Bolinhas_RPG.html` (tudo embutido, ~50 MB; o código é editado direto nele).
-- **Repositório:** GitHub `Tiutei589/arena-das-bolinhas`. O APK é montado sozinho a cada envio e sai em Releases.
-- **Celular:** pasta `/sdcard/arena das bolinhas`; atalhos `jogar` e `atualizar` no Termux. Celular cheio: o Claude edita e envia ao GitHub.
-- **Save:** localStorage `arena_rpg_v3`.
-- **App Android:** pacote `com.marcelochristian.arenabolinhas` (distribuição limitada, fora da Play Store).
+- Jogo: `Arena_das_Bolinhas_RPG.html` (tudo embutido). Repositório `Tiutei589/arena-das-bolinhas`.
+- Envio ao `main` monta o APK sozinho; o texto do commit vira as "Novidades" no jogo. Versão = build - 105 (dividido em 0.x).
+- Save: localStorage `arena_rpg_v3`, objeto `save`, grava com `persist()`.
+- Estilo: pixel art 16-bit, "Caixa de Brinquedos". Heróis são bolinhas, sem pés e sem anime. Sem mecânica nova de raio. Marcelo gera as artes por prompt (fundo chapado #FF00FF ou #00FF00).
+- Dificuldades: NORMAL (`save.dif` 1) e DIFÍCIL (3).
+- Semanais em rodízio de 4 semanas: Gnomo (`g`), Colosso (`c`), Rei Caído (`r`), Lâmina (`e`). No Dev, `save.wbForce` troca.
 
-## Como está
-- Visual "Caixa de Brinquedos"; heróis são bolinhas próprias (sem anime).
-- No início escolhe entre Kaze e Tora; bloqueados aparecem como sombra e "???".
-- Dificuldades: só **Normal** (facilita e dificulta conforme o jogo) e **Impossível**.
-- Mapa 2 libera ao vencer qualquer chefe semanal no Normal.
-- Ateliê Vodu é local à parte. Abismo sem cura (só a lareira).
-- Cemitério: chefe **Mão Colossal** (onda 5) e fantasminha aliado.
-- Sem nada pago por enquanto.
+## Onde fica no código (buscar com grep)
+| Assunto | Marcador |
+|---|---|
+| Lâmina do Campeão | `BOSS SEMANAL 4` · IA `function esAI` · por quadro `function esTick` · desenho `function esDraw` |
+| Fita vermelha | `function esGrab`, `function esExec` |
+| Fôlego e exaustão | `function esSta`, `esBreak`, `esTired`, `esStaBar` |
+| Duelo | `function esDuelGo`, `esDuel`, `esTap` |
+| Cena de derrota | `const ESD=`, `function esEnd` (artes `es_die`, `es_soul`) |
+| Batalha automática | `BATALHA AUTOMÁTICA DOS SEMANAIS` · `waChance`, `waGo`, `waHtml` |
+| Semente do Abismo | `SEM_H`, `function semCai` |
+| Espólios e cartas | `ESPÓLIOS E CARTA DO CHEFE` · `CTS`, `spGive`, `spHtml` |
+| Esquiva e parry | `SISTEMA DE DESVIO` |
+| Prêmio do semanal | `wbEnd` |
 
-## Feito nesta sessão (ainda NÃO enviado ao GitHub)
-- Mão Colossal: não mostra mais a palma virada para cima, só dorso e nós dos dedos.
-- Mão Colossal: braço do soco completado (virava listras no topo).
-- **Sala de espera** pronta: fundo vazio + peças separadas (portal girando, baú = mochila, enfeites, herói no tapete). Abre pelo botão da tela de vitória; 1 min, pausa com a mochila aberta, no zero segue para a próxima fase.
+## Feito em 24/12 (enviado ao `main`)
+**Lâmina do Campeão**
+- 12% mais rápida em tudo (`ES_V=1.12`).
+- Fita vermelha: agarra e dá 8 a 10 cortes + corte em X (uns 50% da vida no Normal, 75% no Difícil). Dash evita, ULT solta. Só nas fases 1 e 2.
+- Mergulho mais rápido, tempo sorteado, aviso de uns 0,35 s (andar não basta). Finta abaixo de 60% de vida.
+- Fôlego (barra amarela): acerto gasta 0,9%, dash perfeito 10%, parry 18%. Zerou: exausta uns 5 s, dano +60%; volta com onda e 3 golpes (4 na fúria).
+- Duelo: parry na investida; tocar rápido (uns 5 por segundo). Ganhar tira 40% do fôlego.
+- Fúria aos 20%: velocidade 1,55x, dano +12%, emenda golpes.
+- Derrota: trinca, joia estoura, parte ao meio; o espírito do campeão sai, se curva e vira luz.
 
-## Falta
-- Conferir a mão jogando.
-- Subir a versão depois dos ajustes.
-- Modo desafio opcional (vencer dá bônus, perder começa com menos vida).
-- Mapa 3 de formas geométricas (só Impossível/difícil, ainda em conversa); relíquia do Vodu como chave.
-- Reações entre elementos e aviso no tutorial; armas novas (ciclone, lâminas).
-- Orbs de XP em níveis e outros pedidos de 14/12: conferir no jogo o que já entrou.
+**Batalha automática (4 semanais)**
+- Libera ao vencer o chefe na mão, até a semana virar. 3 por dia no total; semente dá +1.
+- Chance = 5% + 55% / (1 + (exigida/força)^1,6) + 2% por vitória na mão (máx. 10%), entre 5% e 65%.
+- Sorteio de 1 a 100; os 15% de baixo da chance = vitória perfeita.
 
-## Atualização 14/12 — mapa novo (ainda NÃO enviado ao GitHub)
-- Mapa virou carrossel: uma ilha grande por tela, arrasto/setas, cartão fixo com JOGAR. Módulo "MAPA EM CARROSSEL" no fim do HTML.
-- Arte nova pixel art 16 bits em 10 ilhas (áreas 1 a 9 e Frenesi). Laboratório, Colosso, Abismo, Mina e Vodu seguem com a arte antiga.
-- Próximo combinado: portal dentro da arena no lugar da sala de espera (a trilha entre ondas foi recusada). Ideias: tutorial com mão apontando; evento próprio "Caixa Surpresa".
-- "Melhor onda" e "baú da área" apareceram só na prévia; não existem no jogo.
+**Semente do Abismo**
+- Média de 0,5 por hora: 1 min 0,8% · 10 min 8% · 1 h 39% (9% de duas ou mais).
 
-- 14/12 (noite): sala de espera REMOVIDA a pedido (vale sobre o que está acima); resultado voltou a ter "PRÓXIMA ÁREA".
+**Espólios e cartas**
+- 100 espólios do chefe = carta dele, buff permanente para todos os heróis; as cartas somam.
+- Na mão: até 10 por semana pelo melhor dano + 35 na vitória. Automático: 4-8 vitória, 12-15 perfeita, 1 derrota. Carta pronta: espólio vira $15.
+- Lâmina: a cada 10 s, 5 cortes no inimigo mais perto, +5% dano. Rei: +15% ouro, +6% dano. Gnomo: -6% recarga, +5% velocidade. Colosso: +10% vida, +8 armadura.
 
+**Botões no Dev:** marcar semanal vencido, +3 sementes, +50 espólios.
 
-## Nico (herói novo, lendário, 400k)
-- Ovo de pano com 3 espadas giratórias (passiva). Skill: ESPADAS ABERTAS (abrem p/ fora). ULT: ESTRELA DE 5 ESPADAS (pentagrama, dano nas arestas).
-- Espadas ficam vermelhas conforme ele fica forte (nível + dano), com brilho, rastro e brasas.
-- Carta MUTAÇÃO (só do Nico, até 5x): +12% dano, -6% vida máx; ele fica mais bizarro (3º olho, rachaduras roxas, olhos flutuantes, aura).
-- Código: bloco 'NICO' logo após SPR.fada (HEROES.nico, nicoTick/nicoDraw, SKILL/ULT.nico). Evoluções de skill/ult em EVD.nico.
-- Sprites: SPR.nico (idle, walk, dash, s1, s2, hit, knock) e SPR.nicosel (apresentação na escolha).
+## Em aberto
+- Arte das 4 cartas e dos espólios (hoje usa o retrato do chefe).
+- Herói novo a partir do espírito do campeão; ideia: ser o prêmio do dia 21 do calendário.
+- Sugeridos, não decididos: "!" em cima do herói também na luta da Lâmina; golpe próprio da fase final com pedaços de fita.
+- Futuro: chefes que leem os movimentos do jogador.
