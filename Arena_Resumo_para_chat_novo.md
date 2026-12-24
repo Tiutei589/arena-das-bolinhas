@@ -54,10 +54,24 @@ _Atualizado em 24/12/2026. Vale sobre qualquer resumo antigo._
 - Na mão: até 10 por semana pelo melhor dano + 35 na vitória. Automático: 4-8 vitória, 12-15 perfeita, 1 derrota. Carta pronta: espólio vira $15.
 - Lâmina: a cada 10 s, 5 cortes no inimigo mais perto, +5% dano. Rei: +15% ouro, +6% dano. Gnomo: -6% recarga, +5% velocidade. Colosso: +10% vida, +8 armadura.
 
+**Vulto (herói novo, lendário, o espírito do campeão)**
+- Código: bloco `VULTO · O ESPÍRITO DO CAMPEÃO`; `vuTick`, `vuHero`, `vuDraw`, `vuRib`, `vuWorld`, `vuDie`, `vuCard`. Atlas `vulto`, `vultog` (dourado), `vultof` (fantasma). Folhas originais em `interface/vulto/`.
+- Libera só com espólios da Lâmina: 100 da carta + 100 dele (`save.ct.h`). No Dev dá para liberar direto.
+- Corte em arco sozinho; a cada 3, giro completo. Skill: fita puxa 6 inimigos e corta. ULT: Corte do Mundo + 5 s dourado. Ao morrer: fantasma 6 s, encher a barra devolve 35% da vida (1x por partida, não no Abismo).
+- Cartas só dele: Lâmina Gêmea, Vontade de Ferro. Dano medido: 183 por s (Nico 100, Bolha 341).
+- Dourado, fantasma, morte e ícones saíram das artes que já existiam; não precisa das folhas 5 a 10.
+
+**Vaqueiro (herói novo, lendário, engraçado)**
+- Código: bloco `VAQUEIRO (lendário`; `vqTick`, `vqHero`, `vqDraw`, `vqTroca`, `vqDash`, `vqBoiada`, `vqCows`, `vqUI` (botão da espada), `vqCard`. Folhas em `interface/vaqueiro/`.
+- Libera no dia 21 do calendário (`save.cal.hero21`).
+- Montado na espada, chicote sozinho (ponta dói mais). Botão da espada (tecla 1): ela luta sozinha por uns 8 s, cai roncando, ele assobia e monta. Skill: atravessa o mapa, chapéu volta voando. ULT: grito e boiada no mapa todo, 35% de chance de vaca dourada com moedas, vaca atrasada no fim.
+- Cartas só dele: Chicote Comprido, Café Forte.
+
 **Botões no Dev:** marcar semanal vencido, +3 sementes, +50 espólios.
 
 ## Em aberto
+- Vaqueiro: opcional, letreiro IRAAAAA! (prompt 10) no lugar do texto do grito.
 - Arte das 4 cartas e dos espólios (hoje usa o retrato do chefe).
-- Herói novo a partir do espírito do campeão; ideia: ser o prêmio do dia 21 do calendário.
+- Dia 21 do calendário segue sem personagem definido.
 - Sugeridos, não decididos: "!" em cima do herói também na luta da Lâmina; golpe próprio da fase final com pedaços de fita.
 - Futuro: chefes que leem os movimentos do jogador.
