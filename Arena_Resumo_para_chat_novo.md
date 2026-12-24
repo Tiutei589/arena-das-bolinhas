@@ -74,6 +74,13 @@ _Atualizado em 24/12/2026. Vale sobre qualquer resumo antigo._
 - Ímã na cabeça (`magHd`) só com o item ÍMÃ. Heróis bloqueados: sombra inteira em `sombraCard`.
 - Semanais: em vez de COMO VENCER, `DICAS` bobas sem spoiler (3 sorteadas; não contar golpes do chefe).
 
+**Tutorial novo (24/12, 5 passos)**
+- Código: bloco `TUTORIAL (primeira partida)`: `TSTEP`, `tutDummy` (slime da tacada), `tutWall`, `tutDraw` (setas), `tutGems`, `tutBar`, `tutEnd`. Painéis em `TVD`.
+- Entrada: escolha com estilo (`ST_LINHA`), 1 painel (`bemvindo`), mapa só com aviso curto. Os textos longos (`entrada`, `ilhas`) ficam só em Opções > ?.
+- Treino: andar, arma, dash joga o slime na parede, skill + ult com nome do herói, gemas e carta de verdade. Nenhum passo passa por tempo.
+- Faixa `#tutBox` fica entre a arena e os botões (deitado: no alto). Depois da 1ª partida: painel `pos1`; a dica do herói vem no próximo JOGAR.
+- Desenho das ilhas é `drawWorld`; `mundo()` é só do Ateliê Vodu.
+
 **Bug do gigante na tela (corrigido em 24/12)**
 - `time` volta a 0 em cada partida. O que guarda `time` fora de `RUN`/`p` precisa zerar no `clearWorld`. A animação de morte (`GH`, `drawGhosts`) não zerava: inimigo da partida anterior aparecia centenas de vezes maior, encolhendo e piscando escuro.
 
