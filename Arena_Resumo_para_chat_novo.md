@@ -74,6 +74,11 @@ _Atualizado em 25/12/2026. Vale sobre qualquer resumo antigo._
 - Ímã na cabeça (`magHd`) só com o item ÍMÃ. Heróis bloqueados: sombra inteira em `sombraCard`.
 - Semanais: em vez de COMO VENCER, `DICAS` bobas sem spoiler (3 sorteadas; não contar golpes do chefe).
 
+**Correções (25/12)**
+- Gnomo travava invencível em 50%: a Íris (Mapa 3) gastava o `e.trT` dele. O `trT` da Íris agora só vale para `e.t==='iris'`; não reaproveitar `trT` em chefe novo.
+- ZERAR: desliga o `persist` e apaga também a cópia `arena_rpg_v3_bak`.
+- Testado: ilha 1 inteira, save ao reabrir e os 4 semanais até a vitória.
+
 **Tutorial novo (24/12, 6 passos)**
 - Código: bloco `TUTORIAL (primeira partida)`: `TSTEP`, `tutDummy` (slime da tacada), `tutWall`, `tutDraw` (setas), `tutGems`, `tutBar`, `tutEnd`. Painéis em `TVD`.
 - Entrada: escolha com estilo (`ST_LINHA`), 1 painel (`bemvindo`), mapa só com aviso curto. Os textos longos (`entrada`, `ilhas`) ficam só em Opções > ?.

@@ -4349,7 +4349,7 @@ $('panelBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]'
   if(a==='tut'){save.tut=0;persist();closePanel();toastMenu('TUTORIAL NA PRÓXIMA PARTIDA DA ÁREA 1');return}
   if(a==='abyAlt'){openAbyAltar();return}if(a==='altarAlmas'){openAltar();return}if(a==='ring'){craftRing(b.dataset.k);return}
   if(a==='exp'){saveExport();return}if(a==='imp'){saveImport();return}if(a==='svok'){saveImpOk();return}
-  if(a==='reset'){if(!resetArm){resetArm=1;b.textContent='CERTEZA?';setTimeout(()=>resetArm=0,3000);return}try{localStorage.removeItem(SKEY)}catch(e){}location.reload()}
+  if(a==='reset'){if(!resetArm){resetArm=1;b.textContent='CERTEZA?';setTimeout(()=>resetArm=0,3000);return}persist.off=1;try{localStorage.removeItem(SKEY);localStorage.removeItem(SKEY+'_bak')}catch(e){}location.reload()}
 });
 /* ---------- cartas de nível ---------- */
 function rollCards(){
@@ -5816,7 +5816,7 @@ Object.assign(PAT,{
   for(const q of EN)if(!q.dead&&q!==e&&!q.boss){q.dead=true;sparks(q.x,q.y,8,q.d.col,100)}HAZ=[];EB=[];RUN.boss=null;flash=.6;flashC='#b36cff';shake=14;slowT=.8;
   showBanner('GLITCH!','O SISTEMA SE CORROMPEU','#ff3a5a',2);sfx(70,.9,'sawtooth',.07,30);
   SCHED.push({t:1,f:()=>{if(state!=='play'&&state!=='cards')return;startBoss('iris');const b=RUN.boss;b.x=x;b.y=y;b.warm=.01;b.wmax=1;b.trT=1.5;b.spk='m3_tr';RUN.intro=1.7;showBanner('ÍRIS Ø','A VERDADEIRA CHEFE','#ff3a5a',2.2,1)}});return true}}
-{const o=bossAI;bossAI=function(e,dt,m){if(e.trT>0){e.trT-=dt;e.vx=e.vy=0;if(e.trT<=0)e.spk=null;return}return o.apply(this,arguments)}}
+{const o=bossAI;bossAI=function(e,dt,m){if(e.t==='iris'&&e.trT>0){e.trT-=dt;e.vx=e.vy=0;if(e.trT<=0)e.spk=null;return}return o.apply(this,arguments)}}
 /* cena final: depois da Íris cair, a silhueta do PROTO-Ø fala em binário */
 function m3Proto(){if(!RUN||$('m3p'))return;RUN.breath=999;
   if(!$('m3css')){const s=document.createElement('style');s.id='m3css';s.textContent='#m3p{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle,rgba(12,0,24,.88),#000 85%);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:m3in 1.4s both}#m3p img{image-rendering:auto}#m3o{width:46vmin;max-width:300px;filter:drop-shadow(0 0 16px #5fe8ff);animation:m3g 2.4s steps(1) infinite;position:relative;z-index:2}#m3k{position:absolute;width:74vmin;max-width:440px;opacity:0;transition:opacity 3s;filter:blur(1.5px) brightness(.85);z-index:1}#m3k.on{opacity:.55}#m3t{font:700 13px monospace;color:#5fe8ff;text-align:center;max-width:92vw;word-break:break-word;margin-top:22px;min-height:64px;line-height:1.5;text-shadow:0 0 8px #5fe8ff;z-index:3}#m3s{margin-top:14px;font:700 11px monospace;color:#8a7aa8;z-index:3;opacity:0;transition:opacity 1s}#m3s.on{opacity:1}@keyframes m3in{from{opacity:0}to{opacity:1}}@keyframes m3g{0%{transform:translate(0,0)}8%{transform:translate(-5px,2px) skewX(6deg)}10%{transform:translate(0,0)}52%{transform:translate(4px,-3px)}54%{transform:translate(0,0)}80%{transform:translate(-3px,0) skewX(-5deg)}82%{transform:translate(0,0)}}';document.head.appendChild(s)}
