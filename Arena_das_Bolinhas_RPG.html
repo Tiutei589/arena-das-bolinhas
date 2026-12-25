@@ -2706,16 +2706,16 @@ function isleClick(ev){const b=ev.target.closest('[data-ia]'),el=$('isle');
   const vw=Math.min(innerWidth,520);el.scrollTo({top:o.y*vw-el.clientHeight*.4,behavior:'smooth'});isleCard(o)}
 /* ============ TUTORIAL (primeira partida) ============ */
 let TUT=null;
-/* 24/12: 5 passos, todos com ação de verdade. n = número do passo, t = texto (ou função), hold = respiro depois de acertar, tick = roda por quadro.
+/* 24/12: 6 passos, todos com ação de verdade. n = número do passo, t = texto (ou função), hold = respiro depois de acertar, tick = roda por quadro.
    O treino só passa quando a ação acontece; nada aqui passa por tempo. */
-const TUT_N=5;
+const TUT_N=6;
 const TSTEP=[
  {n:1,t:'ARRASTE PARA ANDAR',hint:'joy',go(){TUT.dist=0},ok(){return TUT.dist>140}},
  {n:2,t:()=>p.id==='kaze'?'KUNAIS SAEM SOZINHAS: LUTE DE LONGE':'SUA ARMA ATACA SOZINHA: CHEGUE PERTO',go(){tutSpawn('slime',3)},ok(){return TUT.spawned&&!EN.length}},
  {n:3,t:'DASH É TACADA! JOGUE O SLIME NA PAREDE',hint:'bDash',hold:1,go(){TUT.wall=0;TUT.dum=null;tutDummy()},tick(dt){tutDumTick(dt)},ok(){return TUT.wall}},
  {n:4,t:()=>'SKILL: '+p.h.sk,hint:'bSk',hold:1.4,go(){p.skCd=0;tutSpawn('slime',3)},ok(){return p.skCd>0}},
- {n:4,t:()=>'ULT CHEIA: '+p.h.ult,hint:'bUlt',hold:1.6,go(){p.ult=100;tutSpawn('slime',4)},ok(){return p.ult<100}},
- {n:5,t:'PEGUE AS GEMAS E SUBA DE NÍVEL',go(){TUT.lv=p.lvl;TUT.xp=1;tutGems()},tick(){for(const g of GEMS)g.age=0;if(!GEMS.length&&p.lvl===TUT.lv)tutGems()},ok(){return p.lvl>TUT.lv&&RUN.pending<=0}},
+ {n:5,t:()=>'ULT CHEIA: '+p.h.ult,hint:'bUlt',hold:1.6,go(){p.ult=100;tutSpawn('slime',4)},ok(){return p.ult<100}},
+ {n:6,t:'PEGUE AS GEMAS E SUBA DE NÍVEL',go(){TUT.lv=p.lvl;TUT.xp=1;tutGems()},tick(){for(const g of GEMS)g.age=0;if(!GEMS.length&&p.lvl===TUT.lv)tutGems()},ok(){return p.lvl>TUT.lv&&RUN.pending<=0}},
 ];
 function tutStart(){TUT={i:-1,dist:0,spawned:0,hold:0,lx:p.x,ly:p.y};RUN.tut=1;tutNext()}
 function tutSpawn(t,n){TUT.spawned=1;for(let i=0;i<n;i++){const a=rnd(TAU),d=rnd(90,130);spawnEnemy(t,clamp(p.x+Math.cos(a)*d,24,A-24),clamp(p.y+Math.sin(a)*d,24,A-24),0,.6)}}
@@ -2757,6 +2757,7 @@ function tutEnd(done){
   if(!RUN||!RUN.tut)return;RUN.tut=0;TUT=null;
   if(state==='cards'){RUN.pending=0;$('lvl').style.display='none';state='play'}
   for(const e of EN)e.dead=true;EN.length=0;GEMS.length=0;p.ult=0;p.hp=p.maxhp;p.xp=Math.min(p.xp,p.need*.5);
+  RUN.tm=0;RUN.kills=0;RUN.gold=0;RUN.combo=0;RUN.maxCombo=0;COINS.length=0;RUN.pots=RUN.carom=RUN.maxCh=0;RUN.ds={};   /* treino não conta: relógio, KO, ouro (e moeda no chão), tabelas e dano começam do zero na onda 1 */
   if(done)jingle([67,72,76,79,84],.08);startWave();toast('5 ONDAS E UM CHEFE. BOA SORTE!','#ffe066')}
 function tutUpdate(dt){
   if(!TUT)return;

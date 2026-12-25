@@ -1,5 +1,5 @@
 # Arena das Bolinhas: resumo para chat novo
-_Atualizado em 24/12/2026. Vale sobre qualquer resumo antigo._
+_Atualizado em 25/12/2026. Vale sobre qualquer resumo antigo._
 
 ## REGRAS (para economizar tokens)
 1. Leia só este arquivo primeiro. Não releia conversas antigas nem os outros MDs sem precisar.
@@ -74,10 +74,11 @@ _Atualizado em 24/12/2026. Vale sobre qualquer resumo antigo._
 - Ímã na cabeça (`magHd`) só com o item ÍMÃ. Heróis bloqueados: sombra inteira em `sombraCard`.
 - Semanais: em vez de COMO VENCER, `DICAS` bobas sem spoiler (3 sorteadas; não contar golpes do chefe).
 
-**Tutorial novo (24/12, 5 passos)**
+**Tutorial novo (24/12, 6 passos)**
 - Código: bloco `TUTORIAL (primeira partida)`: `TSTEP`, `tutDummy` (slime da tacada), `tutWall`, `tutDraw` (setas), `tutGems`, `tutBar`, `tutEnd`. Painéis em `TVD`.
 - Entrada: escolha com estilo (`ST_LINHA`), 1 painel (`bemvindo`), mapa só com aviso curto. Os textos longos (`entrada`, `ilhas`) ficam só em Opções > ?.
-- Treino: andar, arma, dash joga o slime na parede, skill + ult com nome do herói, gemas e carta de verdade. Nenhum passo passa por tempo.
+- Treino: 1 andar, 2 arma, 3 dash joga o slime na parede, 4 skill, 5 ult (com nome do herói), 6 gemas e carta de verdade. Nenhum passo passa por tempo.
+- Treino não conta na partida (25/12): `tutEnd` zera relógio, KO, ouro, moeda no chão, combo, tabelas e dano, terminando ou pulando.
 - Faixa `#tutBox` fica entre a arena e os botões (deitado: no alto). Depois da 1ª partida: painel `pos1`; a dica do herói vem no próximo JOGAR.
 - Desenho das ilhas é `drawWorld`; `mundo()` é só do Ateliê Vodu.
 
