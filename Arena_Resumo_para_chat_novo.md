@@ -92,6 +92,7 @@ _Atualizado em 25/12/2026. Vale sobre qualquer resumo antigo._
 - Ficou para depois: espirro com o Rei Agulha e morcego grátis na esquiva perfeita.
 
 **Telas e avisos**
+- Textos de item: 1 frase curta por efeito, sem explicar detalhe. Números em `itemStats` (2 colunas, com ▲/▼ do lado comparando com o equipado); efeitos em `itemLines` (cada um começa com `<br>`). Linha do Conde (`cdItem`) só quando o EFEITO da peça muda com ele.
 - Girar a tela: cortina `CORTINA DA TROCA DE TELA` (`TROCA`, fim do arquivo) cobre, congela a partida e só abre com a tela parada.
 - Ímã na cabeça (`magHd`) só com o item ÍMÃ. Heróis bloqueados: sombra inteira em `sombraCard`.
 - Semanais: em vez de COMO VENCER, `DICAS` bobas sem spoiler (3 sorteadas; não contar golpes do chefe).
