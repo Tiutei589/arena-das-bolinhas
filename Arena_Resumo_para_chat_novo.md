@@ -74,16 +74,21 @@ _Atualizado em 25/12/2026. Vale sobre qualquer resumo antigo._
 - Libera ao vencer o Cemitério (Normal ou Difícil).
 - Mordida: o corpo se joga no alvo e fecha a boca nele (a cada 0,5 s; a 3ª é a Mordidona).
 - Marca: toda mordida marca (até 8; chefe nunca perde a dele). O Banquete só pula em marcado; sem marca, a ULT não sai nem gasta. **Chefe marcado leva todos os saltos.**
-- Barra de sangue (`p.cFr`, no lugar do antigo frasco): enche mordendo e com a cura que sobra (uns 12 s na horda, 40 s em 1 inimigo). Cheia: Banquete com +3 saltos, +50% de dano e a bocona `cd_jaw` no fim; a barra zera.
+- Barra de sangue (`p.cFr`, no lugar do antigo frasco): enche mordendo e com a cura que sobra (uns 7 s na horda, 26 s em 1 inimigo). Cheia: Banquete com +3 saltos, +50% de dano e a bocona `cd_jaw` no fim; a barra zera.
 - Enxame (`cdSwarm`, `cdSwTick`, `cdSwDraw`, lista `RUN.cW`): com a barra cheia a SKILL muda (botão vira ENXAME x3 por `cdBtn`). Uns 10 morcegos juntos caçam por 7 a 8 s; cada uso gasta 1/3 da barra (`p.cE` = cargas), que só volta a encher vazia. Sem custo de vida. A ULT forte exige a barra inteira: 3 enxames ou 1 ULT forte; com 1 ou 2 cargas a ULT sai normal e não gasta.
 - Banquete: 8 saltos, cada um dói mais, no fim arrasta os marcados e puxa o sangue. Invencível durante. Tocar de novo puxa antes. Em chefe, NV 1: 1.211 normal, 2.672 com a barra cheia.
-- SEDE: 50% da vida +15% de dano, 25% +60%, 1% +100%; velocidade até +20%; chance de crítico x1,5 na fúria.
+- SEDE / FÚRIA (constantes em `CDC`, conta em `cdRaw`, `cdSede`, `cdDm`, `cdW`): só abaixo de 50% da vida. Dano = (arma + 3% da vida que falta) × (1 + SEDE) × (dano das peças vale até 30% a mais). SEDE: +15% em 50%, +60% em 25%, +80% em 1%. Também velocidade até +25%, mordida até 15% mais rápida e 30% mais longe, chance de crítico até x1,35.
+- Proteção de sangue (`cdGuard`): golpe que mataria gasta 1/3 da barra e ele fica vivo (com no máximo 25% da vida). Recarga 2,5 s (8 s no Abismo). Começa a partida com 1/3 da barra.
+- A mordida cura, mas só até 30% da vida, para não tirar ele da fúria. Essa cura não enche a barra.
+- Medidas (26/12, nível 20, dano/s em 1 alvo): sem peças 180 cheio, 353 em 25% e 411 em 10% da vida; lendárias 381, 1.382 e 1.460 (Bolha lendária: 937). Se parecer apelão, baixar `CDC.eq` e `CDC.hp`.
 - Suga, regeneração, VAMPIRO e CORAÇÃO de equipamento só curam até 50%; a sobra enche a barra. Coração do chão, carta de cura e Fênix não têm teto. No Abismo não cura, só enche a barra.
 - Equipamentos (tabela `CDG`, texto na mochila por `cdItem`): VAMPIRO +3% de SEDE por ponto; SANGRAMENTO mordida +5% por acúmulo; crítico enche a barra; CARRASCO executa com 25% no Banquete.
 - Revoada: 6 morcegos, 3 mordidas cada. Acima de 50% custa 15% da vida (Pacto), nunca abaixo de 49%. Não marca.
 - Treino dele: `CDT` (6 passos, usa o motor do TUTORIAL com `tutStart(CDT)`); roda na 1ª partida em ilha com ele (`save.cdTut`) e de novo por Opções > ? > Conde.
 - Cartas só dele: Última Gota, Canino Afiado.
 - As rachaduras acesas das mordidas (quadros 60-71 e 80-87) foram pintadas em cima das folhas dele.
+- Marcelo não quis refazer a arma em combo de 3 golpes.
+- Falta a arte 14 (morcegos do Enxame todos brancos): prompt já enviado, trocar quando ele mandar.
 - Ficou para depois: espirro com o Rei Agulha e morcego grátis na esquiva perfeita.
 
 **Telas e avisos**
