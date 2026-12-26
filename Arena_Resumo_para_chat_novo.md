@@ -69,6 +69,17 @@ _Atualizado em 25/12/2026. Vale sobre qualquer resumo antigo._
 - Chicote com arte (`vqWhip`, folhas `vq_whip` e `vq_wbody`, tabelas `VQW`/`VQB`): a corda nasce na ponta do cabo que ele morde (`p.qTip`) e estala no alcance exato (0,15 s). A pé, usa a corda com cabo.
 - Tela de escolha (`vqCard`): sempre em cima da espada; bravo, cara feia, sorriso do último quadro do IRAAA.
 
+**Conde (herói novo, LENDÁRIO, o vampiro, 25/12)**
+- Código: bloco `CONDE · O VAMPIRO`; `cdTick`, `cdHero`, `cdDraw`, `cdBite` (arma), `cdBatTick` (morcegos em `RUN.cB`), `cdUltTick`/`cdBurp` (ULT), `cdHeal` (teto e frasco), `cdSede` (passiva), `cdHud` (marca dos 50%), `cdCard`. Folhas em `interface/conde/`.
+- Libera ao vencer o Cemitério (Normal ou Difícil).
+- Mordida sozinha a cada 0,5 s; a 3ª é a Mordidona. SEDE: 50% da vida +15% de dano, 25% +60%, 1% +80%; velocidade até +20%.
+- Suga só cura até 50%; a sobra enche o frasco (cheio = mordida gigante). No Abismo só enche o frasco. Cura de carta e item não tem teto.
+- Revoada: 6 morcegos, 3 mordidas cada. Acima de 50% custa 15% da vida (Pacto), nunca abaixo de 49%.
+- Banquete: gruda, gira e suga 3 s (chefe 2 s), arrota 6 a 16 morcegos; tocar na ULT de novo arrota antes. Sem dano de contato do alvo. Força da SEDE travada até 4 s depois.
+- Cartas só dele: Última Gota, Canino Afiado. Dano medido (NV 1, 1 alvo): 127 por s com vida cheia, 199 com 20% (Vulto 92, Bolha 250).
+- Efeito da mordida: `cdJaw`, folha `cd_jaw` (8 quadros; a normal usa até o 5, as fortes estouram em lascas). Corpo da gigante: quadros 52-59 (`an.giga`). As versões com rachadura acesa dessas mordidas foram pintadas em cima das suas folhas (60-71).
+- Ficou para depois: espirro com o Rei Agulha e morcego grátis na esquiva perfeita.
+
 **Telas e avisos**
 - Girar a tela: cortina `CORTINA DA TROCA DE TELA` (`TROCA`, fim do arquivo) cobre, congela a partida e só abre com a tela parada.
 - Ímã na cabeça (`magHd`) só com o item ÍMÃ. Heróis bloqueados: sombra inteira em `sombraCard`.
