@@ -10039,7 +10039,7 @@ addEventListener('resize',()=>{const d=deit();if(d===era)return;era=d;if(!TROCA.
 /* ============ 26/12 · MODO DEV SÓ NO APARELHO DO MARCELO ============
    A chave fica fora do save (localStorage 'arena_dev'): exportar o save não leva o Modo Dev junto.
    Liberar: Opções, 7 toques na versão, código. No código do jogo só existe o SHA-256 dele. */
-const DEVH='5b34f200fbddb70794612b886339baddd9bbafcd3584cae6098dada88b3baf53';
+const DEVH='306f38c478ff1de162ce624871962e1f8e34745e28cf255e8a701846a9dbd9f3';
 function devOk(){try{return localStorage.getItem('arena_dev')===DEVH}catch(e){return false}}
 function sha256(t){const K=[],H=[],R=(x,n)=>x>>>n|x<<32-n,fr=x=>(x-Math.floor(x))*4294967296|0;
   for(let n=2;K.length<64;n++){let pr=1;for(let i=2;i*i<=n;i++)if(n%i===0){pr=0;break}if(pr){if(H.length<8)H.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}}
