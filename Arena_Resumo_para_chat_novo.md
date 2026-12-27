@@ -1,5 +1,5 @@
 # Arena das Bolinhas: resumo para chat novo
-_Atualizado em 25/12/2026. Vale sobre qualquer resumo antigo._
+_Atualizado em 26/12/2026. Vale sobre qualquer resumo antigo._
 
 ## REGRAS (para economizar tokens)
 1. Leia só este arquivo primeiro. Não releia conversas antigas nem os outros MDs sem precisar.
@@ -96,6 +96,14 @@ _Atualizado em 25/12/2026. Vale sobre qualquer resumo antigo._
 - Girar a tela: cortina `CORTINA DA TROCA DE TELA` (`TROCA`, fim do arquivo) cobre, congela a partida e só abre com a tela parada.
 - Ímã na cabeça (`magHd`) só com o item ÍMÃ. Heróis bloqueados: sombra inteira em `sombraCard`.
 - Semanais: em vez de COMO VENCER, `DICAS` bobas sem spoiler (3 sorteadas; não contar golpes do chefe).
+
+**Tablet (26/12)**
+- Bloco `TABLET (26/12)` no `<head>`: lado menor >= 600 pontos troca a largura do `meta viewport` e o navegador amplia tudo por igual (classe `tab` no `html`, `TAB.k` = ampliação). Celular e computador não mudam. Não usar `screen.width` em tela nova: usar `innerWidth`.
+- `devicePixelRatio` no tablet já inclui a ampliação, com teto de 1080 linhas de desenho.
+
+**Modo Dev só no aparelho do Marcelo (26/12)**
+- `devOk()`: chave `arena_dev` no localStorage, fora do save. Liberar: Opções, 7 toques na versão, código. No jogo só fica o SHA-256 (`DEVH`); **nunca escrever o código no repositório, que é público**. Para trocar: SHA-256 de `arena-dev:` + código em maiúsculas.
+- Nos testes: `localStorage.setItem('arena_dev',DEVH)`.
 
 **Correções (25/12)**
 - Gnomo travava invencível em 50%: a Íris (Mapa 3) gastava o `e.trT` dele. O `trT` da Íris agora só vale para `e.t==='iris'`; não reaproveitar `trT` em chefe novo.
