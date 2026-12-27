@@ -4638,7 +4638,7 @@ function pause(){if(state!=='play')return;state='pause';resetJoy();
     '<div class="endbtns"><button id="resume" class="g">CONTINUAR</button><button id="giveup" class="r">DESISTIR (LEVA O QUE GANHOU)</button></div>';
   $('pause').style.display='flex';$('resume').onclick=resume;$('giveup').onclick=()=>{$('pause').style.display='none';state='play';finishRun(false)}}
 function resume(){$('pause').style.display='none';state='play'}
-$('quit').onclick=pause;
+$('quit').onclick=()=>pause();   /* pelo nome: pause ganha botões novos mais abaixo */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause();if(document.hidden&&state==='menu'&&typeof closeIsle==='function')closeIsle()});   // voltou ao jogo: abre na escolha de herói, não no mapa
 /* ouro, almas e XP sobem contando na tela de fim */
 function countUp(){const L=[...$('end').querySelectorAll('[data-n]')],t0=performance.now()+300;
@@ -10097,6 +10097,7 @@ function atkHit(b,e){const a=Math.atan2(b.vy,b.vx),c=b.sp?'#ffd24a':'#9fe8ff';(R
   for(const [z,c] of [[1,q.c],[.6,'#ffffff']]){ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<8;i++){const u=i*TAU/8,d=(i%2?R*.3:R)*z;ctx.lineTo(Math.cos(u)*d,Math.sin(u)*d)}ctx.fill()}ctx.restore()}}}
 (function(){
 document.head.insertAdjacentHTML('beforeend','<style>#bAtk{display:none;background-image:var(--u-rnd_b);filter:hue-rotate(-75deg) saturate(1.25) drop-shadow(0 4px 0 rgba(58,22,8,.55))}#bAtk.on{transform:scale(.93)}#bAtk.rdy{animation:none}'+
+ '#game.pz.ls #joy,#game.pz.ls #btns{visibility:hidden}'+   /* pausa deitado: o DASH tapava o DESISTIR */
  '#btns.man{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:6px 10px;align-items:center;justify-items:center}#btns.man .b{margin:0}'+
  '#btns.man #bAtk{display:flex;grid-area:2/2;width:calc(var(--bw)*1.4);height:calc(var(--bw)*1.4)}#btns.man #bDash{grid-area:2/1}#btns.man #bSk{grid-area:1/1}#btns.man #bUlt{grid-area:1/2;width:calc(var(--bw)*1.08);height:calc(var(--bw)*1.08)}</style>');
 $('btns').insertAdjacentHTML('beforeend','<button class="b" id="bAtk"><span class="l">ATACAR</span></button>');
@@ -10114,6 +10115,7 @@ const troca=()=>{save.atkM=lb()==='MANUAL'?0:1;atkFree();persist()};
 {const o=openOpt;openOpt=function(){const r=o.apply(this,arguments),q=$('panelBox').querySelector('[data-a="land"]');
   if(q){q.parentNode.insertAdjacentHTML('afterend','<div class="optrow">ATAQUE DA ARMA (KAZE)<button class="'+(lb()==='MANUAL'?'y':'g')+'" id="optAtk">'+lb()+'</button></div>');$('optAtk').onclick=()=>{troca();openOpt()}}return r}}
 /* troca rápida na pausa, para comparar os dois jeitos na mesma partida */
+new MutationObserver(()=>$('game').classList.toggle('pz',$('pause').style.display==='flex')).observe($('pause'),{attributes:true,attributeFilter:['style']});
 {const o=pause;pause=function(){const r=o.apply(this,arguments);let q=$('pzAtk');if(!q){const res=$('pause').querySelector('button');if(!res)return r;q=document.createElement('button');q.id='pzAtk';q.className='b2';q.onclick=e=>{e.stopPropagation();troca();q.textContent='ATAQUE: '+lb();btnUpdate()};res.insertAdjacentElement('afterend',q)}
   q.style.display=p&&ATKH.includes(p.id)?'':'none';q.textContent='ATAQUE: '+lb();return r}}
 })();

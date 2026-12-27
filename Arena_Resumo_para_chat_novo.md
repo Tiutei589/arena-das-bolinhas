@@ -113,6 +113,7 @@ _Atualizado em 27/12/2026. Vale sobre qualquer resumo antigo._
 - Só a arma muda; as cartas seguem automáticas. Segurar ou tocar em ATACAR (`#bAtk`), mira sozinho no mais perto. Botões em grade com a classe `man` em `#btns`.
 - Kunai manual (`b.m`): maior, rastro de vento, atravessa 1, empurra mais. Depois de esquiva perfeita ou parry: +2 kunais douradas que atravessam 4.
 - Medido: +45% de dano em 1 alvo parado contra o automático. Falta testar contra chefe e no Difícil.
+- Teste botão com toque real (`tap`), não chamando a função: `onclick=pause` guardava a pausa antiga e a opção não aparecia (corrigido em 27/12). Pausa deitada esconde os controles (classe `pz` no `#game`).
 - Próximos sugeridos: Tora, Raika e Faísca. Scratch e Glutão ficariam no automático.
 
 **Correções (25/12)**
