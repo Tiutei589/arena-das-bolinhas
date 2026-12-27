@@ -1920,7 +1920,7 @@ function updateShots(dt){
     if(b.k!=='rang'&&(b.x<-6||b.x>A+6||b.y<-6||b.y>A+6)){if(b.boom){explode(clamp(b.x,0,A),clamp(b.y,0,A),b.boom.r,b.boom.dmg,b.col,b.burn);if(b.kz)kzBoom(b.x,b.y,b.boom.r)}b.dead=1;continue}
     for(const e of EN){if(b.dead)break;if(e.dead)continue;const rr=e.r+b.r;if(Math.abs(e.x-b.x)>rr||Math.abs(e.y-b.y)>rr)continue;if((e.x-b.x)**2+(e.y-b.y)**2>rr*rr)continue;
       if(b.tick){const hit=dmgEnemy(e,b.dmg,{key:'p'+b.id,cd:b.tick,kb:b.tkb||40,kx:b.vx,ky:b.vy,quiet:1,pb:1});if(hit&&b.k==='b8'&&!e.boss){e.ch=Math.max(e.ch||0,1);sfx(200,.06,'square',.05,100)}}
-      else if(!b.hit.has(e.id)){if(!targetable(e))continue;b.hit.add(e.id);dmgEnemy(e,b.dmg,{kb:b.kb,kx:b.vx,ky:b.vy,burn:b.boom?0:b.burn,pb:1,sopro:b.k==='sopro'});sparks(b.x,b.y,4,b.col,80,1);
+      else if(!b.hit.has(e.id)){if(!targetable(e))continue;b.hit.add(e.id);dmgEnemy(e,b.dmg,{kb:b.kb,kx:b.vx,ky:b.vy,burn:b.boom?0:b.burn,pb:1,sopro:b.k==='sopro'});if(b.m)atkHit(b,e);else sparks(b.x,b.y,4,b.col,80,1);
         if(b.trap)trapBubble(e,b.trap);if(b.k==='sopro')soproHit(e);if(b.ric)soccerRic(b,e);if(b.k==='drop')dropHit(b,e);else if(b.k==='yoyo')yoyoHit(b,e);
         if(b.boom){explode(b.x,b.y,b.boom.r,b.boom.dmg,b.col,b.burn);b.dead=1;break}if(--b.pierce<0){b.dead=1;break}}}
     if(!b.dead&&b.life<=0&&b.trap)bubblePop(b.x,b.y,18,10);
@@ -2268,6 +2268,7 @@ function pxLine(x1,y1,x2,y2,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineC
 function drawShots(){
   for(const b of PB){
     if(b.k==='rang'){glow(b.x,b.y,14,'#ffd24a',.5);ctx.save();ctx.translate(Math.round(b.x),Math.round(b.y));ctx.rotate(time*22);ctx.drawImage(RANG,-6,-6);ctx.restore()}
+    else if(b.k==='kunai'&&b.m&&kzImg('kz_kunai'))atkDraw(b);
     else if(b.k==='kunai'&&kzImg('kz_kunai')){const im=kzImg('kz_kunai'),w=24,h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));ctx.imageSmoothingEnabled=true;ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}
     else if(b.kz&&kzImg('kz_tufao')){const im=kzImg('kz_tufao'),w=b.r*3.3*(1+Math.sin(time*18)*.05);glow(b.x,b.y,b.r*3,'#7fd8ff',.7);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(time*11);ctx.imageSmoothingEnabled=true;ctx.drawImage(im,-w/2,-w/2,w,w);ctx.restore();glow(b.x,b.y,b.r*.8,'#ffffff',.6)}
     else if(b.k==='rasen'){glow(b.x,b.y,b.r*3,'#7fd8ff',.9);ctx.drawImage(ballSpr(b.r,'#7fd8ff','#ffffff','#2f6ab0'),Math.round(b.x-b.r-1),Math.round(b.y-b.r-1));
@@ -2734,7 +2735,7 @@ let TUT=null;
 const TUT_N=6;
 const TSTEP=[
  {n:1,t:'ARRASTE PARA ANDAR',hint:'joy',go(){TUT.dist=0},ok(){return TUT.dist>140}},
- {n:2,t:()=>p.id==='kaze'?'KUNAIS SAEM SOZINHAS: LUTE DE LONGE':'SUA ARMA ATACA SOZINHA: CHEGUE PERTO',go(){tutSpawn('slime',3)},ok(){return TUT.spawned&&!EN.length}},
+ {n:2,hint:'bAtk',t:()=>p.id==='kaze'?atkMan()?'SEGURE ATACAR PARA LANÇAR KUNAIS':'KUNAIS SAEM SOZINHAS: LUTE DE LONGE':'SUA ARMA ATACA SOZINHA: CHEGUE PERTO',go(){tutSpawn('slime',3)},ok(){return TUT.spawned&&!EN.length}},
  {n:3,t:'DASH É TACADA! JOGUE O SLIME NA PAREDE',hint:'bDash',hold:1,go(){TUT.wall=0;TUT.dum=null;tutDummy()},tick(dt){tutDumTick(dt)},ok(){return TUT.wall}},
  {n:4,t:()=>'SKILL: '+p.h.sk,hint:'bSk',hold:1.4,go(){p.skCd=0;tutSpawn('slime',3)},ok(){return p.skCd>0}},
  {n:5,t:()=>'ULT CHEIA: '+p.h.ult,hint:'bUlt',hold:1.6,go(){p.ult=100;tutSpawn('slime',4)},ok(){return p.ult<100}},
@@ -2772,7 +2773,7 @@ function tutNext(){
   const S=(TUT.S||TSTEP)[TUT.i];S.go();tutHint(S.hint);
   tutBar((TUT.S?'TREINO DO CONDE ':'TREINO ')+S.n+'/'+(TUT.S?TUT.S.length:TUT_N),typeof S.t==='function'?S.t():S.t);
   if(TUT.i)jingle([72,79],.06)}
-function tutHint(id){document.querySelectorAll('.hint').forEach(x=>x.classList.remove('hint'));if(id)$(id).classList.add('hint')}
+function tutHint(id){document.querySelectorAll('.hint').forEach(x=>x.classList.remove('hint'));if(id&&$(id))$(id).classList.add('hint')}
 function tutEnd(done){
   tutHint('');$('tutBox').style.display='none';
   if(!save.tut&&!tvSeen('pos1')&&!(save.life.runs>0))save.pos1=1;   /* jogador novo: painel curto depois da 1ª partida */
@@ -6431,7 +6432,7 @@ Object.assign(UIJ,{"kz_kunai":"data:image/webp;base64,UklGRqQSAABXRUJQVlA4TJgSAA
 const KUNAI={k:'kunai',n:'KUNAI',v:[1,1,1],ns:1,max:3,d:()=>['O KAZE LANÇA KUNAIS SOZINHO NO INIMIGO MAIS PRÓXIMO','LANÇA 2 KUNAIS DE CADA VEZ','LANÇA 3 KUNAIS DE CADA VEZ'][Math.min(2,p.kn||0)],ok:()=>!!p&&p.id==='kaze'&&(p.kn||0)<3,f:()=>p.kn=(p.kn||0)+1};
 ICO.kunai=ICO.bgruda;
 function kzBoom(x,y,r){(RUN.kzfx||(RUN.kzfx=[])).push({x,y,s:r*2.5,t:.45,d:.45})}
-function kunaiTick(dt){if(!p||p.id!=='kaze'||!p.kn||state!=='play')return;p.knT=(p.knT||0)-dt;if(p.knT>0)return;const LR=Math.min(2.2,Math.max(1,p.len/28)),t=nearest(p.x,p.y,230*LR);if(!t){p.knT=.15;return}p.knT=.9/Math.max(.5,p.rot/5.4);
+function kunaiTick(dt){if(!p||p.id!=='kaze'||!p.kn||state!=='play')return;if(atkMan()){atkTick(dt);return}p.knT=(p.knT||0)-dt;if(p.knT>0)return;const LR=Math.min(2.2,Math.max(1,p.len/28)),t=nearest(p.x,p.y,230*LR);if(!t){p.knT=.15;return}p.knT=.9/Math.max(.5,p.rot/5.4);
   const a=Math.atan2(t.y-p.y,t.x-p.x);for(let i=0;i<p.kn;i++){const q=a+(i-(p.kn-1)/2)*.2;PB.push(mkPB({k:'kunai',src:'kunai',x:p.x+Math.cos(q)*10,y:p.y-4+Math.sin(q)*10,vx:Math.cos(q)*380,vy:Math.sin(q)*380,r:5,dmg:p.wd*.8,kb:70,life:.75*LR,col:'#dbe8ff'}))}sfx(950,.07,'triangle',.03,1800)}
 {const o=updateShots;updateShots=function(dt){kunaiTick(dt);for(const q of RUN.kzfx||[])q.t-=dt;if(RUN.kzfx)RUN.kzfx=RUN.kzfx.filter(q=>q.t>0);return o.apply(this,arguments)}}
 function kzImg(n){const im=uimg(n);return im.complete&&im.naturalWidth?im:null}
@@ -10061,6 +10062,60 @@ let n=0,t=0;
       if(h===DEVH){try{localStorage.setItem('arena_dev',h)}catch(e){}openOpt();toastMenu('MODO DEV LIBERADO NESTE APARELHO')}else toastMenu('CÓDIGO ERRADO')}}
   return r}}
 {const b=$('bootVer');if(b)openOpt.v=b.textContent}
+})();
+
+/* ============ 27/12 · ATAQUE MANUAL (por enquanto só o Kaze) ============
+   save.atkM: 1 = manual (segurar ou tocar em ATACAR), 0 ou vazio = automático (padrão). Só a ARMA muda; cartas seguem sozinhas.
+   Mira sozinho no mais perto; sem alvo, vai para onde ele olha. Um toque durante a recarga fica guardado.
+   Logo depois da esquiva perfeita ou do parry, o 1º lançamento sai com +2 kunais e atravessa.
+   A kunai manual (b.m) é maior, tem rastro de vento, sempre atravessa 1 inimigo e empurra mais. */
+const ATKH=['kaze'],ATKC={cd:.6,dmg:.8,fan:2,pierce:1,kb:170},ATK={on:0,q:0,seq:0};
+function atkMan(){return !!(p&&ATKH.includes(p.id)&&save.atkM)}
+function atkFree(){ATK.on=0;ATK.q=0;const b=$('bAtk');if(b)b.classList.remove('on')}
+function atkTick(dt){p.knT=Math.max(0,(p.knT||0)-dt);ATK.q=Math.max(0,ATK.q-dt);
+  if(!(p.ctrT>0))ATK.seq=0;
+  if(p.knT>0||!(ATK.on||ATK.q>0||K.l))return;
+  const LR=Math.min(2.2,Math.max(1,p.len/28)),R=230*LR,t=nearest(p.x,p.y,R),a=t?Math.atan2(t.y-p.y,t.x-p.x):Math.atan2(p.fy,p.fx);
+  p.knD=p.knT=ATKC.cd/Math.max(.5,p.rot/5.4);ATK.q=0;
+  const sp=p.ctrT>0&&!ATK.seq;if(sp)ATK.seq=1;
+  const n=p.kn+(sp?ATKC.fan:0);
+  for(let i=0;i<n;i++){const q=a+(i-(n-1)/2)*.2;PB.push(mkPB({k:'kunai',src:'kunai',m:1,sp:sp?1:0,x:p.x+Math.cos(q)*10,y:p.y-4+Math.sin(q)*10,vx:Math.cos(q)*420,vy:Math.sin(q)*420,r:7,dmg:p.wd*ATKC.dmg,kb:sp?ATKC.kb*1.3:ATKC.kb,pierce:sp?4:ATKC.pierce,life:.68*LR,col:sp?'#ffd24a':'#dbe8ff'}))}
+  if(Math.abs(Math.cos(a))>.2)p.face=Math.cos(a)>0?1:-1;
+  if(sp){sparks(p.x,p.y,10,'#ffd24a',130,1);RINGS.push({x:p.x,y:p.y,r0:8,r1:40,t:0,d:.22,col:'#ffd24a'});sfx(1300,.12,'square',.035,2200)}else sfx(950,.07,'triangle',.03,1800)}
+function atkDraw(b){const im=kzImg('kz_kunai'),w=b.sp?46:40,h=w*im.naturalHeight/im.naturalWidth,a=Math.atan2(b.vy,b.vx),
+    L=Math.min(b.sp?74:58,Math.hypot(b.x-(b.x0===undefined?(b.x0=b.x):b.x0),b.y-(b.y0===undefined?(b.y0=b.y):b.y0))+8),c=b.sp?'#ffd24a':'#7fe0ff';
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(a);ctx.lineCap='round';
+  for(let j=0;j<3;j++){const l=j?L*.72:L,o=j===1?-6:j===2?6:0,g=ctx.createLinearGradient(-l-8,0,0,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.6,c);g.addColorStop(1,'#ffffff');
+    ctx.globalAlpha=j?.75:.9;ctx.strokeStyle=g;ctx.lineWidth=j?2:7;ctx.beginPath();ctx.moveTo(-4,o*.5);ctx.quadraticCurveTo(-l*.5,o*1.5+Math.sin(time*30+j*2)*2,-l-6,o*.7);ctx.stroke()}
+  ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();glow(b.x,b.y,b.sp?22:16,c,.4)}
+function atkHit(b,e){const a=Math.atan2(b.vy,b.vx),c=b.sp?'#ffd24a':'#9fe8ff';(RUN.atkH||(RUN.atkH=[])).push({x:b.x,y:b.y,a:rnd(TAU),t:.2,c,s:b.sp?1.3:1});if(RUN.atkH.length>14)RUN.atkH.shift();
+  for(let i=0;i<6;i++){const q=a+rnd(-.7,.7),s=rnd(90,210);part(b.x,b.y,Math.cos(q)*s,Math.sin(q)*s,rnd(.2,.4),i%2?c:'#ffffff',i%3?2:3,{add:1})}
+  if(b.sp)shake=Math.max(shake,2.5);sfx(420,.05,'square',.03,180)}
+{const o=updateShots;updateShots=function(dt){const r=o.apply(this,arguments);if(RUN&&RUN.atkH&&RUN.atkH.length){for(const q of RUN.atkH)q.t-=dt;RUN.atkH=RUN.atkH.filter(q=>q.t>0)}return r}}
+/* estrela branca do impacto */
+{const o=drawShots;drawShots=function(){o.apply(this,arguments);if(!RUN||!RUN.atkH)return;for(const q of RUN.atkH){const k=q.t/.2,R=(8+14*(1-k))*q.s;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);ctx.globalAlpha=Math.min(1,k*1.6);
+  for(const [z,c] of [[1,q.c],[.6,'#ffffff']]){ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<8;i++){const u=i*TAU/8,d=(i%2?R*.3:R)*z;ctx.lineTo(Math.cos(u)*d,Math.sin(u)*d)}ctx.fill()}ctx.restore()}}}
+(function(){
+document.head.insertAdjacentHTML('beforeend','<style>#bAtk{display:none;background-image:var(--u-rnd_b);filter:hue-rotate(-75deg) saturate(1.25) drop-shadow(0 4px 0 rgba(58,22,8,.55))}#bAtk.on{transform:scale(.93)}#bAtk.rdy{animation:none}'+
+ '#btns.man{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:6px 10px;align-items:center;justify-items:center}#btns.man .b{margin:0}'+
+ '#btns.man #bAtk{display:flex;grid-area:2/2;width:calc(var(--bw)*1.4);height:calc(var(--bw)*1.4)}#btns.man #bDash{grid-area:2/1}#btns.man #bSk{grid-area:1/1}#btns.man #bUlt{grid-area:1/2;width:calc(var(--bw)*1.08);height:calc(var(--bw)*1.08)}</style>');
+$('btns').insertAdjacentHTML('beforeend','<button class="b" id="bAtk"><span class="l">ATACAR</span></button>');
+const b=$('bAtk');let id=null;
+b.addEventListener('pointerdown',e=>{e.preventDefault();if(esTap())return;id=e.pointerId;try{b.setPointerCapture(id)}catch(_){}ATK.on=1;ATK.q=.35;b.classList.add('on')});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,e=>{if(e.pointerId!==id)return;id=null;ATK.on=0;b.classList.remove('on')}));
+b.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('blur',atkFree);document.addEventListener('visibilitychange',atkFree);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='l'&&!e.repeat&&atkMan()&&!esTap())ATK.q=.35});
+{const o=clearWorld;clearWorld=function(){atkFree();return o.apply(this,arguments)}}
+{const o=btnUpdate;btnUpdate=function(){o.apply(this,arguments);const m=atkMan(),B=$('btns');if(B.classList.contains('man')!==m){B.classList.toggle('man',m);if(!m)atkFree()}
+  if(m)setBtn('bAtk',100)}}
+const lb=()=>save.atkM?'MANUAL':'AUTOMÁTICO';
+const troca=()=>{save.atkM=lb()==='MANUAL'?0:1;atkFree();persist()};
+{const o=openOpt;openOpt=function(){const r=o.apply(this,arguments),q=$('panelBox').querySelector('[data-a="land"]');
+  if(q){q.parentNode.insertAdjacentHTML('afterend','<div class="optrow">ATAQUE DA ARMA (KAZE)<button class="'+(lb()==='MANUAL'?'y':'g')+'" id="optAtk">'+lb()+'</button></div>');$('optAtk').onclick=()=>{troca();openOpt()}}return r}}
+/* troca rápida na pausa, para comparar os dois jeitos na mesma partida */
+{const o=pause;pause=function(){const r=o.apply(this,arguments);let q=$('pzAtk');if(!q){const res=$('pause').querySelector('button');if(!res)return r;q=document.createElement('button');q.id='pzAtk';q.className='b2';q.onclick=e=>{e.stopPropagation();troca();q.textContent='ATAQUE: '+lb();btnUpdate()};res.insertAdjacentElement('afterend',q)}
+  q.style.display=p&&ATKH.includes(p.id)?'':'none';q.textContent='ATAQUE: '+lb();return r}}
 })();
 </script>
 </body></html>

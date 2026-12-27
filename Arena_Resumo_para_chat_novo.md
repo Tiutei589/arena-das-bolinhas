@@ -1,5 +1,5 @@
 # Arena das Bolinhas: resumo para chat novo
-_Atualizado em 26/12/2026. Vale sobre qualquer resumo antigo._
+_Atualizado em 27/12/2026. Vale sobre qualquer resumo antigo._
 
 ## REGRAS (para economizar tokens)
 1. Leia só este arquivo primeiro. Não releia conversas antigas nem os outros MDs sem precisar.
@@ -107,6 +107,13 @@ _Atualizado em 26/12/2026. Vale sobre qualquer resumo antigo._
 
 **Eventos surpresa (26/12)**
 - Lista `EVT` (sorteio na onda, 35%, e nos minutos ímpares por `minutoTick`): bolinha dourada, baú e febre de ouro. A chuva de moedas foi retirada a pedido do Marcelo.
+
+**Ataque manual da arma (27/12, só o Kaze)**
+- Bloco `ATAQUE MANUAL`; `atkMan`, `atkTick`, `atkDraw`, `atkHit`; ajustes em `ATKC`, heróis em `ATKH`. `save.atkM`: 1 manual, vazio/0 automático (padrão). Liga na pausa ou em Opções. No teclado: L.
+- Só a arma muda; as cartas seguem automáticas. Segurar ou tocar em ATACAR (`#bAtk`), mira sozinho no mais perto. Botões em grade com a classe `man` em `#btns`.
+- Kunai manual (`b.m`): maior, rastro de vento, atravessa 1, empurra mais. Depois de esquiva perfeita ou parry: +2 kunais douradas que atravessam 4.
+- Medido: +45% de dano em 1 alvo parado contra o automático. Falta testar contra chefe e no Difícil.
+- Próximos sugeridos: Tora, Raika e Faísca. Scratch e Glutão ficariam no automático.
 
 **Correções (25/12)**
 - Gnomo travava invencível em 50%: a Íris (Mapa 3) gastava o `e.trT` dele. O `trT` da Íris agora só vale para `e.t==='iris'`; não reaproveitar `trT` em chefe novo.
