@@ -4831,7 +4831,7 @@ const CURSE={
     const b=$('lvl').querySelector('.upc[data-i="'+i+'"] div');if(b)b.insertAdjacentHTML('beforeend','<em class="synh" style="--sc:'+s.col+'">'+(UIJ['sy_'+s.k]?'<img src="'+UIJ['sy_'+s.k]+'">':'⚡ ')+'SINERGIA: '+s.n+'</em>')});vib(15)}catch(e){}}}
 /* ---- EVENTOS SURPRESA no meio da onda ---- */
 const EVT=[
- {k:'chuva',n:'CHUVA DE MOEDAS!',col:'#ffd24a',f:()=>{for(let i=0;i<24;i++)SCHED.push({t:i*.06,f:()=>{if(RUN&&p)dropCoin(rnd(20,A-20),rnd(20,A-20))}})}},
+ /* 26/12: a CHUVA DE MOEDAS saiu (24 moedas do nada; parecia bug) */
  {k:'dourada',n:'BOLINHA DOURADA!',sub:'PEGUE ANTES QUE ELA FUJA!',col:'#ffe066',f:()=>{const a=rnd(TAU);RUN.gb={x:clamp(p.x+Math.cos(a)*130,20,A-20),y:clamp(p.y+Math.sin(a)*130,20,A-20),vx:0,vy:0,t:10,w:rnd(TAU)}}},
  {k:'caixa',n:'CAIXA MISTERIOSA!',sub:'UM BAÚ APARECEU NA ARENA',col:'#b36cff',f:()=>spawnChest(rnd(40,A-40),rnd(40,A-40),1)},
  {k:'febre',n:'FEBRE DE OURO!',sub:'MOEDAS EM DOBRO POR 12 S',col:'#ff9a3a',f:()=>{RUN.fz=12}}];

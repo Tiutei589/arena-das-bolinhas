@@ -105,6 +105,9 @@ _Atualizado em 26/12/2026. Vale sobre qualquer resumo antigo._
 - `devOk()`: chave `arena_dev` no localStorage, fora do save. Liberar: Opções, 7 toques na versão, código. No jogo só fica o SHA-256 (`DEVH`); **nunca escrever o código no repositório, que é público**. Para trocar: SHA-256 de `arena-dev:` + código em maiúsculas.
 - Nos testes: `localStorage.setItem('arena_dev',DEVH)`.
 
+**Eventos surpresa (26/12)**
+- Lista `EVT` (sorteio na onda, 35%, e nos minutos ímpares por `minutoTick`): bolinha dourada, baú e febre de ouro. A chuva de moedas foi retirada a pedido do Marcelo.
+
 **Correções (25/12)**
 - Gnomo travava invencível em 50%: a Íris (Mapa 3) gastava o `e.trT` dele. O `trT` da Íris agora só vale para `e.t==='iris'`; não reaproveitar `trT` em chefe novo.
 - ZERAR: desliga o `persist` e apaga também a cópia `arena_rpg_v3_bak`.
