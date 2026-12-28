@@ -108,6 +108,13 @@ _Atualizado em 27/12/2026. Vale sobre qualquer resumo antigo._
 **Eventos surpresa (26/12)**
 - Lista `EVT` (sorteio na onda, 35%, e nos minutos ímpares por `minutoTick`): bolinha dourada, baú e febre de ouro. A chuva de moedas foi retirada a pedido do Marcelo.
 
+**Semanal de estreia (27/12)**
+- Bloco `SEMANAL DE ESTREIA`: com o Mapa 2 fechado e no NORMAL (`estOn`), os 4 chefes vêm fracos (`EST`): vida 12000 (Colosso, Rei), 8000 (Gnomo), 7500 (Lâmina); golpes de 32% a 50%; sem cura; varredura do Gnomo tira metade da vida em vez de matar.
+- Prêmio: $1500, 3 almas, 1 épico e marcos. Sem lendária, espólio nem batalha automática naquela semana (`W.est`, `estW`). Vencer abre o Mapa 2.
+- Não avisar na tela que o chefe fica mais forte depois (decisão do Marcelo).
+- Medido com robô (NV 12, itens raros, 3 cartas): 1 a 2 min. O robô venceu quase sempre Colosso e Rei, mas não Gnomo e Lâmina.
+- Rei Caído normal: teto de dano .0058 para .0083 (mínimo de uns 2 min). Linha do retrato `rk_port` apagada.
+
 **Ataque manual da arma (27/12, só o Kaze)**
 - Bloco `ATAQUE MANUAL`; `atkMan`, `atkTick`, `atkDraw`, `atkHit`; ajustes em `ATKC`, heróis em `ATKH`. `save.atkM`: 1 manual, vazio/0 automático (padrão). Liga na pausa ou em Opções. No teclado: L.
 - Só a arma muda; as cartas seguem automáticas. Segurar ou tocar em ATACAR (`#bAtk`), mira sozinho no mais perto. Botões em grade com a classe `man` em `#btns`.
