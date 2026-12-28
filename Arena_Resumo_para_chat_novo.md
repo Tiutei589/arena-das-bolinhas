@@ -108,6 +108,19 @@ _Atualizado em 27/12/2026. Vale sobre qualquer resumo antigo._
 **Eventos surpresa (26/12)**
 - Lista `EVT` (sorteio na onda, 35%, e nos minutos ímpares por `minutoTick`): bolinha dourada, baú e febre de ouro. A chuva de moedas foi retirada a pedido do Marcelo.
 
+**VULKAR, dragão de fogo colossal (27/12, segundo mapa do Abismo)**
+- Bloco `VULKAR, O DRAGÃO DE FOGO COLOSSAL`: constantes `VKC` (vida, teto, chave, prêmio), `VKB` (limites da arena), `VKZ` (zoom da câmera). Estado em `RUN.vk`; `RUN.si='vulkar'`. Ataques em `VKA` (garra, arranha, sopro, asas, ovos, voo), `vkTick`, `vkBody`, `vkArm`, `vkChao`. Folhas originais em `interface/vulkar/`.
+- As garras são 2 inimigos-chefe (`vkgarra`) que só apanham presas (+50%). `killEnemy` não mata garra nem dragão com vida.
+- O corpo todo é alvo: partes em `VKP` (cabeça, pescoço, ombros, asas) + garras no chão; o dano vai para o dragão. Tiro que atravessa e golpe em área contam 1 vez (`vkTiros` e a trava em `dmgEnemy`).
+- Chegada `vkSobe(t,rapido)` (folha `vk_up`, 4 quadros 480: só garras, corpo subindo, lava acendendo, rugido): ele SAI DE TRÁS DO PENHASCO. Estado em `R.sobe`, desenho em `vkSobeDraw`, e `vkPlanta` bate as garras grandes na frente no fim. Entrada 5,3 s; volta do voo 0,95 s (`rapido`). Asas vêm da `vk_wing`. O quadro 3 da arte original veio cinza e não é usado. Na entrada `e.air=1` (herói não mira no vazio) e não há faixas pretas de cinema.
+- Decolagem no passo 1 de `VKA.voo` (`vk_sm`), queda `vkQueda` (`vk_qd`: grita, tomba, cai, vira pedra, se desfaz em blocos no código). Enquanto `R.spr` existe, a folha substitui as peças. As asas cortadas da folha 18 foram trocadas pelas da folha 3. As artes 19 e 20 não são mais necessárias.
+- Voo aos 75%, 50% e 25%; volta cansado 4 s (teto de dano maior). Fases em 66% e 33%. Lareira a partir do 2º voo.
+- Chave: cai do dragão de gelo e do esqueleto, 12% + 8% por falha (média de 4 dragões, no máximo 12). Abre o portão PARA SEMPRE (`save.vk.open`). Portão em ESPECIAIS, `vkAbre`.
+- Prêmio cheio 1x por dia: $8000, 4 almas, 2 épicos+, 1 Escama (3 na 1ª vitória); depois $1500. A ESCAMA DE VULKAR (`save.mat.f`) ainda NÃO tem uso: decidir com o Marcelo.
+- Medido com robô que desvia (NV 22-25, épicos): vence em 2 a 3,5 min levando 3 a 10 golpes. NV 15 com raros perde.
+- Dev: botão VULKAR: DAR A CHAVE.
+- Quem usa `startRun` por cima da área 0 (como aqui) precisa ligar `save.cdTut` junto, senão o treino do Conde abre no meio.
+
 **Semanal de estreia (27/12)**
 - Bloco `SEMANAL DE ESTREIA`: com o Mapa 2 fechado e no NORMAL (`estOn`), os 4 chefes vêm fracos (`EST`): vida 12000 (Colosso, Rei), 8000 (Gnomo), 7500 (Lâmina); golpes de 32% a 50%; sem cura; varredura do Gnomo tira metade da vida em vez de matar.
 - Prêmio: $1500, 3 almas, 1 épico e marcos. Sem lendária, espólio nem batalha automática naquela semana (`W.est`, `estW`). Vencer abre o Mapa 2.
