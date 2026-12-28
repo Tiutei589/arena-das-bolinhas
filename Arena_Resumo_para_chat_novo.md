@@ -160,3 +160,7 @@ _Atualizado em 27/12/2026. Vale sobre qualquer resumo antigo._
 - Vaqueiro: opcional, letreiro IRAAAAA! (prompt 10) no lugar do texto do grito.
 - Sugeridos, não decididos: "!" em cima do herói também na luta da Lâmina; golpe próprio da fase final com pedaços de fita.
 - Futuro: chefes que leem os movimentos do jogador.
+
+## Chão em alta (28/12/2026)
+- `floorDraw(k)` desenha o chão das fases: imagem com 1400+ pixels é preparada no tamanho exato da tela (até 2048, cache `FLH`); menor que isso, ou no modo leve, usa `floorLayer` como antes. Basta trocar a imagem em `UIJ` por uma de 2048 que o jogo já aproveita.
+- Pronto: Abismo (`floor_abyss`, original em `interface/abismo/13I_chao_novo.jpg`). Ainda borrados: castelo, templo, cemitério, laboratório e núcleo (420); Colosso, neon e maçã (512 a 567).
